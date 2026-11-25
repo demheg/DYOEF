@@ -17,14 +17,33 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('accepts only matching part kinds per slot', () => {
+  it('filters slot candidates by kind and safety class', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
-    const cap: any = { part_id: 'c1', kind: 'capacitor', series: 'WCAP-FTX2' };
+    const xCap: any = { part_id: 'c1', kind: 'capacitor', series: 'WCAP-FTX2', safety_class: 'X2' };
+    const yCap: any = { part_id: 'c2', kind: 'capacitor', series: 'WCAP-CSSA', safety_class: 'X1/Y2' };
     const cmc: any = { part_id: 'l1', kind: 'cmc', series: 'WE-CMB' };
-    expect(app.slotAccepts('x_cap', cap)).toBe(true);
-    expect(app.slotAccepts('x_cap', cmc)).toBe(false);
+    expect(app.slotAccepts('x_cap', xCap)).toBe(true);
+    expect(app.slotAccepts('x_cap', yCap)).toBe(false);
+    expect(app.slotAccepts('y_cap', yCap)).toBe(true);
+    expect(app.slotAccepts('y_cap', xCap)).toBe(false);
+    expect(app.slotAccepts('smt_cap', yCap)).toBe(true);
     expect(app.slotAccepts('cmc', cmc)).toBe(true);
-    expect(app.slotAccepts('cmc', cap)).toBe(false);
+    expect(app.slotAccepts('cmc', xCap)).toBe(false);
+  });
+
+  it('groups dropdown options by product series', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.components.set([
+      { part_id: 'a', kind: 'cmc', series: 'WE-CMB', order_code: '1' } as any,
+      { part_id: 'b', kind: 'cmc', series: 'WE-CMB', order_code: '2' } as any,
+      { part_id: 'c', kind: 'cmc', series: 'WE-LF', order_code: '3' } as any,
+    ]);
+    const groups = app.groupedOptions('cmc');
+    expect(groups.length).toBe(2);
+    expect(groups[0].label).toBe('WE-CMB');
+    expect(groups[0].items.length).toBe(2);
+    expect(groups[1].label).toBe('WE-LF');
   });
 });

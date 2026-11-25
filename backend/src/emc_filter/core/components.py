@@ -27,6 +27,7 @@ class CapacitorPart:
     footprint: str | None = None  # footprint name in the WE KiCad library
     spice_lib: str | None = None  # .lib file in data/spice/
     spice_model: str | None = None  # .subckt name in that library
+    dims_mm: list[float] | None = None  # L, W, H from the public datasheet
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,7 @@ class CMCPart:
     footprint: str | None = None
     spice_lib: str | None = None
     spice_model: str | None = None
+    dims_mm: list[float] | None = None
 
     @property
     def leakage_h(self) -> float:
@@ -60,6 +62,7 @@ class DiffChokePart:
     footprint: str | None = None
     spice_lib: str | None = None
     spice_model: str | None = None
+    dims_mm: list[float] | None = None
 
 
 @dataclass(frozen=True)
@@ -70,6 +73,7 @@ class ResistorPart:
     footprint: str | None = None
     spice_lib: str | None = None
     spice_model: str | None = None
+    dims_mm: list[float] | None = None
 
 
 @dataclass(frozen=True)
@@ -83,6 +87,7 @@ class ProtectionPart:
     footprint: str | None = None
     spice_lib: str | None = None
     spice_model: str | None = None
+    dims_mm: list[float] | None = None
 
 
 Part = CapacitorPart | CMCPart | DiffChokePart | ResistorPart | ProtectionPart

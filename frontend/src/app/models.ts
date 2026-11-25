@@ -5,12 +5,20 @@ export interface Slot {
   optional: boolean;
 }
 
+export interface BoardLayout {
+  slot: string;
+  x: number;
+  y: number;
+}
+
 export interface Board {
   order_code: string;
   name: string;
   description: string;
   voltage_rating: string;
   mounting: string;
+  size_mm: number[];
+  layout: BoardLayout[];
   slots: Slot[];
 }
 
@@ -28,6 +36,8 @@ export interface ComponentEntry {
   resistance_ohm?: number;
   rated_voltage_v?: string | null;
   safety_class?: string | null;
+  footprint?: string | null;
+  dims_mm?: number[] | null;
 }
 
 export interface Conditions {
@@ -46,9 +56,14 @@ export interface SweepPoint {
   zin_phase_deg: number;
 }
 
-export interface SimResult {
+export interface ModeResult {
   mode: string;
   points: SweepPoint[];
+}
+
+export interface SimResult {
+  dm: ModeResult;
+  cm: ModeResult;
 }
 
 export interface DesignRequest {
@@ -58,3 +73,22 @@ export interface DesignRequest {
 }
 
 export type SpiceSimulator = 'ltspice' | 'qspice' | 'ngspice';
+
+export function formatEng(v: number, unit: string): string {
+  const scales: [number, string][] = [
+    [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'],
+  ];
+  if (Math.abs(v) >= 1) return `${+v.toPrecision(3)} ${unit}`;
+  for (const [s, prefix] of scales) {
+    if (Math.abs(v) >= s) return `${+(v / s).toPrecision(3)} ${prefix}${unit}`;
+  }
+  return `${v} ${unit}`;
+}
+
+export function formatValue(p: ComponentEntry | null): string {
+  if (!p) return '';
+  if (p.inductance_h) return formatEng(p.inductance_h, 'H');
+  if (p.capacitance_f) return formatEng(p.capacitance_f, 'F');
+  if (p.resistance_ohm) return formatEng(p.resistance_ohm, 'Ω');
+  return p.series;
+}

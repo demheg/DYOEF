@@ -13,7 +13,7 @@ describe('App rendering (full appConfig)', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('h1')?.textContent).toContain('Design Your EMC Filter');
+    expect(el.querySelector('h1')?.textContent).toContain('EMC Filter Designer');
     expect(el.textContent).toContain('Choose one of the four evaluation board designs');
   });
 });

@@ -11,7 +11,12 @@
     "winding_cap_f": 5.9e-12,
     "footprint": "L_Wurth_WE-LF-TypeSH",
     "spice_lib": "WE-LF.lib",
-    "spice_model": "LF_SH_7446620027_27m"
+    "spice_model": "LF_SH_7446620027_27m",
+    "dims_mm": [
+      18,
+      18,
+      13
+    ]
   },
   {
     "part_id": "we-cmb-20m-0.5a",
@@ -25,7 +30,12 @@
     "winding_cap_f": 2.65e-11,
     "footprint": "L_Wurth_WE-CMB-S",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "S_744822120_20m"
+    "spice_model": "S_744822120_20m",
+    "dims_mm": [
+      17.5,
+      13,
+      22
+    ]
   },
   {
     "part_id": "we-cmb-10m-1a",
@@ -39,7 +49,12 @@
     "winding_cap_f": 1.45e-11,
     "footprint": "L_Wurth_WE-CMB-S",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "S_744822110_10m"
+    "spice_model": "S_744822110_10m",
+    "dims_mm": [
+      17.5,
+      13,
+      22
+    ]
   },
   {
     "part_id": "we-lf-6.8m-1a",
@@ -53,7 +68,12 @@
     "winding_cap_f": 4.2e-12,
     "footprint": "L_Wurth_WE-LF-TypeSH",
     "spice_lib": "WE-LF.lib",
-    "spice_model": "LF_SH_7446621007_6m8"
+    "spice_model": "LF_SH_7446621007_6m8",
+    "dims_mm": [
+      18,
+      18,
+      13
+    ]
   },
   {
     "part_id": "we-cmb-3.3m-1.5a",
@@ -67,7 +87,12 @@
     "winding_cap_f": 8e-12,
     "footprint": "L_Wurth_WE-CMB-S",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "S_744822233_3.3m"
+    "spice_model": "S_744822233_3.3m",
+    "dims_mm": [
+      17.5,
+      13,
+      22
+    ]
   },
   {
     "part_id": "we-cmb-20m-1.5a",
@@ -81,7 +106,12 @@
     "winding_cap_f": 2.2e-11,
     "footprint": "L_Wurth_WE-CMB-M_744823220",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "M_744823220_20m"
+    "spice_model": "M_744823220_20m",
+    "dims_mm": [
+      23,
+      13.8,
+      25.5
+    ]
   },
   {
     "part_id": "we-cmb-2.2m-2a",
@@ -95,7 +125,12 @@
     "winding_cap_f": 6.5e-12,
     "footprint": "L_Wurth_WE-CMB-S",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "S_744822222_2.2m"
+    "spice_model": "S_744822222_2.2m",
+    "dims_mm": [
+      17.5,
+      13,
+      22
+    ]
   },
   {
     "part_id": "we-cmb-10m-2a",
@@ -109,7 +144,12 @@
     "winding_cap_f": 1.6699999999999998e-11,
     "footprint": "L_Wurth_WE-CMB-M_744823210",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "M_744823210_10m"
+    "spice_model": "M_744823210_10m",
+    "dims_mm": [
+      23,
+      13.8,
+      26.5
+    ]
   },
   {
     "part_id": "we-cmb-20m-2a",
@@ -123,7 +163,12 @@
     "winding_cap_f": 3.2e-11,
     "footprint": "L_Wurth_WE-CMB-L",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "L_744824220_20m"
+    "spice_model": "L_744824220_20m",
+    "dims_mm": [
+      27.5,
+      18.5,
+      33
+    ]
   },
   {
     "part_id": "we-lf-2.2m-2a",
@@ -137,7 +182,12 @@
     "winding_cap_f": 3.7e-12,
     "footprint": "L_Wurth_WE-LF-TypeSH",
     "spice_lib": "WE-LF.lib",
-    "spice_model": "LF_SH_7446622002_2m2"
+    "spice_model": "LF_SH_7446622002_2m2",
+    "dims_mm": [
+      18,
+      18,
+      13
+    ]
   },
   {
     "part_id": "we-cmb-5m-2.5a",
@@ -151,7 +201,12 @@
     "winding_cap_f": 1.50319062754058e-11,
     "footprint": "L_Wurth_WE-CMB-M_744823305",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "M_744823305_5m"
+    "spice_model": "M_744823305_5m",
+    "dims_mm": [
+      23,
+      13,
+      25.5
+    ]
   },
   {
     "part_id": "we-cmb-1m-3a",
@@ -165,7 +220,12 @@
     "winding_cap_f": 5.8554e-12,
     "footprint": "L_Wurth_WE-CMB-S",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "S_744822301_1m"
+    "spice_model": "S_744822301_1m",
+    "dims_mm": [
+      17.5,
+      13,
+      22
+    ]
   },
   {
     "part_id": "we-cmb-10m-3a",
@@ -179,7 +239,12 @@
     "winding_cap_f": 1.06648809782419e-11,
     "footprint": "L_Wurth_WE-CMB-L",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "L_744824310_10m"
+    "spice_model": "L_744824310_10m",
+    "dims_mm": [
+      27.5,
+      18.5,
+      33
+    ]
   },
   {
     "part_id": "we-cmb-2.2m-4a",
@@ -193,7 +258,12 @@
     "winding_cap_f": 3.43e-12,
     "footprint": "L_Wurth_WE-CMB-M_744823422",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "M_744823422_2.2m"
+    "spice_model": "M_744823422_2.2m",
+    "dims_mm": [
+      23.5,
+      13.8,
+      25.5
+    ]
   },
   {
     "part_id": "we-cmb-3.3m-4a",
@@ -207,7 +277,12 @@
     "winding_cap_f": 4.71e-12,
     "footprint": "L_Wurth_WE-CMB-L",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "L_744824433_3.3m"
+    "spice_model": "L_744824433_3.3m",
+    "dims_mm": [
+      27.5,
+      18.5,
+      33
+    ]
   },
   {
     "part_id": "we-lf-0.7m-4a",
@@ -221,7 +296,12 @@
     "winding_cap_f": 2.7999999999999998e-12,
     "footprint": "L_Wurth_WE-LF-TypeSH",
     "spice_lib": "WE-LF.lib",
-    "spice_model": "LF_SH_74466240007_0m7"
+    "spice_model": "LF_SH_74466240007_0m7",
+    "dims_mm": [
+      18,
+      18,
+      13
+    ]
   },
   {
     "part_id": "we-cmbnc-9m-5a",
@@ -235,7 +315,12 @@
     "winding_cap_f": 5.99999997602518e-12,
     "footprint": "L_Wurth_WE-CMBNC-TypeM_7448030509",
     "spice_lib": "WE-CMBNC.lib",
-    "spice_model": "M_7448030509_9m"
+    "spice_model": "M_7448030509_9m",
+    "dims_mm": [
+      23,
+      13.5,
+      26
+    ]
   },
   {
     "part_id": "we-cmb-1m-6a",
@@ -249,7 +334,12 @@
     "winding_cap_f": 3.05e-12,
     "footprint": "L_Wurth_WE-CMB-M_744823601",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "M_744823601_1m"
+    "spice_model": "M_744823601_1m",
+    "dims_mm": [
+      25,
+      17,
+      26.5
+    ]
   },
   {
     "part_id": "we-cmb-2.2m-6a",
@@ -263,7 +353,12 @@
     "winding_cap_f": 3.99e-12,
     "footprint": "L_Wurth_WE-CMB-L",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "L_744824622_2.2m"
+    "spice_model": "L_744824622_2.2m",
+    "dims_mm": [
+      27.5,
+      18.5,
+      33
+    ]
   },
   {
     "part_id": "we-cmbnc-7m-7a",
@@ -277,7 +372,12 @@
     "winding_cap_f": 1.1602503896882e-12,
     "footprint": "L_Wurth_WE-CMBNC-TypeL_7448040707",
     "spice_lib": "WE-CMBNC.lib",
-    "spice_model": "L_7448040707_7m"
+    "spice_model": "L_7448040707_7m",
+    "dims_mm": [
+      29,
+      19,
+      28
+    ]
   },
   {
     "part_id": "we-cmb-1m-7.5a",
@@ -291,7 +391,12 @@
     "winding_cap_f": 1.2e-11,
     "footprint": "L_Wurth_WE-CMB-L",
     "spice_lib": "WE-CMB.lib",
-    "spice_model": "L_744824801_1m"
+    "spice_model": "L_744824801_1m",
+    "dims_mm": [
+      27.5,
+      18.5,
+      33
+    ]
   },
   {
     "part_id": "wcap-ftx2-890324022007",
@@ -305,7 +410,12 @@
     "esl_h": 3.9e-09,
     "footprint": "C_Wurth_WCAP-FTX2-P7.5L11W6H10",
     "spice_lib": "WCAP-FTX2.lib",
-    "spice_model": "890324022007_15nF"
+    "spice_model": "890324022007_15nF",
+    "dims_mm": [
+      11,
+      6,
+      10
+    ]
   },
   {
     "part_id": "wcap-ftx2-890324023006",
@@ -319,7 +429,12 @@
     "esl_h": 7.2e-09,
     "footprint": "C_Wurth_WCAP-FTX2-P10L13W5H11",
     "spice_lib": "WCAP-FTX2.lib",
-    "spice_model": "890324023006_10nF"
+    "spice_model": "890324023006_10nF",
+    "dims_mm": [
+      13,
+      5,
+      11
+    ]
   },
   {
     "part_id": "wcap-ftx2-890324023025",
@@ -333,7 +448,12 @@
     "esl_h": 5.6e-09,
     "footprint": "C_Wurth_WCAP-FTX2-P10L13W7H12",
     "spice_lib": "WCAP-FTX2.lib",
-    "spice_model": "890324023025_150nF"
+    "spice_model": "890324023025_150nF",
+    "dims_mm": [
+      13,
+      7,
+      12
+    ]
   },
   {
     "part_id": "wcap-cssa-8853522110021",
@@ -347,7 +467,12 @@
     "esl_h": 5e-10,
     "footprint": "C_Wurth_WCAP-CSSA-1812_X1Y2_H2.0",
     "spice_lib": "WCAP-CSSA.lib",
-    "spice_model": "1812_8853522110021_680pF"
+    "spice_model": "1812_8853522110021_680pF",
+    "dims_mm": [
+      4.5,
+      3.2,
+      2.0
+    ]
   },
   {
     "part_id": "wcap-cssa-8853522110031",
@@ -361,7 +486,12 @@
     "esl_h": 8.1e-10,
     "footprint": "C_Wurth_WCAP-CSSA-1812_X1Y2_H2.5",
     "spice_lib": "WCAP-CSSA.lib",
-    "spice_model": "1812_8853522110031_1nF"
+    "spice_model": "1812_8853522110031_1nF",
+    "dims_mm": [
+      4.5,
+      3.2,
+      2.5
+    ]
   },
   {
     "part_id": "wcap-cssa-8853522130111",
@@ -375,7 +505,12 @@
     "esl_h": 1.6e-09,
     "footprint": "C_Wurth_WCAP-CSSA-2211",
     "spice_lib": "WCAP-CSSA.lib",
-    "spice_model": "2211_8853522130111_1nF"
+    "spice_model": "2211_8853522130111_1nF",
+    "dims_mm": [
+      5.7,
+      2.8,
+      2.5
+    ]
   },
   {
     "part_id": "wcap-cssa-8853522130151",
@@ -389,14 +524,24 @@
     "esl_h": 1.052883757e-09,
     "footprint": "C_Wurth_WCAP-CSSA-2211",
     "spice_lib": "WCAP-CSSA.lib",
-    "spice_model": "2211_8853522130151_2.2nF"
+    "spice_model": "2211_8853522130151_2.2nF",
+    "dims_mm": [
+      5.7,
+      2.8,
+      2.5
+    ]
   },
   {
     "part_id": "bleeder-1m",
     "kind": "resistor",
     "order_code": null,
     "series": "generic",
-    "resistance_ohm": 1000000.0
+    "resistance_ohm": 1000000.0,
+    "dims_mm": [
+      6.5,
+      2.5,
+      2.5
+    ]
   },
   {
     "part_id": "fuse-3.15a",
@@ -404,7 +549,12 @@
     "order_code": null,
     "series": "generic",
     "protection_kind": "fuse",
-    "resistance_ohm": 0.05
+    "resistance_ohm": 0.05,
+    "dims_mm": [
+      8.5,
+      8,
+      4
+    ]
   },
   {
     "part_id": "vdr-275vac",
@@ -412,6 +562,11 @@
     "order_code": null,
     "series": "generic",
     "protection_kind": "vdr",
-    "resistance_ohm": 1000000000.0
+    "resistance_ohm": 1000000000.0,
+    "dims_mm": [
+      14,
+      14,
+      5
+    ]
   }
 ]

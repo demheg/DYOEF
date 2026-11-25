@@ -17,6 +17,12 @@ export class ApiService {
     return this.http.get<Board[]>('/api/boards');
   }
 
+  schematic(orderCode: string): Observable<string> {
+    return this.http.get(`/api/boards/${orderCode}/schematic.svg`, {
+      responseType: 'text',
+    });
+  }
+
   components(kind?: string): Observable<ComponentEntry[]> {
     const params = kind ? { params: { kind } } : {};
     return this.http.get<ComponentEntry[]>('/api/components', params);

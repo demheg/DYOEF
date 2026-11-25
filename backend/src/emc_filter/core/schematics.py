@@ -1,0 +1,344 @@
+"""Schematic drawings for the four evaluation board designs.
+
+One layout definition per board, two render backends:
+
+- :class:`Svg` - inline SVG for the frontend (slot groups carry ``data-slot``
+  attributes for click handling and ``data-slot-value`` text nodes for live
+  value labels)
+- :class:`RlCanvas` - vector reportlab Drawing for the PDF summary
+
+Coordinates: logical 900 x 480 canvas; L rail at y=100, N rail at y=380,
+y pointing DOWN (RlCanvas flips to reportlab's bottom-up coordinates).
+"""
+
+from __future__ import annotations
+
+import math
+
+from reportlab.graphics.shapes import Circle, Drawing, Line, Path, Rect, String
+from reportlab.lib.colors import black
+
+W, H = 900, 480
+_Y_L, _Y_N = 100, 380
+_MID = 240
+
+
+class Canvas:
+    """Backend interface: logical drawing primitives."""
+
+    def new(self) -> Canvas:
+        raise NotImplementedError
+
+    def wire(self, x1: float, y1: float, x2: float, y2: float) -> None:
+        raise NotImplementedError
+
+    def text(self, x: float, y: float, s: str, cls: str = "label") -> None:
+        raise NotImplementedError
+
+    def terminal(self, x: float, y: float, label: str) -> None:
+        raise NotImplementedError
+
+    def ground(self, x: float, y: float) -> None:
+        self.wire(x, y, x, y + 10)
+        for i, w in enumerate((28, 18, 8)):
+            self.wire(x - w / 2, y + 10 + 7 * i, x + w / 2, y + 10 + 7 * i)
+
+    def cap(self, x: float, y: float) -> None:
+        self.wire(x, y - 22, x, y - 6)
+        self.wire(x, y + 6, x, y + 22)
+        self.wire(x - 16, y - 6, x + 16, y - 6)
+        self.wire(x - 16, y + 6, x + 16, y + 6)
+
+    def inductor(self, x: float, y: float) -> None:
+        self.wire(x - 42, y, x - 30, y)
+        self.wire(x + 30, y, x + 42, y)
+        for i in range(4):
+            self.arc(x - 30 + 15 * i, y, 7.5)
+
+    def arc(self, x: float, y: float, r: float) -> None:
+        """Semicircle from (x, y) to (x + 2r, y) bulging upward."""
+        raise NotImplementedError
+
+    def resistor(self, x: float, y: float, vertical: bool = True) -> None:
+        w, h = (18, 56) if vertical else (56, 18)
+        self.box(x - w / 2, y - h / 2, w, h)
+        if vertical:
+            self.wire(x, y - h / 2 - 22, x, y - h / 2)
+            self.wire(x, y + h / 2, x, y + h / 2 + 22)
+        else:
+            self.wire(x - w / 2 - 22, y, x - w / 2, y)
+            self.wire(x + w / 2, y, x + w / 2 + 22, y)
+
+    def box(self, x: float, y: float, w: float, h: float) -> None:
+        raise NotImplementedError
+
+    def fuse(self, x: float, y: float) -> None:
+        self.resistor(x, y, vertical=False)
+        self.wire(x - 40, y, x + 40, y)
+
+    def vdr(self, x: float, y: float) -> None:
+        self.resistor(x, y, vertical=True)
+        self.wire(x - 26, y + 34, x + 26, y - 34)
+
+    def cmc(self, x: float) -> None:
+        self.inductor(x, _Y_L)
+        self.inductor(x, _Y_N)
+        for dx in (-14, -7):
+            self.wire(x + dx, _Y_L + 14, x + dx, _Y_N - 14)
+        for y in (_Y_L, _Y_N):
+            self.dot(x - 40, y - 14)
+
+    def dot(self, x: float, y: float) -> None:
+        raise NotImplementedError
+
+    def slot_group(self, slot: str, label_x: float, label_y: float, body: Canvas) -> None:
+        raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# SVG backend (frontend)
+
+
+class Svg(Canvas):
+    def __init__(self) -> None:
+        self.parts: list[str] = []
+
+    def new(self) -> Svg:
+        return Svg()
+
+    def add(self, s: str) -> None:
+        self.parts.append(s)
+
+    def wire(self, x1: float, y1: float, x2: float, y2: float) -> None:
+        self.add(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" class="wire"/>')
+
+    def text(self, x: float, y: float, s: str, cls: str = "label") -> None:
+        self.add(f'<text x="{x}" y="{y}" class="{cls}" text-anchor="middle">{s}</text>')
+
+    def terminal(self, x: float, y: float, label: str) -> None:
+        self.add(f'<circle cx="{x}" cy="{y}" r="7" class="terminal"/>')
+        self.text(x, y - 16, label, "terminal-label")
+
+    def arc(self, x: float, y: float, r: float) -> None:
+        self.add(f'<path d="M {x} {y} A {r} {r} 0 0 1 {x + 2 * r} {y}" class="coil"/>')
+
+    def box(self, x: float, y: float, w: float, h: float) -> None:
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" class="component"/>')
+
+    def dot(self, x: float, y: float) -> None:
+        self.add(f'<circle cx="{x}" cy="{y}" r="3" class="dot"/>')
+
+    def slot_group(self, slot: str, label_x: float, label_y: float, body: Canvas) -> None:
+        assert isinstance(body, Svg)
+        self.add(f'<g class="slot-symbol" data-slot="{slot}">')
+        self.parts.extend(body.parts)
+        self.add(
+            f'<text x="{label_x}" y="{label_y}" class="slot-label" text-anchor="middle">{slot}</text>'
+        )
+        self.add(
+            f'<text x="{label_x}" y="{label_y + 16}" class="slot-value" '
+            f'text-anchor="middle" data-slot-value="{slot}"></text>'
+        )
+        self.add("</g>")
+
+    def render(self, title: str) -> str:
+        body = "\n".join(self.parts)
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" class="board-schematic">'
+            f"<title>{title}</title>\n{body}\n</svg>"
+        )
+
+
+# ---------------------------------------------------------------------------
+# reportlab backend (PDF)
+
+
+class RlCanvas(Canvas):
+    def __init__(self, values: dict[str, str] | None = None):
+        self.values = values or {}
+        self.shapes: list = []
+
+    def new(self) -> RlCanvas:
+        return RlCanvas(self.values)
+
+    @staticmethod
+    def fy(y: float) -> float:
+        return H - y
+
+    def wire(self, x1: float, y1: float, x2: float, y2: float) -> None:
+        self.shapes.append(Line(x1, self.fy(y1), x2, self.fy(y2), strokeWidth=1.6))
+
+    def text(self, x: float, y: float, s: str, cls: str = "label") -> None:
+        size = {"terminal-label": 18, "slot-label": 13, "slot-value": 9}.get(cls, 11)
+        self.shapes.append(String(x, self.fy(y), s, fontSize=size, textAnchor="middle"))
+
+    def terminal(self, x: float, y: float, label: str) -> None:
+        self.shapes.append(Circle(x, self.fy(y), 7, fillColor=None, strokeWidth=1.6))
+        self.text(x, y - 16, label, "terminal-label")
+
+    def arc(self, x: float, y: float, r: float) -> None:
+        p = Path()
+        pts = [
+            (x + r - r * math.cos(t), y - r * math.sin(t))
+            for t in [i * math.pi / 12 for i in range(13)]
+        ]
+        p.moveTo(pts[0][0], self.fy(pts[0][1]))
+        for px, py in pts[1:]:
+            p.lineTo(px, self.fy(py))
+        self.shapes.append(p)
+
+    def box(self, x: float, y: float, w: float, h: float) -> None:
+        self.shapes.append(Rect(x, self.fy(y + h), w, h, fillColor=None, strokeWidth=1.6))
+
+    def dot(self, x: float, y: float) -> None:
+        self.shapes.append(Circle(x, self.fy(y), 3, fillColor=black))
+
+    def slot_group(self, slot: str, label_x: float, label_y: float, body: Canvas) -> None:
+        assert isinstance(body, RlCanvas)
+        self.shapes.extend(body.shapes)
+        self.text(label_x, label_y, slot, "slot-label")
+        value = self.values.get(slot, "")
+        if value:
+            self.text(label_x, label_y + 16, value, "slot-value")
+
+    def drawing(self) -> Drawing:
+        d = Drawing(W, H)
+        for s in self.shapes:
+            d.add(s)
+        return d
+
+
+# ---------------------------------------------------------------------------
+# shared layout code
+
+
+def _base() -> Canvas:
+    raise NotImplementedError  # replaced by factory-aware builder below
+
+
+def _rails(s: Canvas, cmc_xs: list[float], breaks_l=None, breaks_n=None) -> None:
+    base = [(x - 42, x + 42) for x in cmc_xs]
+    for y, extra in ((_Y_L, breaks_l or []), (_Y_N, breaks_n or [])):
+        x0 = 40
+        for b0, b1 in sorted(base + extra):
+            s.wire(x0, y, b0, y)
+            x0 = b1
+        s.wire(x0, y, 860, y)
+
+
+def _terminals(s: Canvas) -> None:
+    s.terminal(40, _Y_L, "L")
+    s.terminal(40, _Y_N, "N")
+    s.terminal(860, _Y_L, "L'")
+    s.terminal(860, _Y_N, "N'")
+
+
+def _shunt_cap(s: Canvas, slot: str, x: float) -> None:
+    body = s.new()
+    body.cap(x, _MID)
+    body.wire(x, _Y_L, x, _MID - 22)
+    body.wire(x, _MID + 22, x, _Y_N)
+    s.slot_group(slot, x, _MID - 34, body)
+
+
+def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
+    body = s.new()
+    body.resistor(x, _MID)
+    body.wire(x, _Y_L, x, _MID - 50)
+    body.wire(x, _MID + 50, x, _Y_N)
+    s.slot_group(slot, x, _MID - 62, body)
+
+
+def _cmc_slot(s: Canvas, slot: str, x: float) -> None:
+    body = s.new()
+    body.cmc(x)
+    s.slot_group(slot, x, _Y_L - 24, body)
+
+
+def _series_choke(s: Canvas, slot: str, x: float, y: float) -> None:
+    body = s.new()
+    body.inductor(x, y)
+    s.slot_group(slot, x, y - 40, body)
+
+
+def _cy_pair(s: Canvas, x: float) -> None:
+    """Series Y pair between the rails with grounded midpoint (PE)."""
+    cy1 = s.new()
+    cy1.cap(x, 170)
+    cy1.wire(x, _Y_L, x, 148)
+    cy1.wire(x, 192, x, _MID)
+    s.slot_group("CY1", x + 56, 160, cy1)
+    cy2 = s.new()
+    cy2.cap(x, 310)
+    cy2.wire(x, _Y_N, x, 332)
+    cy2.wire(x, 288, x, _MID)
+    s.slot_group("CY2", x + 56, 322, cy2)
+    s.ground(x, _MID + 40)
+    s.text(x + 40, _MID + 62, "PE")
+
+
+def _build(order_code: str, s: Canvas) -> None:
+    _terminals(s)
+    if order_code == "7449981":
+        _rails(s, [420])
+        _shunt_resistor(s, "R", 150)
+        _shunt_cap(s, "CX1", 260)
+        _cmc_slot(s, "CMC", 420)
+        _shunt_cap(s, "CX2", 560)
+        _cy_pair(s, 700)
+    elif order_code == "7449982":
+        _rails(s, [360], [(598, 682)], [(598, 682)])
+        _shunt_resistor(s, "R", 140)
+        _shunt_cap(s, "CX", 240)
+        _cmc_slot(s, "CMC", 360)
+        _cy_pair(s, 520)
+        _series_choke(s, "L1", 640, _Y_L)
+        _series_choke(s, "L2", 640, _Y_N)
+    elif order_code == "7449983":
+        _rails(s, [280, 700])
+        _shunt_cap(s, "CX1", 130)
+        _cmc_slot(s, "CMC1", 280)
+        _shunt_cap(s, "CX2", 420)
+        _cy_pair(s, 510)
+        _shunt_cap(s, "CX3", 590)
+        _cmc_slot(s, "CMC2", 700)
+        _shunt_cap(s, "CX4", 810)
+        if isinstance(s, Svg):
+            # alternative second stage, toggled by the frontend
+            alt1, alt2 = s.new(), s.new()
+            alt1.inductor(700, _Y_L)
+            alt2.inductor(700, _Y_N)
+            s.add('<g class="second-stage-alt" data-alt="diff" style="display:none">')
+            s.slot_group("L1", 700, _Y_L - 24, alt1)
+            s.slot_group("L2", 700, _Y_N - 24, alt2)
+            s.add("</g>")
+    elif order_code == "7449984":
+        _rails(s, [520], [(100, 180)])
+        fuse = s.new()
+        fuse.fuse(140, _Y_L)
+        s.slot_group("F", 140, _Y_L - 40, fuse)
+        vdr = s.new()
+        vdr.vdr(230, _MID)
+        vdr.wire(230, _Y_L, 230, _MID - 50)
+        vdr.wire(230, _MID + 50, 230, _Y_N)
+        s.slot_group("VDR", 230, _MID - 62, vdr)
+        _shunt_cap(s, "CX1", 330)
+        _shunt_resistor(s, "R", 410)
+        _cmc_slot(s, "CMC", 520)
+        _shunt_cap(s, "CX2", 650)
+        _cy_pair(s, 760)
+    else:
+        raise KeyError(order_code)
+
+
+def schematic_svg(order_code: str) -> str:
+    s = Svg()
+    _build(order_code, s)
+    return s.render(order_code)
+
+
+def schematic_drawing(order_code: str, values: dict[str, str] | None = None) -> Drawing:
+    """Vector drawing for the PDF, with populated order codes as slot values."""
+    s = RlCanvas(values)
+    _build(order_code, s)
+    return s.drawing()

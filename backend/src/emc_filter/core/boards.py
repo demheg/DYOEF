@@ -63,6 +63,10 @@ class Board:
     voltage_rating: str
     mounting: str
     slots: tuple[Slot, ...]
+    # reference placement for KiCad export / 3D view (NOT the original gerber
+    # coordinates, which are not publicly distributed); board size L x W in mm
+    size_mm: tuple[float, float] = (100.0, 70.0)
+    layout: tuple[tuple[str, float, float], ...] = ()
 
     def slot(self, slot_id: str) -> Slot:
         for s in self.slots:
@@ -268,6 +272,14 @@ _BUILDERS = {
 BOARDS: tuple[Board, ...] = (
     Board(
         order_code="7449981",
+        layout=(
+            ("R", 15, 20),
+            ("CX1", 30, 20),
+            ("CMC", 50, 35),
+            ("CX2", 72, 20),
+            ("CY1", 86, 20),
+            ("CY2", 86, 50)
+        ),
         name="Evaluation Board Line Filter",
         description=(
             "Classic AC line filter: discharge resistor and X capacitor at the input, "
@@ -286,6 +298,15 @@ BOARDS: tuple[Board, ...] = (
     ),
     Board(
         order_code="7449982",
+        layout=(
+            ("R", 12, 20),
+            ("CX", 25, 20),
+            ("CMC", 43, 35),
+            ("CY1", 58, 20),
+            ("CY2", 58, 50),
+            ("L1", 76, 20),
+            ("L2", 76, 50)
+        ),
         name="Evaluation Board Differential Filter",
         description=(
             "T filter optimised for differential mode suppression: R || CX at the input, "
@@ -305,6 +326,18 @@ BOARDS: tuple[Board, ...] = (
     ),
     Board(
         order_code="7449983",
+        layout=(
+            ("CX1", 10, 20),
+            ("CMC1", 28, 35),
+            ("CX2", 43, 20),
+            ("CY1", 52, 50),
+            ("CY2", 60, 50),
+            ("CX3", 60, 20),
+            ("CMC2", 78, 35),
+            ("L1", 78, 20),
+            ("L2", 78, 50),
+            ("CX4", 92, 20)
+        ),
         name="Evaluation Board DC 2stepCMC Filter",
         description=(
             "Two pi stages for DC applications up to 80 V. The second stage accepts "
@@ -327,6 +360,16 @@ BOARDS: tuple[Board, ...] = (
     ),
     Board(
         order_code="7449984",
+        layout=(
+            ("F", 10, 20),
+            ("VDR", 20, 50),
+            ("CX1", 30, 20),
+            ("R", 38, 50),
+            ("CMC", 55, 35),
+            ("CX2", 75, 20),
+            ("CY1", 88, 20),
+            ("CY2", 88, 50)
+        ),
         name="Evaluation Board Multiple Line Filter",
         description=(
             "Line filter with overvoltage protection (fuse + varistor), CX1 || R at the "

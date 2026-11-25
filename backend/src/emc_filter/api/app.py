@@ -13,8 +13,10 @@ from pydantic import BaseModel, Field
 
 from emc_filter.core.boards import BOARDS, IncompletePartDataError, get_board
 from emc_filter.core.components import ComponentLibrary
+from emc_filter.core.schematics import schematic_svg
 from emc_filter.core.simulate import SimConditions, simulate
 from emc_filter.export.kicad import generate_bundle
+from emc_filter.export.pdf import generate_pdf
 from emc_filter.export.spice import export_spice
 from emc_filter.export.summary import generate_summary
 
@@ -72,6 +74,8 @@ def list_boards():
             "description": b.description,
             "voltage_rating": b.voltage_rating,
             "mounting": b.mounting,
+            "size_mm": list(b.size_mm),
+            "layout": [{"slot": s, "x": x, "y": y} for s, x, y in b.layout],
             "slots": [vars(s) for s in b.slots],
         }
         for b in BOARDS
@@ -88,15 +92,25 @@ def list_components(kind: str | None = None):
 
 @app.post("/api/simulate")
 def run_simulation(req: DesignRequest):
+    """Always compute both noise modes: the UI shows DM and CM together."""
     board, assignment, conditions = _resolve(req)
+    out = {}
+    for mode in ("dm", "cm"):
+        try:
+            sweep = simulate(board, assignment, SimConditions(**{**vars(conditions), "mode": mode}))
+        except IncompletePartDataError as e:
+            raise HTTPException(422, str(e)) from None
+        out[mode] = {"mode": mode, "points": [vars(p) for p in sweep]}
+    return out
+
+
+@app.get("/api/boards/{order_code}/schematic.svg")
+def board_schematic(order_code: str):
     try:
-        sweep = simulate(board, assignment, conditions)
-    except IncompletePartDataError as e:
-        raise HTTPException(422, str(e)) from None
-    return {
-        "mode": conditions.mode,
-        "points": [vars(p) for p in sweep],
-    }
+        get_board(order_code)
+    except KeyError as e:
+        raise HTTPException(404, str(e)) from None
+    return Response(schematic_svg(order_code), media_type="image/svg+xml")
 
 
 @app.post("/api/export/spice/{simulator}", response_class=PlainTextResponse)
@@ -128,8 +142,30 @@ def export_kicad(req: DesignRequest):
     )
 
 
-@app.post("/api/export/summary", response_class=PlainTextResponse)
+@app.post("/api/export/summary")
 def export_summary(req: DesignRequest):
+    """PDF design summary: schematic, charts, board render, BOM."""
+    board, assignment, conditions = _resolve(req)
+    sweeps = {}
+    for mode in ("dm", "cm"):
+        try:
+            sweeps[mode] = simulate(
+                board, assignment, SimConditions(**{**vars(conditions), "mode": mode})
+            )
+        except IncompletePartDataError:
+            sweeps[mode] = []
+    pdf = generate_pdf(board, assignment, conditions, sweeps)
+    return Response(
+        pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{board.order_code}_summary.pdf"'
+        },
+    )
+
+
+@app.post("/api/export/summary.md", response_class=PlainTextResponse)
+def export_summary_markdown(req: DesignRequest):
     board, assignment, conditions = _resolve(req)
     try:
         sweep = simulate(board, assignment, conditions)

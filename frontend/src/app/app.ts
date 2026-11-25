@@ -1,15 +1,21 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { SelectModule } from 'primeng/select';
-import { SelectButtonModule } from 'primeng/selectbutton';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { DragDropModule } from 'primeng/dragdrop';
 import { ChartModule } from 'primeng/chart';
 import { TagModule } from 'primeng/tag';
-import { MessageModule } from 'primeng/message';
+import { TabsModule } from 'primeng/tabs';
 
 import { ApiService, downloadBlob } from './api.service';
 import {
@@ -19,21 +25,10 @@ import {
   DesignRequest,
   SimResult,
   SpiceSimulator,
+  formatEng,
+  formatValue,
 } from './models';
-
-const KIND_LABELS: Record<string, string> = {
-  x_cap: 'X capacitor',
-  y_cap: 'Y capacitor',
-  smt_cap: 'capacitor',
-  cmc: 'common mode choke',
-  diff_choke: 'differential choke',
-  resistor: 'resistor',
-  fuse: 'fuse',
-  vdr: 'varistor',
-};
-
-/** slot kinds that accept capacitor library entries */
-const CAP_SLOTS = new Set(['x_cap', 'y_cap', 'smt_cap']);
+import { Board3dComponent } from './board3d.component';
 
 @Component({
   selector: 'app-root',
@@ -41,21 +36,20 @@ const CAP_SLOTS = new Set(['x_cap', 'y_cap', 'smt_cap']);
     CommonModule,
     FormsModule,
     SelectModule,
-    SelectButtonModule,
     InputNumberModule,
     ButtonModule,
-    CardModule,
-    DragDropModule,
     ChartModule,
     TagModule,
-    MessageModule,
+    TabsModule,
+    Board3dComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
   private api = inject(ApiService);
-  readonly KIND_LABELS = KIND_LABELS;
+  private sanitizer = inject(DomSanitizer);
+  @ViewChild('schematicHost') schematicHost?: ElementRef<HTMLDivElement>;
 
   boards = signal<Board[]>([]);
   board = signal<Board | null>(null);
@@ -63,7 +57,11 @@ export class App implements OnInit {
   assignment = signal<Record<string, string | null>>({});
   result = signal<SimResult | null>(null);
   error = signal<string | null>(null);
-  dragged = signal<ComponentEntry | null>(null);
+  schematic = signal<SafeHtml>('');
+  selectedSlot = signal<string | null>(null);
+  view = signal<'schematic' | '3d' | 'photo'>('schematic');
+  readonly formatValue = formatValue;
+  readonly formatEng = formatEng;
 
   conditions: Conditions = {
     mode: 'dm',
@@ -73,11 +71,6 @@ export class App implements OnInit {
     f_stop: 100e6,
     points: 201,
   };
-
-  modeOptions = [
-    { label: 'Differential mode', value: 'dm' },
-    { label: 'Common mode', value: 'cm' },
-  ];
 
   ngOnInit(): void {
     this.api.boards().subscribe((b) => this.boards.set(b));
@@ -90,45 +83,111 @@ export class App implements OnInit {
     this.assignment.set({});
     this.result.set(null);
     this.error.set(null);
+    this.selectedSlot.set(null);
+    this.schematic.set('');
+    this.view.set('schematic');
+    if (b) {
+      this.api.schematic(b.order_code).subscribe((svg) => {
+        this.schematic.set(this.sanitizer.bypassSecurityTrustHtml(svg));
+        setTimeout(() => this.bindSchematic(), 0);
+      });
+    }
   }
 
-  partById(partId: string | null): ComponentEntry | null {
-    if (!partId) return null;
-    return this.components().find((c) => c.part_id === partId) ?? null;
-  }
+  // ---- slot / part logic -------------------------------------------------
 
   slotAccepts(slotKind: string, part: ComponentEntry): boolean {
-    if (CAP_SLOTS.has(slotKind)) return part.kind === 'capacitor';
-    return slotKind === part.kind;
+    switch (slotKind) {
+      case 'x_cap':
+        return part.kind === 'capacitor' && part.safety_class === 'X2';
+      case 'y_cap':
+        return part.kind === 'capacitor' && (part.safety_class ?? '').includes('Y');
+      case 'smt_cap':
+        return part.kind === 'capacitor';
+      default:
+        return slotKind === part.kind;
+    }
   }
 
   compatibleParts(slotKind: string): ComponentEntry[] {
     return this.components().filter((c) => this.slotAccepts(slotKind, c));
   }
 
-  slotKindsOfBoard(): string[] {
-    const b = this.board();
-    if (!b) return [];
-    return [...new Set(b.slots.map((s) => s.kind))];
-  }
-
-  onDrop(slotId: string, slotKind: string): void {
-    const part = this.dragged();
-    if (!part) return;
-    if (!this.slotAccepts(slotKind, part)) {
-      this.error.set(`${part.series} is a ${part.kind}, slot needs a ${KIND_LABELS[slotKind] ?? slotKind}`);
-      return;
+  /** p-select option groups: one group per product series */
+  groupedOptions(slotKind: string): any[] {
+    const groups = new Map<string, any[]>();
+    for (const p of this.compatibleParts(slotKind)) {
+      const label = `${p.order_code ?? p.part_id} - ${formatValue(p)}`;
+      if (!groups.has(p.series)) groups.set(p.series, []);
+      groups.get(p.series)!.push({ label, value: p.part_id });
     }
-    this.error.set(null);
-    this.assignment.update((a) => ({ ...a, [slotId]: part.part_id }));
-    this.dragged.set(null);
-    this.refresh();
+    return [...groups.entries()].map(([series, items]) => ({ label: series, items }));
   }
 
-  clearSlot(slotId: string): void {
-    this.assignment.update((a) => ({ ...a, [slotId]: null }));
+  onPartChange(slotId: string, partId: string | null): void {
+    this.assignment.update((a) => ({ ...a, [slotId]: partId }));
+    this.selectedSlot.set(slotId);
     this.refresh();
+    this.updateSchematicValues();
   }
+
+  selectSlot(slotId: string): void {
+    this.selectedSlot.set(slotId);
+    this.highlightSchematicSlot();
+  }
+
+  partById(partId: string | null | undefined): ComponentEntry | null {
+    if (!partId) return null;
+    return this.components().find((c) => c.part_id === partId) ?? null;
+  }
+
+  selectedPart = computed<ComponentEntry | null>(() => {
+    const slot = this.selectedSlot();
+    if (!slot) return null;
+    return this.partById(this.assignment()[slot]);
+  });
+
+  // ---- schematic ----------------------------------------------------------
+
+  private bindSchematic(): void {
+    const host = this.schematicHost?.nativeElement;
+    if (!host) return;
+    host.querySelectorAll<SVGGElement>('[data-slot]').forEach((g) => {
+      g.addEventListener('click', () => {
+        this.selectSlot(g.getAttribute('data-slot')!);
+      });
+    });
+    this.updateSchematicValues();
+  }
+
+  private updateSchematicValues(): void {
+    const host = this.schematicHost?.nativeElement;
+    if (!host) return;
+    host.querySelectorAll<SVGTextElement>('[data-slot-value]').forEach((t) => {
+      const slot = t.getAttribute('data-slot-value')!;
+      t.textContent = this.partById(this.assignment()[slot])?.order_code ?? '';
+    });
+    // 7449983: toggle the alternative second stage (CMC2 vs L1/L2)
+    const a = this.assignment();
+    const useDiff = !a['CMC2'] && (a['L1'] || a['L2']);
+    host.querySelectorAll<SVGGElement>('[data-alt="diff"]').forEach((g) => {
+      g.style.display = useDiff ? '' : 'none';
+    });
+    host.querySelectorAll<SVGGElement>('[data-slot="CMC2"]').forEach((g) => {
+      g.style.display = useDiff ? 'none' : '';
+    });
+    this.highlightSchematicSlot();
+  }
+
+  private highlightSchematicSlot(): void {
+    const host = this.schematicHost?.nativeElement;
+    const sel = this.selectedSlot();
+    host?.querySelectorAll<SVGGElement>('[data-slot]').forEach((g) => {
+      g.classList.toggle('slot-selected', g.getAttribute('data-slot') === sel);
+    });
+  }
+
+  // ---- simulation / export ------------------------------------------------
 
   request(): DesignRequest {
     return {
@@ -164,40 +223,30 @@ export class App implements OnInit {
   exportSummary(): void {
     this.api
       .exportSummary(this.request())
-      .subscribe((b) => downloadBlob(b, `${this.board()!.order_code}_summary.md`));
-  }
-
-  formatPart(p: ComponentEntry | null): string {
-    if (!p) return 'empty';
-    const oc = p.order_code ? ` [${p.order_code}]` : '';
-    return `${p.series}${oc}`;
+      .subscribe((b) => downloadBlob(b, `${this.board()!.order_code}_summary.pdf`));
   }
 
   chartData = computed(() => {
     const r = this.result();
     if (!r) return null;
-    const labels = r.points.map((p) => p.frequency_hz);
+    const labels = r.dm.points.map((p) => p.frequency_hz);
+    const ds = (label: string, data: number[], color: string, axis: string, dash: number[]) => ({
+      label,
+      data,
+      borderColor: color,
+      backgroundColor: color,
+      pointRadius: 0,
+      borderWidth: 2,
+      borderDash: dash,
+      yAxisID: axis,
+    });
     return {
       labels,
       datasets: [
-        {
-          label: `Insertion loss (${r.mode.toUpperCase()}) [dB]`,
-          data: r.points.map((p) => p.insertion_loss_db),
-          borderColor: '#00549f',
-          backgroundColor: '#00549f',
-          pointRadius: 0,
-          borderWidth: 2,
-          yAxisID: 'y',
-        },
-        {
-          label: '|Zin| [ohm]',
-          data: r.points.map((p) => p.zin_mag_ohm),
-          borderColor: '#e3000f',
-          backgroundColor: '#e3000f',
-          pointRadius: 0,
-          borderWidth: 2,
-          yAxisID: 'y1',
-        },
+        ds('IL differential [dB]', r.dm.points.map((p) => p.insertion_loss_db), '#00549f', 'y', []),
+        ds('IL common mode [dB]', r.cm.points.map((p) => p.insertion_loss_db), '#cc0000', 'y', []),
+        ds('|Zin| DM [Ω]', r.dm.points.map((p) => p.zin_mag_ohm), '#00549f', 'y1', [5, 4]),
+        ds('|Zin| CM [Ω]', r.cm.points.map((p) => p.zin_mag_ohm), '#cc0000', 'y1', [5, 4]),
       ],
     };
   });
@@ -211,10 +260,10 @@ export class App implements OnInit {
       y1: {
         position: 'right',
         type: 'logarithmic',
-        title: { display: true, text: '|Zin| [ohm]' },
+        title: { display: true, text: '|Zin| [Ω]' },
         grid: { drawOnChartArea: false },
       },
     },
-    plugins: { legend: { position: 'bottom' } },
+    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 10 } } } },
   };
 }

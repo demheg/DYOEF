@@ -42,14 +42,15 @@ def test_list_components_filtered():
 
 
 def test_simulate_dm_and_cm():
+    """One request returns both modes."""
+    res = client.post("/api/simulate", json=DESIGN)
+    assert res.status_code == 200
+    body = res.json()
+    assert set(body) == {"dm", "cm"}
     for mode in ("dm", "cm"):
-        req = {**DESIGN, "conditions": {**DESIGN["conditions"], "mode": mode}}
-        res = client.post("/api/simulate", json=req)
-        assert res.status_code == 200
-        body = res.json()
-        assert body["mode"] == mode
-        assert len(body["points"]) == 51
-        ils = [p["insertion_loss_db"] for p in body["points"]]
+        assert body[mode]["mode"] == mode
+        assert len(body[mode]["points"]) == 51
+        ils = [p["insertion_loss_db"] for p in body[mode]["points"]]
         assert max(ils) > 40, f"filter should attenuate strongly in {mode}"
 
 
@@ -115,8 +116,25 @@ def test_kicad_export_zip():
 def test_summary_export():
     res = client.post("/api/export/summary", json=DESIGN)
     assert res.status_code == 200
+    assert res.headers["content-type"].startswith("application/pdf")
+    assert res.content.startswith(b"%PDF")
+    assert len(res.content) > 20000  # contains schematic, charts, render, BOM
+
+
+def test_summary_markdown_export():
+    res = client.post("/api/export/summary.md", json=DESIGN)
+    assert res.status_code == 200
     text = res.text
     assert "7449981" in text
     assert "Bill of materials" in text
     assert "744823210" in text
     assert "dB" in text
+
+
+def test_schematic_svg_endpoint():
+    for oc in ("7449981", "7449982", "7449983", "7449984"):
+        res = client.get(f"/api/boards/{oc}/schematic.svg")
+        assert res.status_code == 200
+        assert res.headers["content-type"].startswith("image/svg")
+        assert 'data-slot="CMC' in res.text  # interactive slot groups present
+        assert "slot-value" in res.text
