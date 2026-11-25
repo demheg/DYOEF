@@ -2,10 +2,13 @@
 
 A design tool for the Würth Elektronik **Design Kit 744998 "Design Your
 EMC-Filter"**. Pick one of the kit's evaluation boards, populate its component
-slots with the kit's chokes and capacitors via drag & drop, and immediately see
-insertion loss and input impedance for your operating conditions. Export the
-result to LTspice/QSPICE/ngspice, KiCad, or a design summary for your WE sales
-contact.
+slots with the kit's chokes and capacitors (dropdowns grouped by product
+series, or click the schematic), and immediately see differential **and**
+common mode insertion loss plus input impedance for your operating conditions.
+Views: interactive schematic, official board photo and a parametric 3D board
+render. Export to LTspice/QSPICE/ngspice (genuine WE models), KiCad (genuine WE
+footprints), or a **PDF design summary** (conditions, board photo, vector
+schematic, DM+CM chart, board render, BOM) for your WE sales contact.
 
 > The evaluation boards are for test and evaluation purposes only and must not
 > be installed in the final application.
