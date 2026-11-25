@@ -1,0 +1,333 @@
+[
+  {
+    "part_id": "we-lf-27m-0.4a",
+    "kind": "cmc",
+    "order_code": "7446620027",
+    "series": "WE-LF",
+    "inductance_h": 0.027,
+    "dcr_ohm": 1.2,
+    "rated_current_a": 0.4,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 5.9e-12
+  },
+  {
+    "part_id": "we-cmb-20m-0.5a",
+    "kind": "cmc",
+    "order_code": "744822120",
+    "series": "WE-CMB",
+    "inductance_h": 0.02,
+    "dcr_ohm": 0.54,
+    "rated_current_a": 0.5,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 2.65e-11
+  },
+  {
+    "part_id": "we-cmb-10m-1a",
+    "kind": "cmc",
+    "order_code": "744822110",
+    "series": "WE-CMB",
+    "inductance_h": 0.01,
+    "dcr_ohm": 0.36,
+    "rated_current_a": 1.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 1.45e-11
+  },
+  {
+    "part_id": "we-lf-6.8m-1a",
+    "kind": "cmc",
+    "order_code": "7446621007",
+    "series": "WE-LF",
+    "inductance_h": 0.0068,
+    "dcr_ohm": 0.3,
+    "rated_current_a": 1.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 4.2e-12
+  },
+  {
+    "part_id": "we-cmb-3.3m-1.5a",
+    "kind": "cmc",
+    "order_code": "744822233",
+    "series": "WE-CMB",
+    "inductance_h": 0.0033,
+    "dcr_ohm": 0.12,
+    "rated_current_a": 1.5,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 8e-12
+  },
+  {
+    "part_id": "we-cmb-20m-1.5a",
+    "kind": "cmc",
+    "order_code": "744823220",
+    "series": "WE-CMB",
+    "inductance_h": 0.02,
+    "dcr_ohm": 0.27,
+    "rated_current_a": 1.5,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 2.2e-11
+  },
+  {
+    "part_id": "we-cmb-2.2m-2a",
+    "kind": "cmc",
+    "order_code": "744822222",
+    "series": "WE-CMB",
+    "inductance_h": 0.0022,
+    "dcr_ohm": 0.07,
+    "rated_current_a": 2.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 6.5e-12
+  },
+  {
+    "part_id": "we-cmb-10m-2a",
+    "kind": "cmc",
+    "order_code": "744823210",
+    "series": "WE-CMB",
+    "inductance_h": 0.01,
+    "dcr_ohm": 0.125,
+    "rated_current_a": 2.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 1.6699999999999998e-11
+  },
+  {
+    "part_id": "we-cmb-20m-2a",
+    "kind": "cmc",
+    "order_code": "744824220",
+    "series": "WE-CMB",
+    "inductance_h": 0.02,
+    "dcr_ohm": 0.22,
+    "rated_current_a": 2.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 3.2e-11
+  },
+  {
+    "part_id": "we-lf-2.2m-2a",
+    "kind": "cmc",
+    "order_code": "7446622002",
+    "series": "WE-LF",
+    "inductance_h": 0.0022,
+    "dcr_ohm": 0.1,
+    "rated_current_a": 2.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 3.7e-12
+  },
+  {
+    "part_id": "we-cmb-5m-2.5a",
+    "kind": "cmc",
+    "order_code": "744823305",
+    "series": "WE-CMB",
+    "inductance_h": 0.005,
+    "dcr_ohm": 0.095,
+    "rated_current_a": 2.5,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 1.50319062754058e-11
+  },
+  {
+    "part_id": "we-cmb-1m-3a",
+    "kind": "cmc",
+    "order_code": "744822301",
+    "series": "WE-CMB",
+    "inductance_h": 0.001,
+    "dcr_ohm": 0.035,
+    "rated_current_a": 3.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 5.8554e-12
+  },
+  {
+    "part_id": "we-cmb-10m-3a",
+    "kind": "cmc",
+    "order_code": "744824310",
+    "series": "WE-CMB",
+    "inductance_h": 0.01,
+    "dcr_ohm": 0.105,
+    "rated_current_a": 3.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 1.06648809782419e-11
+  },
+  {
+    "part_id": "we-cmb-2.2m-4a",
+    "kind": "cmc",
+    "order_code": "744823422",
+    "series": "WE-CMB",
+    "inductance_h": 0.0022,
+    "dcr_ohm": 0.03,
+    "rated_current_a": 4.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 3.43e-12
+  },
+  {
+    "part_id": "we-cmb-3.3m-4a",
+    "kind": "cmc",
+    "order_code": "744824433",
+    "series": "WE-CMB",
+    "inductance_h": 0.0033,
+    "dcr_ohm": 0.035,
+    "rated_current_a": 4.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 4.71e-12
+  },
+  {
+    "part_id": "we-lf-0.7m-4a",
+    "kind": "cmc",
+    "order_code": "74466240007",
+    "series": "WE-LF",
+    "inductance_h": 0.0007,
+    "dcr_ohm": 0.027,
+    "rated_current_a": 4.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 2.7999999999999998e-12
+  },
+  {
+    "part_id": "we-cmbnc-9m-5a",
+    "kind": "cmc",
+    "order_code": "7448030509",
+    "series": "WE-CMBNC",
+    "inductance_h": 0.009,
+    "dcr_ohm": 0.032,
+    "rated_current_a": 5.0,
+    "rated_voltage_v": "300 V (AC)",
+    "winding_cap_f": 5.99999997602518e-12
+  },
+  {
+    "part_id": "we-cmb-1m-6a",
+    "kind": "cmc",
+    "order_code": "744823601",
+    "series": "WE-CMB",
+    "inductance_h": 0.001,
+    "dcr_ohm": 0.013,
+    "rated_current_a": 6.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 3.05e-12
+  },
+  {
+    "part_id": "we-cmb-2.2m-6a",
+    "kind": "cmc",
+    "order_code": "744824622",
+    "series": "WE-CMB",
+    "inductance_h": 0.0022,
+    "dcr_ohm": 0.02,
+    "rated_current_a": 6.0,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 3.99e-12
+  },
+  {
+    "part_id": "we-cmbnc-7m-7a",
+    "kind": "cmc",
+    "order_code": "7448040707",
+    "series": "WE-CMBNC",
+    "inductance_h": 0.007,
+    "dcr_ohm": 0.022,
+    "rated_current_a": 7.0,
+    "rated_voltage_v": "300 V (AC)",
+    "winding_cap_f": 1.1602503896882e-12
+  },
+  {
+    "part_id": "we-cmb-1m-7.5a",
+    "kind": "cmc",
+    "order_code": "744824801",
+    "series": "WE-CMB",
+    "inductance_h": 0.001,
+    "dcr_ohm": 0.01,
+    "rated_current_a": 7.5,
+    "rated_voltage_v": "250 V (AC)",
+    "winding_cap_f": 1.2e-11
+  },
+  {
+    "part_id": "wcap-ftx2-890324022007",
+    "kind": "capacitor",
+    "order_code": "890324022007",
+    "series": "WCAP-FTX2",
+    "safety_class": "X2",
+    "capacitance_f": 1.5e-08,
+    "rated_voltage_v": "275 V (AC)",
+    "esr_ohm": 0.062,
+    "esl_h": 3.9e-09
+  },
+  {
+    "part_id": "wcap-ftx2-890324023006",
+    "kind": "capacitor",
+    "order_code": "890324023006",
+    "series": "WCAP-FTX2",
+    "safety_class": "X2",
+    "capacitance_f": 1e-08,
+    "rated_voltage_v": "275 V (AC)",
+    "esr_ohm": 0.113,
+    "esl_h": 7.2e-09
+  },
+  {
+    "part_id": "wcap-ftx2-890324023025",
+    "kind": "capacitor",
+    "order_code": "890324023025",
+    "series": "WCAP-FTX2",
+    "safety_class": "X2",
+    "capacitance_f": 1.5e-07,
+    "rated_voltage_v": "275 V (AC)",
+    "esr_ohm": 0.045,
+    "esl_h": 5.6e-09
+  },
+  {
+    "part_id": "wcap-cssa-8853522110021",
+    "kind": "capacitor",
+    "order_code": "8853522110021",
+    "series": "WCAP-CSSA",
+    "safety_class": "Y2",
+    "capacitance_f": 6.8e-10,
+    "rated_voltage_v": "250 V (AC)",
+    "esr_ohm": 0.192401658822,
+    "esl_h": 5e-10
+  },
+  {
+    "part_id": "wcap-cssa-8853522110031",
+    "kind": "capacitor",
+    "order_code": "8853522110031",
+    "series": "WCAP-CSSA",
+    "safety_class": "Y2",
+    "capacitance_f": 1e-09,
+    "rated_voltage_v": "250 V (AC)",
+    "esr_ohm": 0.17,
+    "esl_h": 8.1e-10
+  },
+  {
+    "part_id": "wcap-cssa-8853522130111",
+    "kind": "capacitor",
+    "order_code": "8853522130111",
+    "series": "WCAP-CSSA",
+    "safety_class": "Y2",
+    "capacitance_f": 1e-09,
+    "rated_voltage_v": "250 V (AC)",
+    "esr_ohm": 0.243,
+    "esl_h": 1.6e-09
+  },
+  {
+    "part_id": "wcap-cssa-8853522130151",
+    "kind": "capacitor",
+    "order_code": "8853522130151",
+    "series": "WCAP-CSSA",
+    "safety_class": "Y2",
+    "capacitance_f": 2.2e-09,
+    "rated_voltage_v": "250 V (AC)",
+    "esr_ohm": 0.1,
+    "esl_h": 1.052883757e-09
+  },
+  {
+    "part_id": "bleeder-1m",
+    "kind": "resistor",
+    "order_code": null,
+    "series": "generic",
+    "resistance_ohm": 1000000.0
+  },
+  {
+    "part_id": "fuse-3.15a",
+    "kind": "protection",
+    "order_code": null,
+    "series": "generic",
+    "protection_kind": "fuse",
+    "resistance_ohm": 0.05
+  },
+  {
+    "part_id": "vdr-275vac",
+    "kind": "protection",
+    "order_code": null,
+    "series": "generic",
+    "protection_kind": "vdr",
+    "resistance_ohm": 1000000000.0
+  }
+]

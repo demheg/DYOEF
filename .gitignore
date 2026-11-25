@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+coverage.xml
+*.egg-info/
+dist/
+build/
+
+# Node / Angular
+node_modules/
+frontend/dist/
+.angular/
+
+# Misc
+.DS_Store
+*.log

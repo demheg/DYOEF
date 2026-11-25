@@ -1,0 +1,91 @@
+<div class="page">
+  <header class="toolbar">
+    <h1>Design Your EMC Filter <span class="kit">Kit 744998</span></h1>
+    <p-select
+      [options]="boards()"
+      optionLabel="name"
+      optionValue="order_code"
+      placeholder="Select a board"
+      [ngModel]="board()?.order_code"
+      (ngModelChange)="selectBoard($event)"
+    />
+    @if (board()) {
+      <span class="exports">
+        <p-button label="LTspice" icon="pi pi-download" size="small" (onClick)="exportSpice('ltspice')" />
+        <p-button label="QSPICE" icon="pi pi-download" size="small" (onClick)="exportSpice('qspice')" />
+        <p-button label="ngspice" icon="pi pi-download" size="small" (onClick)="exportSpice('ngspice')" />
+        <p-button label="KiCad" icon="pi pi-download" size="small" (onClick)="exportKicad()" />
+        <p-button label="Summary" icon="pi pi-file" size="small" (onClick)="exportSummary()" />
+      </span>
+    }
+  </header>
+
+  @if (board(); as b) {
+    <section class="conditions p-card">
+      <p-selectbutton [options]="modeOptions" [(ngModel)]="conditions.mode" (ngModelChange)="refresh()" />
+      <label>Zs <p-inputNumber [(ngModel)]="conditions.z_source_ohm" suffix=" &Omega;" (ngModelChange)="refresh()" /></label>
+      <label>ZL <p-inputNumber [(ngModel)]="conditions.z_load_ohm" suffix=" &Omega;" (ngModelChange)="refresh()" /></label>
+      <label>from <p-inputNumber [(ngModel)]="conditions.f_start_hz" suffix=" Hz" (ngModelChange)="refresh()" /></label>
+      <label>to <p-inputNumber [(ngModel)]="conditions.f_stop" suffix=" Hz" (ngModelChange)="refresh()" /></label>
+      <p-tag [value]="b.voltage_rating" severity="info" />
+      <p-tag [value]="b.mounting" severity="secondary" />
+    </section>
+
+    @if (error(); as err) {
+      <p-message severity="error" styleClass="error-bar">{{ err }}</p-message>
+    }
+
+    <main class="workspace">
+      <aside class="palette">
+        <h2>Components</h2>
+        @for (kind of slotKindsOfBoard(); track kind) {
+          <h3>{{ KIND_LABELS[kind] ?? kind }}</h3>
+          @for (part of compatibleParts(kind); track part.part_id) {
+            <div
+              class="part"
+              pDraggable="parts"
+              (onDragStart)="dragged.set(part)"
+              (onDragEnd)="dragged.set(null)"
+            >
+              {{ formatPart(part) }}
+            </div>
+          }
+        }
+      </aside>
+
+      <section class="board" pDroppable="parts">
+        <h2>{{ b.name }}</h2>
+        <p class="desc">{{ b.description }}</p>
+        <div class="slots">
+          @for (slot of b.slots; track slot.slot_id) {
+            <div
+              class="slot"
+              pDroppable="parts"
+              (onDrop)="onDrop(slot.slot_id, slot.kind)"
+              [class.filled]="assignment()[slot.slot_id]"
+            >
+              <div class="slot-head">
+                <strong>{{ slot.slot_id }}</strong>
+                <span>{{ slot.label }}</span>
+                @if (assignment()[slot.slot_id]; as pid) {
+                  <p-button icon="pi pi-times" [text]="true" size="small" (onClick)="clearSlot(slot.slot_id)" />
+                }
+              </div>
+              <div class="slot-body">
+                {{ formatPart(partById(assignment()[slot.slot_id] ?? null)) }}
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    </main>
+
+    @if (chartData(); as data) {
+      <section class="results">
+        <p-chart type="line" [data]="data" [options]="chartOptions" height="360px" />
+      </section>
+    }
+  } @else {
+    <p class="hint">Choose one of the four evaluation board designs to start.</p>
+  }
+</div>
