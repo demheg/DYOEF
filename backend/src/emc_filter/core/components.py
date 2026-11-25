@@ -19,11 +19,14 @@ from typing import Literal
 class CapacitorPart:
     order_code: str | None
     series: str  # e.g. "WCAP-FTX2", "WCAP-CSSA"
-    safety_class: str | None  # "X2", "Y2", None
+    safety_class: str | None  # "X2", "X1/Y2", None
     capacitance_f: float | None  # None until datasheet extraction completes
     esr_ohm: float = 0.0
     esl_h: float = 0.0
     rated_voltage_v: str | None = None
+    footprint: str | None = None  # footprint name in the WE KiCad library
+    spice_lib: str | None = None  # .lib file in data/spice/
+    spice_model: str | None = None  # .subckt name in that library
 
 
 @dataclass(frozen=True)
@@ -36,6 +39,9 @@ class CMCPart:
     coupling: float = 0.999
     winding_cap_f: float = 0.0  # parasitic capacitance across each winding
     rated_voltage_v: str | None = None
+    footprint: str | None = None
+    spice_lib: str | None = None
+    spice_model: str | None = None
 
     @property
     def leakage_h(self) -> float:
@@ -51,6 +57,9 @@ class DiffChokePart:
     dcr_ohm: float
     rated_current_a: float
     parallel_cap_f: float = 0.0
+    footprint: str | None = None
+    spice_lib: str | None = None
+    spice_model: str | None = None
 
 
 @dataclass(frozen=True)
@@ -58,6 +67,9 @@ class ResistorPart:
     order_code: str | None
     series: str
     resistance_ohm: float
+    footprint: str | None = None
+    spice_lib: str | None = None
+    spice_model: str | None = None
 
 
 @dataclass(frozen=True)
@@ -68,6 +80,9 @@ class ProtectionPart:
     series: str
     protection_kind: Literal["fuse", "vdr"]
     resistance_ohm: float = 0.01  # fuse cold resistance; vdr -> open (1e9)
+    footprint: str | None = None
+    spice_lib: str | None = None
+    spice_model: str | None = None
 
 
 Part = CapacitorPart | CMCPart | DiffChokePart | ResistorPart | ProtectionPart

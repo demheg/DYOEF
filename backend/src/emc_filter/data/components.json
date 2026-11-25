@@ -8,7 +8,10 @@
     "dcr_ohm": 1.2,
     "rated_current_a": 0.4,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 5.9e-12
+    "winding_cap_f": 5.9e-12,
+    "footprint": "L_Wurth_WE-LF-TypeSH",
+    "spice_lib": "WE-LF.lib",
+    "spice_model": "LF_SH_7446620027_27m"
   },
   {
     "part_id": "we-cmb-20m-0.5a",
@@ -19,7 +22,10 @@
     "dcr_ohm": 0.54,
     "rated_current_a": 0.5,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 2.65e-11
+    "winding_cap_f": 2.65e-11,
+    "footprint": "L_Wurth_WE-CMB-S",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "S_744822120_20m"
   },
   {
     "part_id": "we-cmb-10m-1a",
@@ -30,7 +36,10 @@
     "dcr_ohm": 0.36,
     "rated_current_a": 1.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 1.45e-11
+    "winding_cap_f": 1.45e-11,
+    "footprint": "L_Wurth_WE-CMB-S",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "S_744822110_10m"
   },
   {
     "part_id": "we-lf-6.8m-1a",
@@ -41,7 +50,10 @@
     "dcr_ohm": 0.3,
     "rated_current_a": 1.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 4.2e-12
+    "winding_cap_f": 4.2e-12,
+    "footprint": "L_Wurth_WE-LF-TypeSH",
+    "spice_lib": "WE-LF.lib",
+    "spice_model": "LF_SH_7446621007_6m8"
   },
   {
     "part_id": "we-cmb-3.3m-1.5a",
@@ -52,7 +64,10 @@
     "dcr_ohm": 0.12,
     "rated_current_a": 1.5,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 8e-12
+    "winding_cap_f": 8e-12,
+    "footprint": "L_Wurth_WE-CMB-S",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "S_744822233_3.3m"
   },
   {
     "part_id": "we-cmb-20m-1.5a",
@@ -63,7 +78,10 @@
     "dcr_ohm": 0.27,
     "rated_current_a": 1.5,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 2.2e-11
+    "winding_cap_f": 2.2e-11,
+    "footprint": "L_Wurth_WE-CMB-M_744823220",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "M_744823220_20m"
   },
   {
     "part_id": "we-cmb-2.2m-2a",
@@ -74,7 +92,10 @@
     "dcr_ohm": 0.07,
     "rated_current_a": 2.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 6.5e-12
+    "winding_cap_f": 6.5e-12,
+    "footprint": "L_Wurth_WE-CMB-S",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "S_744822222_2.2m"
   },
   {
     "part_id": "we-cmb-10m-2a",
@@ -85,7 +106,10 @@
     "dcr_ohm": 0.125,
     "rated_current_a": 2.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 1.6699999999999998e-11
+    "winding_cap_f": 1.6699999999999998e-11,
+    "footprint": "L_Wurth_WE-CMB-M_744823210",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "M_744823210_10m"
   },
   {
     "part_id": "we-cmb-20m-2a",
@@ -96,7 +120,10 @@
     "dcr_ohm": 0.22,
     "rated_current_a": 2.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 3.2e-11
+    "winding_cap_f": 3.2e-11,
+    "footprint": "L_Wurth_WE-CMB-L",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "L_744824220_20m"
   },
   {
     "part_id": "we-lf-2.2m-2a",
@@ -107,7 +134,10 @@
     "dcr_ohm": 0.1,
     "rated_current_a": 2.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 3.7e-12
+    "winding_cap_f": 3.7e-12,
+    "footprint": "L_Wurth_WE-LF-TypeSH",
+    "spice_lib": "WE-LF.lib",
+    "spice_model": "LF_SH_7446622002_2m2"
   },
   {
     "part_id": "we-cmb-5m-2.5a",
@@ -118,7 +148,10 @@
     "dcr_ohm": 0.095,
     "rated_current_a": 2.5,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 1.50319062754058e-11
+    "winding_cap_f": 1.50319062754058e-11,
+    "footprint": "L_Wurth_WE-CMB-M_744823305",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "M_744823305_5m"
   },
   {
     "part_id": "we-cmb-1m-3a",
@@ -129,7 +162,10 @@
     "dcr_ohm": 0.035,
     "rated_current_a": 3.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 5.8554e-12
+    "winding_cap_f": 5.8554e-12,
+    "footprint": "L_Wurth_WE-CMB-S",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "S_744822301_1m"
   },
   {
     "part_id": "we-cmb-10m-3a",
@@ -140,7 +176,10 @@
     "dcr_ohm": 0.105,
     "rated_current_a": 3.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 1.06648809782419e-11
+    "winding_cap_f": 1.06648809782419e-11,
+    "footprint": "L_Wurth_WE-CMB-L",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "L_744824310_10m"
   },
   {
     "part_id": "we-cmb-2.2m-4a",
@@ -151,7 +190,10 @@
     "dcr_ohm": 0.03,
     "rated_current_a": 4.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 3.43e-12
+    "winding_cap_f": 3.43e-12,
+    "footprint": "L_Wurth_WE-CMB-M_744823422",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "M_744823422_2.2m"
   },
   {
     "part_id": "we-cmb-3.3m-4a",
@@ -162,7 +204,10 @@
     "dcr_ohm": 0.035,
     "rated_current_a": 4.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 4.71e-12
+    "winding_cap_f": 4.71e-12,
+    "footprint": "L_Wurth_WE-CMB-L",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "L_744824433_3.3m"
   },
   {
     "part_id": "we-lf-0.7m-4a",
@@ -173,7 +218,10 @@
     "dcr_ohm": 0.027,
     "rated_current_a": 4.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 2.7999999999999998e-12
+    "winding_cap_f": 2.7999999999999998e-12,
+    "footprint": "L_Wurth_WE-LF-TypeSH",
+    "spice_lib": "WE-LF.lib",
+    "spice_model": "LF_SH_74466240007_0m7"
   },
   {
     "part_id": "we-cmbnc-9m-5a",
@@ -184,7 +232,10 @@
     "dcr_ohm": 0.032,
     "rated_current_a": 5.0,
     "rated_voltage_v": "300 V (AC)",
-    "winding_cap_f": 5.99999997602518e-12
+    "winding_cap_f": 5.99999997602518e-12,
+    "footprint": "L_Wurth_WE-CMBNC-TypeM_7448030509",
+    "spice_lib": "WE-CMBNC.lib",
+    "spice_model": "M_7448030509_9m"
   },
   {
     "part_id": "we-cmb-1m-6a",
@@ -195,7 +246,10 @@
     "dcr_ohm": 0.013,
     "rated_current_a": 6.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 3.05e-12
+    "winding_cap_f": 3.05e-12,
+    "footprint": "L_Wurth_WE-CMB-M_744823601",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "M_744823601_1m"
   },
   {
     "part_id": "we-cmb-2.2m-6a",
@@ -206,7 +260,10 @@
     "dcr_ohm": 0.02,
     "rated_current_a": 6.0,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 3.99e-12
+    "winding_cap_f": 3.99e-12,
+    "footprint": "L_Wurth_WE-CMB-L",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "L_744824622_2.2m"
   },
   {
     "part_id": "we-cmbnc-7m-7a",
@@ -217,7 +274,10 @@
     "dcr_ohm": 0.022,
     "rated_current_a": 7.0,
     "rated_voltage_v": "300 V (AC)",
-    "winding_cap_f": 1.1602503896882e-12
+    "winding_cap_f": 1.1602503896882e-12,
+    "footprint": "L_Wurth_WE-CMBNC-TypeL_7448040707",
+    "spice_lib": "WE-CMBNC.lib",
+    "spice_model": "L_7448040707_7m"
   },
   {
     "part_id": "we-cmb-1m-7.5a",
@@ -228,7 +288,10 @@
     "dcr_ohm": 0.01,
     "rated_current_a": 7.5,
     "rated_voltage_v": "250 V (AC)",
-    "winding_cap_f": 1.2e-11
+    "winding_cap_f": 1.2e-11,
+    "footprint": "L_Wurth_WE-CMB-L",
+    "spice_lib": "WE-CMB.lib",
+    "spice_model": "L_744824801_1m"
   },
   {
     "part_id": "wcap-ftx2-890324022007",
@@ -239,7 +302,10 @@
     "capacitance_f": 1.5e-08,
     "rated_voltage_v": "275 V (AC)",
     "esr_ohm": 0.062,
-    "esl_h": 3.9e-09
+    "esl_h": 3.9e-09,
+    "footprint": "C_Wurth_WCAP-FTX2-P7.5L11W6H10",
+    "spice_lib": "WCAP-FTX2.lib",
+    "spice_model": "890324022007_15nF"
   },
   {
     "part_id": "wcap-ftx2-890324023006",
@@ -250,7 +316,10 @@
     "capacitance_f": 1e-08,
     "rated_voltage_v": "275 V (AC)",
     "esr_ohm": 0.113,
-    "esl_h": 7.2e-09
+    "esl_h": 7.2e-09,
+    "footprint": "C_Wurth_WCAP-FTX2-P10L13W5H11",
+    "spice_lib": "WCAP-FTX2.lib",
+    "spice_model": "890324023006_10nF"
   },
   {
     "part_id": "wcap-ftx2-890324023025",
@@ -261,51 +330,66 @@
     "capacitance_f": 1.5e-07,
     "rated_voltage_v": "275 V (AC)",
     "esr_ohm": 0.045,
-    "esl_h": 5.6e-09
+    "esl_h": 5.6e-09,
+    "footprint": "C_Wurth_WCAP-FTX2-P10L13W7H12",
+    "spice_lib": "WCAP-FTX2.lib",
+    "spice_model": "890324023025_150nF"
   },
   {
     "part_id": "wcap-cssa-8853522110021",
     "kind": "capacitor",
     "order_code": "8853522110021",
     "series": "WCAP-CSSA",
-    "safety_class": "Y2",
+    "safety_class": "X1/Y2",
     "capacitance_f": 6.8e-10,
     "rated_voltage_v": "250 V (AC)",
     "esr_ohm": 0.192401658822,
-    "esl_h": 5e-10
+    "esl_h": 5e-10,
+    "footprint": "C_Wurth_WCAP-CSSA-1812_X1Y2_H2.0",
+    "spice_lib": "WCAP-CSSA.lib",
+    "spice_model": "1812_8853522110021_680pF"
   },
   {
     "part_id": "wcap-cssa-8853522110031",
     "kind": "capacitor",
     "order_code": "8853522110031",
     "series": "WCAP-CSSA",
-    "safety_class": "Y2",
+    "safety_class": "X1/Y2",
     "capacitance_f": 1e-09,
     "rated_voltage_v": "250 V (AC)",
     "esr_ohm": 0.17,
-    "esl_h": 8.1e-10
+    "esl_h": 8.1e-10,
+    "footprint": "C_Wurth_WCAP-CSSA-1812_X1Y2_H2.5",
+    "spice_lib": "WCAP-CSSA.lib",
+    "spice_model": "1812_8853522110031_1nF"
   },
   {
     "part_id": "wcap-cssa-8853522130111",
     "kind": "capacitor",
     "order_code": "8853522130111",
     "series": "WCAP-CSSA",
-    "safety_class": "Y2",
+    "safety_class": "X1/Y2",
     "capacitance_f": 1e-09,
     "rated_voltage_v": "250 V (AC)",
     "esr_ohm": 0.243,
-    "esl_h": 1.6e-09
+    "esl_h": 1.6e-09,
+    "footprint": "C_Wurth_WCAP-CSSA-2211",
+    "spice_lib": "WCAP-CSSA.lib",
+    "spice_model": "2211_8853522130111_1nF"
   },
   {
     "part_id": "wcap-cssa-8853522130151",
     "kind": "capacitor",
     "order_code": "8853522130151",
     "series": "WCAP-CSSA",
-    "safety_class": "Y2",
+    "safety_class": "X1/Y2",
     "capacitance_f": 2.2e-09,
     "rated_voltage_v": "250 V (AC)",
     "esr_ohm": 0.1,
-    "esl_h": 1.052883757e-09
+    "esl_h": 1.052883757e-09,
+    "footprint": "C_Wurth_WCAP-CSSA-2211",
+    "spice_lib": "WCAP-CSSA.lib",
+    "spice_model": "2211_8853522130151_2.2nF"
   },
   {
     "part_id": "bleeder-1m",

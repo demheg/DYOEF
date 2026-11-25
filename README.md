@@ -53,16 +53,29 @@ Only publicly available data is used:
 - kit contents and ratings: [design kit page](https://www.we-online.com/en/components/products/DESIGNKIT_744998)
 - choke order codes + ratings: public series catalog pages (WE-CMB, WE-LF,
   WE-CMBNC), matched by rated current / inductance / DCR
-- parasitics (winding capacitance, ESR, ESL): parsed from the public
-  [WurthElektronik/LTspice-Library](https://github.com/WurthElektronik/LTspice-Library)
+- **genuine SPICE models** (full wideband ladder models): the public
+  [WurthElektronik/LTspice-Library](https://github.com/WurthElektronik/LTspice-Library),
+  shipped under `backend/src/emc_filter/data/spice/` with the WE license terms
+- **genuine KiCad footprints**: the public
+  [WurthElektronik/KiCad-Library](https://github.com/WurthElektronik/KiCad-Library),
+  shipped under `backend/src/emc_filter/data/footprints/` with the WE license terms
+- parasitics for the lumped fallback models: parsed from the LTspice library
   by `backend/scripts/extract_we_models.py`
+
+> Known upstream gap: `WE-CMB.lib` and `WE-LF.lib` on the master branch of the
+> LTspice-Library reference base subcircuits (`CMB`, `LF`, `LF26`) that are not
+> defined in the repo. Affected parts fall back to a lumped L/DCR/Cw model
+> (with a warning in exported netlists). WE-CMBNC models and all kit capacitor
+> models are complete and used at full fidelity.
 
 ## Simulation model
 
-Small-signal AC analysis in the frequency domain (no transient SPICE). Each
-component is an equivalent circuit: capacitors are C+ESR+ESL, chokes are two
-coupled windings (L, DCR, coupling k, winding capacitance). The populated board
-is stamped into a nodal admittance matrix and solved per frequency point.
+Small-signal AC analysis in the frequency domain (no transient SPICE). Parts
+with complete genuine WE models are stamped as their full wideband ladder
+network (parsed from the WE .subckt files); the rest use lumped equivalent
+circuits (capacitors C+ESR+ESL, chokes as two coupled windings with DCR and
+winding capacitance). The populated board is stamped into a nodal admittance
+matrix and solved per frequency point.
 
 - **Insertion loss** (CISPR 17 style): `20*log10(|V_load, no filter| / |V_load, with filter|)`
 - **DM termination**: Zs across L–N, ZL across Lo–No
@@ -103,6 +116,10 @@ docker compose up --build   # UI on http://localhost:4200
   properties (e.g. empty board ~ 0 dB IL, CMC blocks CM but passes DM).
 - **Functional tests** (`backend/tests/functional`): full HTTP round trips for
   every endpoint, including all three SPICE dialects and the KiCad zip.
+- **Simulator cross-validation** (`tests/functional/test_ngspice_xcheck.py`):
+  exported netlists are executed in real ngspice (when installed) and the
+  insertion loss must agree with the engine's own sweep — for both the lumped
+  models and the genuine WE ladder models.
 - **Coverage gate**: CI fails below 80% line coverage
   (`--cov-fail-under=80` in `backend/pyproject.toml`).
 - **Frontend**: Angular unit tests + production build in CI.

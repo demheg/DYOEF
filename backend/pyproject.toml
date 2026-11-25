@@ -26,7 +26,12 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-emc_filter = ["data/*.json"]
+emc_filter = [
+    "data/*.json",
+    "data/footprints/*.kicad_mod",
+    "data/spice/*.lib",
+    "data/license/*.pdf",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

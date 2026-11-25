@@ -23,6 +23,15 @@ class Element:
     def stamp(self, g: np.ndarray, idx: dict[str, int], omega: float) -> None:
         raise NotImplementedError
 
+    def nodes(self) -> list[str]:
+        """Non-reference nodes touched by this element."""
+        out: set[str] = set()
+        for attr in ("n1", "n2", "a1", "a2", "b1", "b2"):
+            n = getattr(self, attr, None)
+            if isinstance(n, str) and n != REFERENCE_NODE:
+                out.add(n)
+        return sorted(out)
+
     def _pair(self, idx: dict[str, int], n1: str, n2: str) -> tuple[int | None, int | None]:
         i1 = idx.get(n1)
         i2 = idx.get(n2)
@@ -61,6 +70,8 @@ class Capacitor(Element):
     esr: float = 0.0  # ohm
     esl: float = 0.0  # henry
     ref: str = ""
+    spice_model: str = ""  # .subckt name in the WE LTspice library, if available
+    spice_lib: str = ""  # .lib file the model lives in
 
     def impedance(self, omega: float) -> complex:
         return complex(self.esr, omega * self.esl - 1.0 / (omega * self.c))
@@ -113,6 +124,8 @@ class CoupledInductors(Element):
     cp1: float = 0.0
     cp2: float = 0.0
     ref: str = ""
+    spice_model: str = ""  # .subckt name in the WE LTspice library, if available
+    spice_lib: str = ""
 
     @property
     def mutual(self) -> float:
@@ -172,10 +185,7 @@ class Network:
     def nodes(self) -> list[str]:
         seen: set[str] = set()
         for el in self.elements:
-            for attr in ("n1", "n2", "a1", "a2", "b1", "b2"):
-                n = getattr(el, attr, None)
-                if n is not None and n != REFERENCE_NODE:
-                    seen.add(n)
+            seen.update(el.nodes())
         return sorted(seen)
 
     def solve(

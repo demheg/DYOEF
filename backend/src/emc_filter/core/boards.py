@@ -36,6 +36,7 @@ from emc_filter.core.engine import (
     Network,
     Resistor,
 )
+from emc_filter.core.spice_model import we_model_element
 
 SlotKind = Literal["x_cap", "y_cap", "smt_cap", "cmc", "diff_choke", "resistor", "fuse", "vdr"]
 
@@ -89,11 +90,21 @@ def _cap(entry: LibraryEntry | None, n1: str, n2: str, ref: str) -> list[Element
     part = entry.part
     if not isinstance(part, CapacitorPart):
         raise TypeError(f"{entry.part_id} is not a capacitor")
+    if part.spice_model and part.spice_lib:
+        try:
+            return [we_model_element(part.spice_lib, part.spice_model, [n1, n2], ref)]
+        except (KeyError, FileNotFoundError):
+            pass  # fall through to the lumped model
     if part.capacitance_f is None:
         raise IncompletePartDataError(
             f"{entry.part_id}: capacitance not yet extracted from public datasheet"
         )
-    return [Capacitor(n1, n2, part.capacitance_f, part.esr_ohm, part.esl_h, ref=ref)]
+    return [
+        Capacitor(
+            n1, n2, part.capacitance_f, part.esr_ohm, part.esl_h,
+            ref=ref, spice_model=part.spice_model or "", spice_lib=part.spice_lib or "",
+        )
+    ]
 
 
 def _cmc(
@@ -108,6 +119,14 @@ def _cmc(
     part = entry.part
     if not isinstance(part, CMCPart):
         raise TypeError(f"{entry.part_id} is not a common mode choke")
+    if part.spice_model and part.spice_lib:
+        try:
+            # WE CMC pin order: 1 2 3 4 = winding1 in/out, winding2 in/out
+            return [
+                we_model_element(part.spice_lib, part.spice_model, [in1, out1, in2, out2], ref)
+            ]
+        except (KeyError, FileNotFoundError):
+            pass  # fall through to the lumped model
     return [
         CoupledInductors(
             in1,
@@ -122,6 +141,8 @@ def _cmc(
             cp1=part.winding_cap_f,
             cp2=part.winding_cap_f,
             ref=ref,
+            spice_model=part.spice_model or "",
+            spice_lib=part.spice_lib or "",
         )
     ]
 

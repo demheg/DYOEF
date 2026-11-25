@@ -70,9 +70,31 @@ def test_spice_export(sim):
     assert res.status_code == 200
     text = res.text
     assert ".ac dec" in text
-    assert "K" in text  # coupled inductor of the CMC
+    assert "K" in text  # coupled inductor of the CMC (lumped fallback)
     assert "Rload" in text
+    # the X2 capacitor has a complete genuine WE model -> X + .subckt embedded
+    assert "XCX2" in text
+    assert ".subckt 890324023025_150nF" in text
     assert text.rstrip().endswith(".end")
+
+
+@pytest.mark.parametrize("sim", ["ltspice", "qspice", "ngspice"])
+def test_spice_export_genuine_cmc_model(sim):
+    """WE-CMBNC chokes have complete models in the WE library (CMBNC base)."""
+    req = {**DESIGN, "assignment": {**DESIGN["assignment"], "CMC": "we-cmbnc-9m-5a"}}
+    res = client.post(f"/api/export/spice/{sim}", json=req)
+    assert res.status_code == 200
+    text = res.text
+    assert "XCMC" in text
+    assert ".subckt M_7448030509_9m" in text
+    assert "{" not in text  # fully flattened, simulator-agnostic
+
+
+def test_spice_export_warns_on_incomplete_upstream_model():
+    """WE-CMB.lib on master lacks the CMB base subckt -> lumped fallback + warning."""
+    res = client.post("/api/export/spice/ltspice", json=DESIGN)
+    assert res.status_code == 200
+    assert "WARNING" in res.text
 
 
 def test_kicad_export_zip():
@@ -82,8 +104,12 @@ def test_kicad_export_zip():
     names = zf.namelist()
     assert any(n.endswith(".kicad_pcb") for n in names)
     assert any(n.endswith(".kicad_sym") for n in names)
+    # genuine WE footprints embedded in the pcb and shipped as a library
+    assert any("WE_EMC_Kit.pretty/" in n for n in names)
+    assert any("License_Terms_WE_KiCad" in n for n in names)
     pcb = zf.read([n for n in names if n.endswith(".kicad_pcb")][0]).decode()
-    assert "744823210" in pcb or "we-cmb-10m-2a" in pcb
+    assert "L_Wurth_WE-CMB-M_744823210" in pcb  # CMC footprint for we-cmb-10m-2a
+    assert 'fp_text reference "CMC"' in pcb  # slot refdes substituted
 
 
 def test_summary_export():

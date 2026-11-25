@@ -1,54 +1,90 @@
 """KiCad export: generates a KiCad 7+ project bundle for the populated board.
 
-The bundle contains a .kicad_pcb with the selected parts placed at the board's
-slot positions, a minimal symbol library and placeholder footprints. Real
-production footprints come from the official WurthElektronik/KiCad-Library
-(https://github.com/WurthElektronik/KiCad-Library); the generated files name
-each part's WE order code so the librarian step can substitute exact
-footprints. Slot coordinates are approximate reference placements, not the
-original evaluation-board gerber data (not publicly distributed).
+Footprints are the genuine Würth Elektronik footprints from the public
+WurthElektronik/KiCad-Library repository
+(https://github.com/WurthElektronik/KiCad-Library), shipped under
+``data/footprints/`` and embedded into the generated .kicad_pcb. The bundle
+also contains the .kicad_mod files and the WE license terms.
+
+Slot coordinates are a reference placement grid, not the original
+evaluation-board gerber data (not publicly distributed).
 """
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
+from importlib import resources
 
 from emc_filter.core.boards import Board
 from emc_filter.core.components import LibraryEntry
 
 # slot pitch for the reference placement grid, in mm
-_PITCH = 20.0
+_PITCH = 25.0
 _ORIGIN_X = 60.0
 _ORIGIN_Y = 60.0
 
-_KIND_FOOTPRINT = {
-    "x_cap": "WE_EMC_Kit:C_X_radial",
-    "y_cap": "WE_EMC_Kit:C_Y_radial",
-    "smt_cap": "WE_EMC_Kit:C_1206",
-    "cmc": "WE_EMC_Kit:L_CommonModeChoke",
-    "diff_choke": "WE_EMC_Kit:L_PowerInductor",
-    "resistor": "WE_EMC_Kit:R_axial",
-    "fuse": "WE_EMC_Kit:Fuse_THT",
-    "vdr": "WE_EMC_Kit:Varistor_disc",
+# generic 2-pad placeholder for slots without a WE library footprint
+_PLACEHOLDER = """(footprint "WE_EMC_Kit:{name}" (layer "F.Cu")
+    (fp_text reference "REF**" (at 0 -3.5) (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text value "{name}" (at 0 3.5) (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (pad "1" thru_hole circle (at -2.54 0) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+    (pad "2" thru_hole circle (at 2.54 0) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+  )"""
+
+_KIND_PLACEHOLDER = {
+    "x_cap": "C_X_radial",
+    "y_cap": "C_Y_radial",
+    "smt_cap": "C_SMD",
+    "cmc": "L_CommonModeChoke",
+    "diff_choke": "L_PowerInductor",
+    "resistor": "R_axial",
+    "fuse": "Fuse_THT",
+    "vdr": "Varistor_disc",
 }
+
+
+def _load_footprint(name: str) -> str | None:
+    try:
+        return (
+            resources.files("emc_filter")
+            .joinpath(f"data/footprints/{name}.kicad_mod")
+            .read_text("utf-8")
+        )
+    except FileNotFoundError:
+        return None
+
+
+def _instantiate(template: str, ref: str, value: str, x: float, y: float) -> str:
+    """Embed a .kicad_mod footprint into a pcb: set ref/value and position."""
+    s = template.strip()
+    s = re.sub(r'\(fp_text reference "[^"]*"', f'(fp_text reference "{ref}"', s, count=1)
+    s = re.sub(r'\(fp_text value "[^"]*"', f'(fp_text value "{value}"', s, count=1)
+    placement = f'(layer "F.Cu")\n    (tedit {int(time.time()):X}) (tstamp {uuid.uuid4()})\n    (at {x:.3f} {y:.3f})'
+    s = s.replace('(layer "F.Cu")', placement, 1)
+    return s
 
 
 def _slot_xy(index: int) -> tuple[float, float]:
     return _ORIGIN_X + index * _PITCH, _ORIGIN_Y
 
 
-def _footprint(libref: str, ref: str, value: str, x: float, y: float) -> str:
-    return f"""  (footprint "{libref}" (layer "F.Cu")
-    (tedit {int(time.time()):X}) (tstamp {uuid.uuid4()})
-    (at {x:.3f} {y:.3f})
-    (property "Reference" "{ref}" (at 0 -5 0) (layer "F.SilkS") (tstamp {uuid.uuid4()})
-      (effects (font (size 1 1) (thickness 0.15))))
-    (property "Value" "{value}" (at 0 5 0) (layer "F.Fab") (tstamp {uuid.uuid4()})
-      (effects (font (size 1 1) (thickness 0.15))))
-    (pad "1" thru_hole circle (at -2.54 0) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") (tstamp {uuid.uuid4()}))
-    (pad "2" thru_hole circle (at 2.54 0) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask") (tstamp {uuid.uuid4()}))
-  )"""
+def used_footprints(board: Board, assignment: dict[str, LibraryEntry | None]) -> dict[str, str]:
+    """footprint name -> .kicad_mod content for every populated slot."""
+    result: dict[str, str] = {}
+    for slot in board.slots:
+        entry = assignment.get(slot.slot_id)
+        if entry is None:
+            continue
+        name = entry.part.footprint
+        if name:
+            content = _load_footprint(name)
+            if content:
+                result[name] = content
+    return result
 
 
 def generate_pcb(board: Board, assignment: dict[str, LibraryEntry | None]) -> str:
@@ -59,9 +95,14 @@ def generate_pcb(board: Board, assignment: dict[str, LibraryEntry | None]) -> st
             continue
         value = entry.part.order_code or entry.part_id
         x, y = _slot_xy(i)
-        footprints.append(_footprint(_KIND_FOOTPRINT[slot.kind], slot.slot_id, value, x, y))
+        template = None
+        if entry.part.footprint:
+            template = _load_footprint(entry.part.footprint)
+        if template is None:
+            template = _PLACEHOLDER.format(name=_KIND_PLACEHOLDER[slot.kind])
+        footprints.append(_instantiate(template, slot.slot_id, value, x, y))
 
-    fp_text = "\n".join(footprints)
+    fp_text = "\n".join("  " + fp.replace("\n", "\n  ") for fp in footprints)
     return f"""(kicad_pcb (version 20221018) (generator "emc-filter-designer")
   (general (thickness 1.6))
   (paper "A4")
@@ -91,13 +132,13 @@ def generate_pcb(board: Board, assignment: dict[str, LibraryEntry | None]) -> st
 """
 
 
-def generate_project(board: Board) -> str:
+def generate_project() -> str:
     return """{
   "board": {"design_settings": {}, "layer_presets": []},
   "boards": [],
   "cvpcb": {"equivalence_files": []},
   "erc": {"erc_exclusions": [], "meta": {"version": 0}, "pin_map": [], "rule_severities": {}},
-  "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
+  "libraries": {"pinned_footprint_libs": ["WE_EMC_Kit"], "pinned_symbol_libs": ["we_emc_kit"]},
   "meta": {"filename": "design.kicad_pro", "version": 1},
   "net_settings": {"classes": [], "meta": {"version": 3}},
   "pcbnew": {"last_paths": {}, "page_layout_descr_file": ""},
@@ -122,7 +163,7 @@ def generate_symbol_library(board: Board, assignment: dict[str, LibraryEntry | N
             f"""  (symbol "{entry.part_id}" (pin_numbers hide) (pin_names (offset 0.254)) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
     (property "Value" "{value}" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "{entry.part.footprint or ''}" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://www.we-online.com" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
   )"""
         )
@@ -135,15 +176,22 @@ def generate_symbol_library(board: Board, assignment: dict[str, LibraryEntry | N
 
 def generate_bundle(board: Board, assignment: dict[str, LibraryEntry | None]) -> dict[str, bytes]:
     """All files of the KiCad export, keyed by archive-relative path."""
-    return {
-        f"{board.order_code}_design/design.kicad_pcb": generate_pcb(board, assignment).encode(),
-        f"{board.order_code}_design/design.kicad_pro": generate_project(board).encode(),
-        f"{board.order_code}_design/we_emc_kit.kicad_sym": generate_symbol_library(
-            board, assignment
-        ).encode(),
-        f"{board.order_code}_design/README.txt": (
-            b"Reference placement generated by emc-filter-designer.\n"
-            b"Install the official Wuerth Elektronik KiCad library for production\n"
-            b"footprints: https://github.com/WurthElektronik/KiCad-Library\n"
-        ),
+    root = f"{board.order_code}_design"
+    bundle: dict[str, bytes] = {
+        f"{root}/design.kicad_pcb": generate_pcb(board, assignment).encode(),
+        f"{root}/design.kicad_pro": generate_project().encode(),
+        f"{root}/we_emc_kit.kicad_sym": generate_symbol_library(board, assignment).encode(),
     }
+    for name, content in used_footprints(board, assignment).items():
+        bundle[f"{root}/WE_EMC_Kit.pretty/{name}.kicad_mod"] = content.encode()
+    for lic in ("License_Terms_WE_KiCad_library.pdf",):
+        bundle[f"{root}/{lic}"] = (
+            resources.files("emc_filter").joinpath(f"data/license/{lic}").read_bytes()
+        )
+    bundle[f"{root}/README.txt"] = (
+        b"KiCad export generated by emc-filter-designer.\n"
+        b"Footprints are the genuine Wuerth Elektronik footprints from\n"
+        b"https://github.com/WurthElektronik/KiCad-Library (license terms attached).\n"
+        b"Placement is a reference grid, not the original evaluation-board gerber data.\n"
+    )
+    return bundle
