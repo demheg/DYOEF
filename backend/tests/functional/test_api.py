@@ -138,3 +138,18 @@ def test_schematic_svg_endpoint():
         assert res.headers["content-type"].startswith("image/svg")
         assert 'data-slot="CMC' in res.text  # interactive slot groups present
         assert "slot-value" in res.text
+
+
+def test_fuse_fixed_on_7449984():
+    """The fuse is part of the board: populated even with an empty assignment."""
+    res = client.post("/api/export/spice/ltspice", json={"board": "7449984", "assignment": {}})
+    assert res.status_code == 200
+    assert "RF1" in res.text  # fuse resistor emitted with the fixed part
+
+    # ...and an explicit (ignored) assignment cannot remove it
+    res = client.post(
+        "/api/export/spice/ltspice",
+        json={"board": "7449984", "assignment": {"F": None}},
+    )
+    assert res.status_code == 200
+    assert "RF1" in res.text

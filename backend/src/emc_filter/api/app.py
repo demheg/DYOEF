@@ -53,7 +53,7 @@ def _resolve(req: DesignRequest):
         raise HTTPException(404, str(e)) from None
     assignment = {}
     for slot in board.slots:
-        part_id = req.assignment.get(slot.slot_id)
+        part_id = req.assignment.get(slot.slot_id) or slot.fixed_part
         if part_id is None:
             assignment[slot.slot_id] = None
             continue

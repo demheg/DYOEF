@@ -3,6 +3,7 @@ export interface Slot {
   kind: string;
   label: string;
   optional: boolean;
+  fixed_part?: string | null;
 }
 
 export interface BoardLayout {

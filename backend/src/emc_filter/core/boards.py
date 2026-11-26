@@ -53,6 +53,9 @@ class Slot:
     kind: SlotKind
     label: str
     optional: bool = True
+    # slots that are always populated with a fixed part (e.g. the fuse holder
+    # on 7449984) cannot be changed or depopulated in the UI
+    fixed_part: str | None = None
 
 
 @dataclass(frozen=True)
@@ -378,7 +381,7 @@ BOARDS: tuple[Board, ...] = (
         voltage_rating="250 V AC",
         mounting="THT",
         slots=(
-            Slot("F", "fuse", "Fuse"),
+            Slot("F", "fuse", "Fuse (fixed on this board)", fixed_part="fuse-3.15a"),
             Slot("VDR", "vdr", "Varistor"),
             Slot("CX1", "x_cap", "X capacitor (input)"),
             Slot("R", "resistor", "Discharge resistor"),

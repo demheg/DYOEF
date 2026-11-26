@@ -47,3 +47,25 @@ describe('App', () => {
     expect(groups[1].label).toBe('WE-LF');
   });
 });
+
+describe('App fixed slots', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+  });
+
+  it('does not open the selection menu for fixed slots', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.board.set({
+      order_code: '7449984', name: 'x', description: '', voltage_rating: '', mounting: '',
+      size_mm: [100, 70], layout: [],
+      slots: [{ slot_id: 'F', kind: 'fuse', label: 'Fuse', optional: false, fixed_part: 'fuse-3.15a' }],
+    });
+    app.openMenu('F');
+    expect(app.menuSlot()).toBeNull();
+    expect(app.effectivePartId('F')).toBe('fuse-3.15a');
+  });
+});

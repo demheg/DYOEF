@@ -153,7 +153,7 @@ export class App implements OnInit {
   selectedPart = computed<ComponentEntry | null>(() => {
     const slot = this.selectedSlot();
     if (!slot) return null;
-    return this.partById(this.assignment()[slot]);
+    return this.partById(this.effectivePartId(slot));
   });
 
   // ---- schematic ----------------------------------------------------------
@@ -174,7 +174,7 @@ export class App implements OnInit {
     if (!host) return;
     host.querySelectorAll<SVGTextElement>('[data-slot-value]').forEach((t) => {
       const slot = t.getAttribute('data-slot-value')!;
-      t.textContent = this.partById(this.assignment()[slot])?.order_code ?? '';
+      t.textContent = this.partById(this.effectivePartId(slot))?.order_code ?? '';
     });
     // 7449983: toggle the alternative second stage (CMC2 vs L1/L2)
     const a = this.assignment();
@@ -198,8 +198,19 @@ export class App implements OnInit {
 
   // ---- cascaded series -> part menu -------------------------------------
 
+  isFixed(slotId: string): boolean {
+    return !!this.board()?.slots.find((s) => s.slot_id === slotId)?.fixed_part;
+  }
+
+  /** fixed slots (e.g. the fuse on 7449984) resolve to their fixed part */
+  effectivePartId(slotId: string): string | null {
+    const fixed = this.board()?.slots.find((s) => s.slot_id === slotId)?.fixed_part;
+    return this.assignment()[slotId] ?? fixed ?? null;
+  }
+
   openMenu(slotId: string): void {
     this.selectedSlot.set(slotId);
+    if (this.isFixed(slotId)) return;  // fixed parts cannot be changed
     this.menuSeries.set(null);
     this.menuSlot.set(slotId);
     this.highlightSchematicSlot();

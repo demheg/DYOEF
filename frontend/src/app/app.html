@@ -62,14 +62,18 @@
                 <span>{{ slot.label }}</span>
               </span>
               <span class="slot-current">
-                @if (partById(assignment()[slot.slot_id]); as p) {
+                @if (partById(effectivePartId(slot.slot_id)); as p) {
                   <span class="mono">{{ p.order_code ?? p.part_id }}</span>
                   <span class="slot-value">{{ formatValue(p) }}</span>
                 } @else {
                   <span class="empty">not populated</span>
                 }
               </span>
-              <span class="chevron">&#8250;</span>
+              @if (isFixed(slot.slot_id)) {
+                <span class="fixed-note">fixed</span>
+              } @else {
+                <span class="chevron">&#8250;</span>
+              }
             </button>
           }
         </div>
