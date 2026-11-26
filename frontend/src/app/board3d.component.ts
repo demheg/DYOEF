@@ -13,6 +13,7 @@ import {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { HttpClient } from '@angular/common/http';
 import { Board, ComponentEntry } from './models';
 
 const KIND_COLORS: Record<string, number> = {
@@ -54,6 +55,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() components: ComponentEntry[] = [];
 
   private zone = inject(NgZone);
+  private http = inject(HttpClient);
   private renderer?: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera?: THREE.PerspectiveCamera;
@@ -140,15 +142,29 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private loadModel(url: string): Promise<THREE.BufferGeometry> {
-    // relative asset path works in the browser; jsdom/undici needs an absolute URL
-    const absolute = url.startsWith('http') ? url : new URL(url, document.baseURI).href;
     if (!this.modelCache.has(url)) {
-      this.modelCache.set(
-        url,
-        new Promise((resolve, reject) => this.stlLoader.load(absolute, resolve, reject)),
-      );
+      this.modelCache.set(url, this.fetchGeometry(url));
     }
     return this.modelCache.get(url)!;
+  }
+
+  private fetchGeometry(url: string, attempt = 0): Promise<THREE.BufferGeometry> {
+    const absolute = url.startsWith('http') ? url : new URL(url, document.baseURI).href;
+    return this.http
+      .get(absolute, { responseType: 'arraybuffer' })
+      .toPromise()
+      .then((ab) => {
+        if (!ab) throw new Error('empty model response');
+        return new STLLoader().parse(ab);
+      })
+      .catch((err: any) => {
+        if (attempt < 2) {
+          // the network occasionally truncates large downloads; retry once
+          console.warn('3D model fetch failed, retrying:', url, err?.status ?? err);
+          return this.fetchGeometry(url, attempt + 1);
+        }
+        throw err;
+      });
   }
 
   private addRealModel(part: ComponentEntry, slotKind: string, x: number, y: number, rot: string): void {
@@ -174,10 +190,53 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.zone.run(() => this.loadedModels.update((n) => n + 1));
         console.info('[3D] loaded', url);
       })
-      .catch((err) => {
+      .catch((err: any) => {
         console.warn('3D model load failed:', url, err);
         /* model not available: the parametric box stays as the fallback */
       });
+  }
+
+  /** real EAGLE outline details: mounting holes and silkscreen text */
+  private addBoardDetails(): void {
+    if (!this.board) return;
+    const [w, h] = this.board.size_mm;
+    for (const hole of this.board.holes ?? []) {
+      const r = hole.drill / 2;
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(r * 1.05, r * 1.7, 24),
+        new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.6, roughness: 0.4 }),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(hole.x, 0.06, hole.y);
+      this.group.add(ring);
+      const dark = new THREE.Mesh(
+        new THREE.CircleGeometry(r * 1.02, 24),
+        new THREE.MeshBasicMaterial({ color: 0x111111 }),
+      );
+      dark.rotation.x = -Math.PI / 2;
+      dark.position.set(hole.x, 0.07, hole.y);
+      this.group.add(dark);
+    }
+    // silkscreen text on the board, like the real PCB
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#c8c8c8';
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.fillStyle = '#eeeeee';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.fillText(this.board.order_code, 16, 58);
+    ctx.font = '26px sans-serif';
+    ctx.fillText('Design your EMC-Filter', 16, 102);
+    const tex = new THREE.CanvasTexture(canvas);
+    const label = new THREE.Mesh(
+      new THREE.PlaneGeometry(45, 11),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: false }),
+    );
+    label.rotation.x = -Math.PI / 2;
+    label.position.set(26, 0.05, 12);
+    this.group.add(label);
   }
 
   private labelSprite(text: string): THREE.Sprite {
@@ -213,6 +272,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     );
     edges.position.copy(pcb.position);
     this.group.add(edges);
+    this.addBoardDetails();
 
     this.populatedSlots.set(Object.values(this.assignment).filter(Boolean).length);
     const placed = new Map(this.board.layout.map((l) => [l.slot, l]));

@@ -263,10 +263,19 @@ export class App implements OnInit {
   }
 
   seriesImage(series: string): string {
-    const known = ['WE-CMB', 'WE-CMBNC', 'WE-LF', 'WCAP-FTX2', 'WCAP-CSSA'];
-    const file = series.toLowerCase();
-    return known.includes(series)
-      ? `assets/series/${file}.jpg`
+    // genuine WE product images supplied for the kit series
+    const supplied: Record<string, string> = {
+      'WE-CMB': 'WE-CMB.avif',
+      'WE-CMBNC': 'WE-CMBNC.avif',
+      'WE-LF': 'WE-LF.avif',
+      'WE-UCF': 'WE-UCF.avif',
+      'WE-PBF': 'WE-PBF.avif',
+      'WCAP-CSSA': 'WCAP-CSSA.webp',
+      'WCAP-FTX2': 'WCAP-FTX2.avif',
+      'WCAP-CSGP': 'WCAP-CSGP.webp',
+    };
+    return supplied[series]
+      ? `assets/series/${supplied[series]}`
       : 'assets/series/generic.svg';
   }
 

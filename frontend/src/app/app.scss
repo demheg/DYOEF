@@ -370,3 +370,10 @@ app-board3d { display: block; }
   &:hover { background: #faf3f3; box-shadow: inset 3px 0 0 #cc0000; }
 }
 
+
+/* all selection-menu text is black (some inherited styles made it white) */
+.menu-panel,
+.menu-panel * {
+  color: #111111;
+}
+.menu-panel .chevron { color: #cc0000; }

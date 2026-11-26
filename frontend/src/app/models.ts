@@ -14,6 +14,12 @@ export interface BoardLayout {
   rot?: string;
 }
 
+export interface BoardHole {
+  x: number;
+  y: number;
+  drill: number;
+}
+
 export interface Board {
   order_code: string;
   name: string;
@@ -23,6 +29,7 @@ export interface Board {
   size_mm: number[];
   layout: BoardLayout[];
   slots: Slot[];
+  holes?: BoardHole[];
 }
 
 export interface ComponentEntry {

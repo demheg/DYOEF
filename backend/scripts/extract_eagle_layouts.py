@@ -21,6 +21,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import xml.etree.ElementTree as ET
+
 from emc_filter.core.eagle import parse_brd
 
 REPO = Path(__file__).resolve().parents[2]
@@ -75,6 +77,7 @@ def main() -> None:
     for order_code, (stem, slot_map) in BOARDS.items():
         path = SRC / f"{stem}.brd"
         board = parse_brd(path)
+        root = ET.parse(path).getroot()
         ox, oy = board.origin_mm
         by_name = {e.name: e for e in board.elements}
         slots = {}
@@ -90,10 +93,18 @@ def main() -> None:
                 "package": e.package,
                 "also": [x.name for x in entries[1:]],
             }
+        holes = []
+        for h in root.findall(".//hole"):
+            holes.append({
+                "x": round(float(h.get("x")) - ox, 3),
+                "y": round(float(h.get("y")) - oy, 3),
+                "drill": float(h.get("drill")),
+            })
         layouts[order_code] = {
             "size_mm": [round(v, 3) for v in board.size_mm],
             "source": path.name,
             "slots": slots,
+            "holes": holes,
         }
         print(f"{order_code}: {board.size_mm[0]:.1f} x {board.size_mm[1]:.1f} mm, "
               f"{len(slots)} slots")
