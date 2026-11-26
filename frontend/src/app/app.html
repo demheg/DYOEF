@@ -30,10 +30,10 @@
   @if (board(); as b) {
     <section class="conditions">
       <span class="section-title">Operating conditions</span>
-      <label>Source Z <p-inputNumber [(ngModel)]="conditions.z_source_ohm" suffix=" &Omega;" (ngModelChange)="refresh()" [style]="{'width':'6rem'}" /></label>
-      <label>Load Z <p-inputNumber [(ngModel)]="conditions.z_load_ohm" suffix=" &Omega;" (ngModelChange)="refresh()" [style]="{'width':'6rem'}" /></label>
-      <label>from <p-inputNumber [(ngModel)]="conditions.f_start_hz" suffix=" Hz" (ngModelChange)="refresh()" [style]="{'width':'7rem'}" /></label>
-      <label>to <p-inputNumber [(ngModel)]="conditions.f_stop" suffix=" Hz" (ngModelChange)="refresh()" [style]="{'width':'7rem'}" /></label>
+      <label>Source Z<input class="cond-input" type="number" min="0.1" step="any" [(ngModel)]="conditions.z_source_ohm" (ngModelChange)="refresh()" /> &Omega;</label>
+      <label>Load Z<input class="cond-input" type="number" min="0.1" step="any" [(ngModel)]="conditions.z_load_ohm" (ngModelChange)="refresh()" /> &Omega;</label>
+      <label>from <input class="cond-input wide" type="number" min="1" step="any" [(ngModel)]="conditions.f_start_hz" (ngModelChange)="refresh()" /> Hz</label>
+      <label>to <input class="cond-input wide" type="number" min="1" step="any" [(ngModel)]="conditions.f_stop" (ngModelChange)="refresh()" /> Hz</label>
       <span class="spacer"></span>
       <p-tag [value]="b.voltage_rating" severity="info" />
       <p-tag [value]="b.mounting" severity="secondary" />
@@ -50,8 +50,7 @@
           <div class="view-tabs">
             <button [class.active]="view() === 'schematic'" (click)="view.set('schematic')">Schematic</button>
             <button [class.active]="view() === '3d'" (click)="view.set('3d')">3D board</button>
-            <button [class.active]="view() === 'photo'" (click)="view.set('photo')">Photo</button>
-          </div>
+                      </div>
         </div>
         <div class="visual-body">
           @if (view() === 'schematic') {
@@ -59,8 +58,6 @@
             <p class="hint-line">Click a component in the schematic to select its slot.</p>
           } @else if (view() === '3d') {
             <app-board3d [board]="b" [assignment]="assignment()" [components]="components()" />
-          } @else {
-            <img class="board-photo" [src]="'assets/boards/' + b.order_code + '.jpg'" [alt]="b.name" />
           }
         </div>
       </section>
@@ -84,7 +81,14 @@
                 [showClear]="true"
                 styleClass="slot-select"
                 appendTo="body"
-              />
+              >
+                <ng-template let-option>
+                  <div class="option-row">
+                    <span class="option-code">{{ option.label }}</span>
+                    <span class="option-details">{{ option.details }}</span>
+                  </div>
+                </ng-template>
+              </p-select>
             </div>
           }
         </div>
@@ -92,9 +96,17 @@
 
       <div class="right-col">
         <section class="card results">
-          <div class="card-head"><h2>Insertion loss &amp; input impedance</h2></div>
-          @if (chartData(); as data) {
-            <p-chart type="line" [data]="data" [options]="chartOptions" height="100%" />
+          <div class="card-head"><h2>Insertion loss (DM &amp; CM)</h2></div>
+          @if (ilChartData(); as data) {
+            <p-chart type="line" [data]="data" [options]="ilChartOptions" height="100%" />
+          } @else {
+            <p class="hint-line">Populate a slot to see the curves.</p>
+          }
+        </section>
+        <section class="card results">
+          <div class="card-head"><h2>Input impedance (DM &amp; CM)</h2></div>
+          @if (zinChartData(); as data) {
+            <p-chart type="line" [data]="data" [options]="zinChartOptions" height="100%" />
           } @else {
             <p class="hint-line">Populate a slot to see the curves.</p>
           }

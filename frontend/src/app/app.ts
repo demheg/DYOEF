@@ -59,7 +59,7 @@ export class App implements OnInit {
   error = signal<string | null>(null);
   schematic = signal<SafeHtml>('');
   selectedSlot = signal<string | null>(null);
-  view = signal<'schematic' | '3d' | 'photo'>('schematic');
+  view = signal<'schematic' | '3d'>('schematic');
   readonly formatValue = formatValue;
   readonly formatEng = formatEng;
 
@@ -118,8 +118,9 @@ export class App implements OnInit {
     const groups = new Map<string, any[]>();
     for (const p of this.compatibleParts(slotKind)) {
       const label = `${p.order_code ?? p.part_id} - ${formatValue(p)}`;
+      const details = this.optionDetails(p);
       if (!groups.has(p.series)) groups.set(p.series, []);
-      groups.get(p.series)!.push({ label, value: p.part_id });
+      groups.get(p.series)!.push({ label, value: p.part_id, details });
     }
     return [...groups.entries()].map(([series, items]) => ({ label: series, items }));
   }
@@ -129,6 +130,17 @@ export class App implements OnInit {
     this.selectedSlot.set(slotId);
     this.refresh();
     this.updateSchematicValues();
+  }
+
+  /** second line in the dropdown: the ratings that matter for the choice */
+  optionDetails(p: ComponentEntry): string {
+    const out: string[] = [];
+    if (p.rated_current_a) out.push(`${p.rated_current_a} A`);
+    if (p.dcr_ohm) out.push(`DCR ${formatEng(p.dcr_ohm, 'Ω')}`);
+    if (p.esr_ohm) out.push(`ESR ${formatEng(p.esr_ohm, 'Ω')}`);
+    if (p.rated_voltage_v) out.push(p.rated_voltage_v);
+    if (p.safety_class) out.push(p.safety_class);
+    return out.join('  |  ');
   }
 
   selectSlot(slotId: string): void {
@@ -226,44 +238,50 @@ export class App implements OnInit {
       .subscribe((b) => downloadBlob(b, `${this.board()!.order_code}_summary.pdf`));
   }
 
-  chartData = computed(() => {
+  ilChartData = computed(() => {
     const r = this.result();
     if (!r) return null;
-    const labels = r.dm.points.map((p) => p.frequency_hz);
-    const ds = (label: string, data: number[], color: string, axis: string, dash: number[]) => ({
-      label,
-      data,
-      borderColor: color,
-      backgroundColor: color,
-      pointRadius: 0,
-      borderWidth: 2,
-      borderDash: dash,
-      yAxisID: axis,
+    const ds = (label: string, data: number[], color: string) => ({
+      label, data, borderColor: color, backgroundColor: color,
+      pointRadius: 0, borderWidth: 2, fill: false,
     });
     return {
-      labels,
+      labels: r.dm.points.map((p) => p.frequency_hz),
       datasets: [
-        ds('IL differential [dB]', r.dm.points.map((p) => p.insertion_loss_db), '#00549f', 'y', []),
-        ds('IL common mode [dB]', r.cm.points.map((p) => p.insertion_loss_db), '#cc0000', 'y', []),
-        ds('|Zin| DM [Ω]', r.dm.points.map((p) => p.zin_mag_ohm), '#00549f', 'y1', [5, 4]),
-        ds('|Zin| CM [Ω]', r.cm.points.map((p) => p.zin_mag_ohm), '#cc0000', 'y1', [5, 4]),
+        ds('Differential mode [dB]', r.dm.points.map((p) => p.insertion_loss_db), '#cc0000'),
+        ds('Common mode [dB]', r.cm.points.map((p) => p.insertion_loss_db), '#333333'),
       ],
     };
   });
 
-  chartOptions: any = {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      x: { type: 'logarithmic', title: { display: true, text: 'Frequency [Hz]' } },
-      y: { position: 'left', title: { display: true, text: 'Insertion loss [dB]' } },
-      y1: {
-        position: 'right',
-        type: 'logarithmic',
-        title: { display: true, text: '|Zin| [Ω]' },
-        grid: { drawOnChartArea: false },
+  zinChartData = computed(() => {
+    const r = this.result();
+    if (!r) return null;
+    const ds = (label: string, data: number[], color: string) => ({
+      label, data, borderColor: color, backgroundColor: color,
+      pointRadius: 0, borderWidth: 2, fill: false,
+    });
+    return {
+      labels: r.dm.points.map((p) => p.frequency_hz),
+      datasets: [
+        ds('|Zin| differential [Ω]', r.dm.points.map((p) => p.zin_mag_ohm), '#cc0000'),
+        ds('|Zin| common mode [Ω]', r.cm.points.map((p) => p.zin_mag_ohm), '#333333'),
+      ],
+    };
+  });
+
+  private chartOpts(yTitle: string, logY: boolean): any {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { type: 'logarithmic', title: { display: true, text: 'Frequency [Hz]' } },
+        y: { type: logY ? 'logarithmic' : 'linear', title: { display: true, text: yTitle } },
       },
-    },
-    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 10 } } } },
-  };
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 10 } } } },
+    };
+  }
+
+  ilChartOptions = this.chartOpts('Insertion loss [dB]', false);
+  zinChartOptions = this.chartOpts('|Zin| [Ω]', true);
 }

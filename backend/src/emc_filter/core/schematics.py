@@ -43,20 +43,27 @@ class Canvas:
         for i, w in enumerate((28, 18, 8)):
             self.wire(x - w / 2, y + 10 + 7 * i, x + w / 2, y + 10 + 7 * i)
 
+    def ground_h(self, x: float, y: float) -> None:
+        """Ground symbol rotated 90 deg: lines to the right of the node."""
+        self.wire(x, y, x + 14, y)
+        for i, h in enumerate((28, 18, 8)):
+            self.wire(x + 14 + 7 * i, y - h / 2, x + 14 + 7 * i, y + h / 2)
+
     def cap(self, x: float, y: float) -> None:
         self.wire(x, y - 22, x, y - 6)
         self.wire(x, y + 6, x, y + 22)
         self.wire(x - 16, y - 6, x + 16, y - 6)
         self.wire(x - 16, y + 6, x + 16, y + 6)
 
-    def inductor(self, x: float, y: float) -> None:
+    def inductor(self, x: float, y: float, bulge: int = -1) -> None:
         self.wire(x - 42, y, x - 30, y)
         self.wire(x + 30, y, x + 42, y)
         for i in range(4):
-            self.arc(x - 30 + 15 * i, y, 7.5)
+            self.arc(x - 30 + 15 * i, y, 7.5, bulge)
 
-    def arc(self, x: float, y: float, r: float) -> None:
-        """Semicircle from (x, y) to (x + 2r, y) bulging upward."""
+    def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
+        """Semicircle from (x, y) to (x + 2r, y). bulge=-1: down (logical +y),
+        +1: up (logical -y)."""
         raise NotImplementedError
 
     def resistor(self, x: float, y: float, vertical: bool = True) -> None:
@@ -81,12 +88,15 @@ class Canvas:
         self.wire(x - 26, y + 34, x + 26, y - 34)
 
     def cmc(self, x: float) -> None:
-        self.inductor(x, _Y_L)
-        self.inductor(x, _Y_N)
-        for dx in (-14, -7):
-            self.wire(x + dx, _Y_L + 14, x + dx, _Y_N - 14)
+        # WE style: top coil bulges down, bottom coil bulges up, and the core
+        # lines run HORIZONTALLY alongside each coil (not vertical)
+        self.inductor(x, _Y_L, bulge=-1)
+        self.inductor(x, _Y_N, bulge=1)
+        for dy in (20, 27):
+            self.wire(x - 34, _Y_L + dy, x + 34, _Y_L + dy)
+            self.wire(x - 34, _Y_N - dy, x + 34, _Y_N - dy)
         for y in (_Y_L, _Y_N):
-            self.dot(x - 40, y - 14)
+            self.dot(x - 40, y + 10)
 
     def dot(self, x: float, y: float) -> None:
         raise NotImplementedError
@@ -119,8 +129,9 @@ class Svg(Canvas):
         self.add(f'<circle cx="{x}" cy="{y}" r="7" class="terminal"/>')
         self.text(x, y - 16, label, "terminal-label")
 
-    def arc(self, x: float, y: float, r: float) -> None:
-        self.add(f'<path d="M {x} {y} A {r} {r} 0 0 1 {x + 2 * r} {y}" class="coil"/>')
+    def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
+        sweep = 0 if bulge < 0 else 1
+        self.add(f'<path d="M {x} {y} A {r} {r} 0 0 {sweep} {x + 2 * r} {y}" class="coil"/>')
 
     def box(self, x: float, y: float, w: float, h: float) -> None:
         self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" class="component"/>')
@@ -176,10 +187,10 @@ class RlCanvas(Canvas):
         self.shapes.append(Circle(x, self.fy(y), 7, fillColor=None, strokeWidth=1.6))
         self.text(x, y - 16, label, "terminal-label")
 
-    def arc(self, x: float, y: float, r: float) -> None:
+    def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
         p = Path()
         pts = [
-            (x + r - r * math.cos(t), y - r * math.sin(t))
+            (x + r - r * math.cos(t), y - bulge * r * math.sin(t))
             for t in [i * math.pi / 12 for i in range(13)]
         ]
         p.moveTo(pts[0][0], self.fy(pts[0][1]))
@@ -273,8 +284,8 @@ def _cy_pair(s: Canvas, x: float) -> None:
     cy2.wire(x, _Y_N, x, 332)
     cy2.wire(x, 288, x, _MID)
     s.slot_group("CY2", x + 56, 322, cy2)
-    s.ground(x, _MID + 40)
-    s.text(x + 40, _MID + 62, "PE")
+    s.ground_h(x, _MID)
+    s.text(x + 52, _MID + 4, "PE")
 
 
 def _build(order_code: str, s: Canvas) -> None:

@@ -25,8 +25,8 @@ from emc_filter.core.schematics import schematic_drawing
 from emc_filter.core.simulate import SimConditions, SweepPoint
 
 WE_RED = HexColor("#cc0000")
-DM_COLOR = HexColor("#00549f")
-CM_COLOR = HexColor("#cc0000")
+DM_COLOR = HexColor("#cc0000")
+CM_COLOR = HexColor("#333333")
 GREY = HexColor("#666666")
 
 
@@ -146,7 +146,7 @@ def _board_render_drawing(board: Board, assignment: dict[str, LibraryEntry | Non
     ox = (w - (max_x - min_x) * s) / 2 - min_x * s
     oy = 15 - min_y * s
     # PCB slab first (it is at the back by definition)
-    _iso_box(d, 0, 0, 0, bw, bh, 1.6, HexColor("#0b6b3a"), ox, oy, s)
+    _iso_box(d, 0, 0, 0, bw, bh, 1.6, HexColor("#2b2b2b"), ox, oy, s)
     for _, slot, _entry, x, y, (dx, dy, dz) in sorted(items):
         _iso_box(d, x - dx / 2, y - dy / 2, 1.6, dx, dy, dz, HexColor(_KIND_COLORS.get(slot.kind, "#888888")), ox, oy, s)
         sx, sy = _iso(x, y, 1.6 + dz)

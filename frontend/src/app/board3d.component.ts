@@ -32,10 +32,11 @@ const KIND_COLORS: Record<string, number> = {
 @Component({
   selector: 'app-board3d',
   standalone: true,
-  template: '<div #host class="board3d-host"></div>',
-  styles: ['.board3d-host { width: 100%; height: 100%; display: block; }'],
+  template: '<div #host class="board3d-host"></div>@if (webglError) {<p class="webgl-fallback">3D view is not available in this browser (WebGL missing).</p>}',
+  styles: ['.board3d-host { position: absolute; inset: 0; display: block; }'],
 })
 export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
+  webglError = false;
   @ViewChild('host', { static: true }) host!: ElementRef<HTMLDivElement>;
   @Input() board: Board | null = null;
   @Input() assignment: Record<string, string | null> = {};
@@ -56,7 +57,12 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private init(): void {
     const el = this.host.nativeElement;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    try {
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      this.webglError = true;
+      return;
+    }
     this.renderer.setPixelRatio(window.devicePixelRatio);
     el.appendChild(this.renderer.domElement);
 
@@ -123,13 +129,13 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     const pcb = new THREE.Mesh(
       new THREE.BoxGeometry(w, 1.6, h),
-      new THREE.MeshStandardMaterial({ color: 0x0b6b3a, roughness: 0.8 }),
+      new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.8 }),
     );
     pcb.position.set(w / 2, -0.8, h / 2);
     this.group.add(pcb);
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(pcb.geometry),
-      new THREE.LineBasicMaterial({ color: 0x063d22 }),
+      new THREE.LineBasicMaterial({ color: 0x000000 }),
     );
     edges.position.copy(pcb.position);
     this.group.add(edges);

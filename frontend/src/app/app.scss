@@ -96,8 +96,8 @@
   gap: 0.6rem;
   min-height: 0;
 
-  .results { flex: 1.4; }
-  .info { flex: 1; }
+  .results { flex: 1; }
+  .info { flex: 0.9; }
 }
 
 .card {
@@ -185,7 +185,7 @@
   .arrow { fill: #222; }
   .label { font-size: 15px; fill: #222; }
   .terminal-label { font-size: 22px; font-weight: 700; fill: #222; }
-  .slot-label { font-size: 17px; font-weight: 700; fill: #00549f; }
+  .slot-label { font-size: 17px; font-weight: 700; fill: #cc0000; }
   .slot-value { font-size: 12px; fill: #666; }
   .slot-symbol { cursor: pointer; }
   .slot-symbol:hover .slot-label { fill: #cc0000; }
@@ -206,7 +206,7 @@
   align-items: center;
   gap: 0.5rem;
   border: 1px solid #e5e5e5;
-  border-left: 3px solid #00549f;
+  border-left: 3px solid #999999;
   border-radius: 3px;
   padding: 0.25rem 0.45rem;
   cursor: pointer;
@@ -247,7 +247,7 @@
 .datasheet {
   margin: 0 0.7rem 0.5rem;
   font-size: 0.75rem;
-  color: #00549f;
+  color: #cc0000;
 }
 
 .welcome {
@@ -256,4 +256,42 @@
   color: #555;
 
   h2 { color: #cc0000; }
+}
+
+/* operating conditions: plain HTML number inputs (always visible) */
+.cond-input {
+  width: 5rem;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.8rem;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  color: #222;
+  background: #fff;
+
+  &.wide { width: 6.5rem; }
+  &:focus { border-color: #cc0000; outline: none; }
+}
+
+/* dropdown option rows: order code + ratings */
+.option-row {
+  display: flex;
+  flex-direction: column;
+  padding: 0.1rem 0;
+
+  .option-code { font-size: 0.8rem; font-weight: 600; color: #222; }
+  .option-details { font-size: 0.68rem; color: #777; }
+}
+
+/* 3D view: fill the visual card (absolute positioning avoids 0-height) */
+.visual-body { position: relative; }
+app-board3d {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.webgl-fallback {
+  color: #777;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 2rem;
 }
