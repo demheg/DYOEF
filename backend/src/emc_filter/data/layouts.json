@@ -28,7 +28,12 @@
         "y": 31.75,
         "rot": "R270",
         "package": "WE-CMB_L",
-        "also": []
+        "also": [],
+        "model_transform": {
+          "rot": 0,
+          "tx": 107.03,
+          "ty": 48.34
+        }
       },
       "CX2": {
         "x": 66.04,
@@ -451,7 +456,12 @@
         "package": "WE-CMB_L",
         "also": [
           "L2"
-        ]
+        ],
+        "model_transform": {
+          "rot": 0,
+          "tx": 109.57,
+          "ty": 48.34
+        }
       },
       "CY1": {
         "x": 71.12,
@@ -475,7 +485,12 @@
         "also": [
           "L6",
           "L7"
-        ]
+        ],
+        "model_transform": {
+          "rot": 0,
+          "tx": 149.765,
+          "ty": 34.798
+        }
       },
       "L2": {
         "x": 85.725,
@@ -485,7 +500,12 @@
         "also": [
           "L5",
           "L11"
-        ]
+        ],
+        "model_transform": {
+          "rot": 0,
+          "tx": 149.765,
+          "ty": 71.501
+        }
       }
     },
     "holes": [

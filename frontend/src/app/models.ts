@@ -7,11 +7,32 @@ export interface Slot {
   allowed_series?: string[] | null;
 }
 
+export interface ModelTransform {
+  rot: number;
+  tx: number;
+  ty: number;
+}
+
 export interface BoardLayout {
   slot: string;
   x: number;
   y: number;
   rot?: string;
+}
+
+export interface Board {
+  order_code: string;
+  name: string;
+  description: string;
+  voltage_rating: string;
+  mounting: string;
+  size_mm: number[];
+  layout: BoardLayout[];
+  slots: Slot[];
+  holes?: BoardHole[];
+  traces?: (TraceWire | TracePolygon)[];
+  pads?: (SmdPad | ThtPad)[];
+  model_transforms?: Record<string, ModelTransform>;
 }
 
 export interface BoardHole {

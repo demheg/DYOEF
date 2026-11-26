@@ -76,6 +76,7 @@ def list_boards():
             "mounting": b.mounting,
             "size_mm": list(b.size_mm),
             "layout": [{"slot": s, "x": x, "y": y, "rot": b.layout_rot.get(s, "R0")} for s, x, y in b.layout],
+            "model_transforms": b.model_transforms,
             "holes": [{"x": x, "y": y, "drill": d} for x, y, d in b.holes],
             "traces": b.traces,
             "pads": b.pads,

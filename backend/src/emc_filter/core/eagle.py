@@ -123,3 +123,64 @@ def extract_traces_and_pads(path):
                 "drill": float(pad.get("drill")),
             })
     return traces, pads
+
+
+def register_footprint_to_board(kicad_pads, eagle_pads):
+    """Find rotation+translation aligning a KiCad footprint pad set with the
+    EAGLE element's pad set. Pads are (name, x, y) in mm.
+
+    Returns (rotation_degrees, tx, ty): board = R(rot) * kicad + t.
+    """
+    if not kicad_pads or not eagle_pads:
+        return 0, 0.0, 0.0
+
+    def rotate(pads, deg):
+        out = []
+        for name, x, y in pads:
+            if deg == 90:
+                out.append((name, -y, x))
+            elif deg == 180:
+                out.append((name, -x, -y))
+            elif deg == 270:
+                out.append((name, y, -x))
+            else:
+                out.append((name, x, y))
+        return out
+
+    def centroid(pads):
+        return (
+            sum(p[1] for p in pads) / len(pads),
+            sum(p[2] for p in pads) / len(pads),
+        )
+
+    def error(rotated):
+        # optimal translation = difference of centroids
+        cxk, cyk = centroid(rotated)
+        cxe, cye = centroid(eagle_pads)
+        tx, ty = cxe - cxk, cye - cyk
+        err = 0.0
+        for _, x, y in rotated:
+            d = min((x + tx - ex) ** 2 + (y + ty - ey) ** 2 for _, ex, ey in eagle_pads)
+            err += d
+        return err, tx, ty
+
+    best = (0, 0.0, 0.0)
+    best_err = float("inf")
+    for deg in (0, 90, 180, 270):
+        err, tx, ty = error(rotate(kicad_pads, deg))
+        if err < best_err:
+            best_err, best = err, (deg, tx, ty)
+    return best
+
+
+def element_pads(root, element):
+    """Pad positions of an EAGLE element after its rotation, in file coords."""
+    packages = {p.get("name"): p for p in root.findall(".//package")}
+    pkg = packages.get(element.package, None)
+    if pkg is None:
+        return []
+    out = []
+    for pad in pkg.findall(".//pad"):
+        px, py = _rotate(float(pad.get("x")), float(pad.get("y")), element.rot)
+        out.append((pad.get("name"), element.x + px, element.y + py))
+    return out

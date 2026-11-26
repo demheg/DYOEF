@@ -186,7 +186,13 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         mesh.rotation.x = -Math.PI / 2;
         mesh.rotation.y =
           rot === 'R90' ? Math.PI / 2 : rot === 'R270' ? -Math.PI / 2 : rot === 'R180' ? Math.PI : 0;
-        mesh.position.set(x, 0, y);
+        const t = this.board?.model_transforms?.[(part as any).__slot];
+        if (t) {
+          mesh.rotation.y = (t.rot * Math.PI) / 180;
+          mesh.position.set(t.tx, 0, t.ty);
+        } else {
+          mesh.position.set(x, 0, y);
+        }
         const fallback = this.group.getObjectByName(`fallback-${(part as any).__slot}`);
         if (fallback) this.group.remove(fallback);
         const ghost = this.group.getObjectByName(`fallback-outline-${(part as any).__slot}`);

@@ -22,13 +22,33 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from emc_filter.core.eagle import extract_traces_and_pads, parse_brd
+from emc_filter.core.eagle import element_pads, extract_traces_and_pads, parse_brd, register_footprint_to_board
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "frontend/public/assets/boards"
 OUT = REPO / "backend/src/emc_filter/data/layouts.json"
 
 # board order code -> (source file stem, {slot: [EAGLE elements, first = used]})
+FOOTPRINT_DIR = REPO / "backend/src/emc_filter/data/footprints"
+
+
+def kicad_pads_for_package(package: str) -> list[tuple[str, float, float]]:
+    """Pad coordinates from the matching KiCad footprint (same WE package name)."""
+    import re as _re
+
+    def norm(s: str) -> str:
+        return s.lower().replace("_", "-")
+
+    candidates = [p for p in sorted(FOOTPRINT_DIR.glob("*.kicad_mod")) if norm(package) in norm(p.name)]
+    if not candidates:
+        return []
+    text = candidates[0].read_text()
+    return [
+        (m.group(1), float(m.group(2)), float(m.group(3)))
+        for m in _re.finditer(r'\(pad "(\d+)"[^()]*\(at ([-\d.]+) ([-\d.]+)\)', text)
+    ]
+
+
 BOARDS = {
     "7449981": (
         "Design your EMC-Filter_Linefilter_Rev16d",
@@ -85,6 +105,12 @@ def main() -> None:
             if not entries:
                 raise SystemExit(f"{order_code}: no element for slot {slot}")
             e = entries[0]
+            pads = kicad_pads_for_package(e.package)
+            transform = None
+            eagle_pads = element_pads(root, e)
+            if pads and eagle_pads:
+                rot, tx, ty = register_footprint_to_board(pads, eagle_pads)
+                transform = {"rot": rot, "tx": round(tx, 4), "ty": round(ty, 4)}
             slots[slot] = {
                 "x": round(e.x - ox, 3),
                 "y": round(e.y - oy, 3),
@@ -92,6 +118,8 @@ def main() -> None:
                 "package": e.package,
                 "also": [x.name for x in entries[1:]],
             }
+            if transform is not None:
+                slots[slot]["model_transform"] = transform
         holes = []
         for h in root.findall(".//hole"):
             holes.append({
