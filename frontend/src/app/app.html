@@ -52,33 +52,6 @@
         </div>
       </section>
 
-      <section class="card slots">
-        <div class="card-head"><h2>Component slots</h2></div>
-        <div class="slot-list">
-          @for (slot of b.slots; track slot.slot_id) {
-            <button class="slot" [class.selected]="selectedSlot() === slot.slot_id" (click)="openMenu(slot.slot_id)">
-              <span class="slot-label">
-                <strong>{{ slot.slot_id }}</strong>
-                <span>{{ slot.label }}</span>
-              </span>
-              <span class="slot-current">
-                @if (partById(effectivePartId(slot.slot_id)); as p) {
-                  <span class="mono">{{ p.order_code ?? p.part_id }}</span>
-                  <span class="slot-value">{{ formatValue(p) }}</span>
-                } @else {
-                  <span class="empty">not populated</span>
-                }
-              </span>
-              @if (isFixed(slot.slot_id)) {
-                <span class="fixed-note">fixed</span>
-              } @else {
-                <span class="chevron">&#8250;</span>
-              }
-            </button>
-          }
-        </div>
-        <p class="hint-line">Click a slot here or a component in the schematic.</p>
-      </section>
 
       <div class="right-col">
         <section class="card results">
@@ -141,12 +114,13 @@
         <div class="menu-cols">
           <div class="series-menu">
             <button class="series-row depopulate" (click)="depopulateSlot()">
+              <img class="series-thumb" src="assets/series/generic.svg" alt="not populated" />
               <span>Not populated (depopulate slot)</span>
             </button>
             @for (g of groupedOptions(slotKind(ms)); track g.label) {
               <button class="series-row" [class.active]="menuSeries() === g.label" (click)="menuSeries.set(g.label)">
-                <span class="series-name">{{ g.label }}</span>
-                <span class="series-kind">{{ seriesKindLabel(ms) }}</span>
+                <img class="series-thumb" [src]="seriesImage(g.label)" [alt]="g.label" />
+                <span class="series-name">{{ g.label }} {{ seriesKindLabel(ms) }}</span>
                 <span class="chevron">&#8250;</span>
               </button>
             }

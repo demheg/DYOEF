@@ -171,14 +171,16 @@ class RlCanvas(Canvas):
         return H - y
 
     def wire(self, x1: float, y1: float, x2: float, y2: float) -> None:
-        self.shapes.append(Line(x1, self.fy(y1), x2, self.fy(y2), strokeWidth=1.6))
+        self.shapes.append(Line(x1, self.fy(y1), x2, self.fy(y2), strokeWidth=2.2))
 
     def text(self, x: float, y: float, s: str, cls: str = "label") -> None:
-        size = {"terminal-label": 18, "slot-label": 13, "slot-value": 9}.get(cls, 11)
-        self.shapes.append(String(x, self.fy(y), s, fontSize=size, textAnchor="middle"))
+        size = {"terminal-label": 24, "slot-label": 16, "slot-value": 10}.get(cls, 14)
+        bold = cls in ("terminal-label", "slot-label")
+        self.shapes.append(String(x, self.fy(y), s, fontSize=size, textAnchor="middle",
+                                  fontName="Helvetica-Bold" if bold else "Helvetica"))
 
     def terminal(self, x: float, y: float, label: str) -> None:
-        self.shapes.append(Circle(x, self.fy(y), 7, fillColor=None, strokeWidth=1.6))
+        self.shapes.append(Circle(x, self.fy(y), 7, fillColor=None, strokeWidth=2.2))
         self.text(x, y - 16, label, "terminal-label")
 
     def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
@@ -190,10 +192,11 @@ class RlCanvas(Canvas):
         p.moveTo(pts[0][0], self.fy(pts[0][1]))
         for px, py in pts[1:]:
             p.lineTo(px, self.fy(py))
+        p.strokeWidth = 2.2
         self.shapes.append(p)
 
     def box(self, x: float, y: float, w: float, h: float) -> None:
-        self.shapes.append(Rect(x, self.fy(y + h), w, h, fillColor=None, strokeWidth=1.6))
+        self.shapes.append(Rect(x, self.fy(y + h), w, h, fillColor=None, strokeWidth=2.2))
 
     def dot(self, x: float, y: float) -> None:
         self.shapes.append(Circle(x, self.fy(y), 3, fillColor=black))
@@ -263,7 +266,7 @@ def _shunt_cap(s: Canvas, slot: str, x: float) -> None:
     body.cap(x, _MID)
     body.wire(x, _Y_L, x, _MID - 22)
     body.wire(x, _MID + 22, x, _Y_N)
-    s.slot_group(slot, x, _MID - 34, body)
+    s.slot_group(slot, x - 48, _MID + 6, body)
 
 
 def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
@@ -271,7 +274,7 @@ def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
     body.resistor(x, _MID)
     body.wire(x, _Y_L, x, _MID - 50)
     body.wire(x, _MID + 50, x, _Y_N)
-    s.slot_group(slot, x, _MID - 62, body)
+    s.slot_group(slot, x - 48, _MID + 6, body)
 
 
 def _series_choke(s: Canvas, slot: str, x: float, y: float) -> None:
@@ -286,12 +289,12 @@ def _cy_pair(s: Canvas, x: float) -> None:
     cy1.cap(x, 170)
     cy1.wire(x, _Y_L, x, 148)
     cy1.wire(x, 192, x, _MID)
-    s.slot_group("CY1", x + 60, 160, cy1)
+    s.slot_group("CY1", x - 56, 176, cy1)
     cy2 = s.new()
     cy2.cap(x, 310)
     cy2.wire(x, _Y_N, x, 332)
     cy2.wire(x, 288, x, _MID)
-    s.slot_group("CY2", x + 60, 322, cy2)
+    s.slot_group("CY2", x - 56, 316, cy2)
     s.ground_h(x, _MID)
     s.text(x + 56, _MID + 4, "PE")
 
@@ -338,12 +341,12 @@ def _build(order_code: str, s: Canvas) -> None:
         _rails(s, [520], [(100, 180), (478, 562)], [(478, 562)])
         fuse = s.new()
         fuse.fuse(140, _Y_L)
-        s.slot_group("F", 140, _Y_L - 40, fuse)
+        s.slot_group("F", 140, _Y_L + 50, fuse)
         vdr = s.new()
         vdr.vdr(220, _MID)
         vdr.wire(220, _Y_L, 220, _MID - 50)
         vdr.wire(220, _MID + 50, 220, _Y_N)
-        s.slot_group("VDR", 220, _MID - 62, vdr)
+        s.slot_group("VDR", 168, _MID + 6, vdr)
         _shunt_cap(s, "CX1", 310)
         _shunt_resistor(s, "R", 390)
         _cmc(s, "CMC", 520)

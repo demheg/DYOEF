@@ -254,6 +254,14 @@ export class App implements OnInit {
     return labels[this.slotKind(slotId)] ?? '';
   }
 
+  seriesImage(series: string): string {
+    const known = ['WE-CMB', 'WE-CMBNC', 'WE-LF', 'WCAP-FTX2', 'WCAP-CSSA'];
+    const file = series.toLowerCase();
+    return known.includes(series)
+      ? `assets/series/${file}.jpg`
+      : 'assets/series/generic.svg';
+  }
+
   partsOfSeries(series: string): any[] {
     return this.groupedOptions(this.slotKind(this.menuSlot()!))
       .filter((g) => g.label === series)
