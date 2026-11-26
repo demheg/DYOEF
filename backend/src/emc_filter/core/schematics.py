@@ -85,8 +85,9 @@ class Canvas:
         raise NotImplementedError
 
     def fuse(self, x: float, y: float) -> None:
-        self.resistor(x, y, vertical=False)
-        self.wire(x - 40, y, x + 40, y)
+        # distinct fuse symbol: slim elongated box with a straight line through
+        self.box(x - 30, y - 7, 60, 14)
+        self.wire(x - 42, y, x + 42, y)
 
     def vdr(self, x: float, y: float) -> None:
         self.resistor(x, y, vertical=True)

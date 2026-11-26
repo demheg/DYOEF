@@ -76,6 +76,7 @@ class Board:
     # coordinates, which are not publicly distributed); board size L x W in mm
     size_mm: tuple[float, float] = (100.0, 70.0)
     layout: tuple[tuple[str, float, float], ...] = ()
+    layout_rot: dict[str, str] = dataclasses.field(default_factory=dict)
 
     def slot(self, slot_id: str) -> Slot:
         for s in self.slots:
@@ -432,6 +433,7 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             b,
             size_mm=tuple(data["size_mm"]),
             layout=tuple((s, v["x"], v["y"]) for s, v in data["slots"].items()),
+            layout_rot={s: v.get("rot", "R0") for s, v in data["slots"].items()},
         )
         out.append(b)
     return tuple(out)

@@ -940,5 +940,50 @@
     "spice_model": "1812_885012210031_1uF",
     "esr_ohm": 0.00507618175382,
     "esl_h": 5.00373592e-10
+  },
+  {
+    "part_id": "we-vd-820412711",
+    "kind": "protection",
+    "order_code": "820412711",
+    "series": "WE-VD",
+    "protection_kind": "vdr",
+    "resistance_ohm": 1000000000.0,
+    "rated_voltage_v": "275 V (AC)",
+    "peak_current_a": 3500,
+    "dims_mm": [
+      10.0,
+      10.0,
+      5.0
+    ]
+  },
+  {
+    "part_id": "we-vd-820442711e",
+    "kind": "protection",
+    "order_code": "820442711E",
+    "series": "WE-VD",
+    "protection_kind": "vdr",
+    "resistance_ohm": 1000000000.0,
+    "rated_voltage_v": "275 V (AC)",
+    "peak_current_a": 6000,
+    "dims_mm": [
+      14.0,
+      14.0,
+      5.0
+    ]
+  },
+  {
+    "part_id": "we-vd-820422711",
+    "kind": "protection",
+    "order_code": "820422711",
+    "series": "WE-VD",
+    "protection_kind": "vdr",
+    "resistance_ohm": 1000000000.0,
+    "rated_voltage_v": "275 V (AC)",
+    "peak_current_a": 10000,
+    "dims_mm": [
+      20.0,
+      20.0,
+      5.0
+    ]
   }
 ]

@@ -11,6 +11,7 @@ export interface BoardLayout {
   slot: string;
   x: number;
   y: number;
+  rot?: string;
 }
 
 export interface Board {

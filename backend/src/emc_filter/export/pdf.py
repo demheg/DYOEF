@@ -120,7 +120,7 @@ def _iso_box(d: Drawing, x, y, z, dx, dy, dz, color: Color, ox: float, oy: float
 
 
 _KIND_COLORS = {
-    "cmc": "#3a3a3a", "diff_choke": "#3a3a3a", "x_cap": "#c0272d", "y_cap": "#1f4e9c",
+    "cmc": "#b87333", "diff_choke": "#b87333", "x_cap": "#cc0000", "y_cap": "#1f4e9c",
     "smt_cap": "#b5651d", "resistor": "#d8c8a0", "fuse": "#eeeeee", "vdr": "#e8a000",
 }
 
@@ -146,7 +146,7 @@ def _board_render_drawing(board: Board, assignment: dict[str, LibraryEntry | Non
     ox = (w - (max_x - min_x) * s) / 2 - min_x * s
     oy = 15 - min_y * s
     # PCB slab first (it is at the back by definition)
-    _iso_box(d, 0, 0, 0, bw, bh, 1.6, HexColor("#2b2b2b"), ox, oy, s)
+    _iso_box(d, 0, 0, 0, bw, bh, 1.6, HexColor("#c8c8c8"), ox, oy, s)
     for _, slot, _entry, x, y, (dx, dy, dz) in sorted(items):
         _iso_box(d, x - dx / 2, y - dy / 2, 1.6, dx, dy, dz, HexColor(_KIND_COLORS.get(slot.kind, "#888888")), ox, oy, s)
         sx, sy = _iso(x, y, 1.6 + dz)

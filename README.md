@@ -62,6 +62,13 @@ Only publicly available data is used:
 - **genuine KiCad footprints**: the public
   [WurthElektronik/KiCad-Library](https://github.com/WurthElektronik/KiCad-Library),
   shipped under `backend/src/emc_filter/data/footprints/` with the WE license terms
+- **genuine 3D models**: the same repo's `3dmodels/` STEP files, converted to
+  binary STL by `backend/scripts/convert_step_models.py` (gmsh/OpenCASCADE)
+  into `frontend/public/assets/models/`
+- **real board layouts**: the WE EAGLE .brd/.sch design files, extracted by
+  `backend/scripts/extract_eagle_layouts.py` into `data/layouts.json`
+  (board outline + true component positions); topologies validated against
+  the .sch netlists
 - parasitics for the lumped fallback models: parsed from the LTspice library
   by `backend/scripts/extract_we_models.py`
 

@@ -86,6 +86,9 @@ class ProtectionPart:
     series: str
     protection_kind: Literal["fuse", "vdr"]
     resistance_ohm: float = 0.01  # fuse cold resistance; vdr -> open (1e9)
+    rated_voltage_v: str | None = None
+    peak_current_a: float | None = None
+    dims_mm: list[float] | None = None
     footprint: str | None = None
     spice_lib: str | None = None
     spice_model: str | None = None

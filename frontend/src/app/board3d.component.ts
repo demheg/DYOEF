@@ -11,12 +11,13 @@ import {
 } from '@angular/core';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { Board, ComponentEntry } from './models';
 
 const KIND_COLORS: Record<string, number> = {
-  cmc: 0x3a3a3a,
-  diff_choke: 0x3a3a3a,
-  x_cap: 0xc0272d,
+  cmc: 0xb87333,
+  diff_choke: 0xb87333,
+  x_cap: 0xcc0000,
   y_cap: 0x1f4e9c,
   smt_cap: 0xb5651d,
   resistor: 0xd8c8a0,
@@ -116,6 +117,54 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.camera.lookAt(cx, 0, cz);
   }
 
+  private stlLoader = new STLLoader();
+  private modelCache = new Map<string, Promise<THREE.BufferGeometry>>();
+
+  /** genuine WE STEP model (converted to STL), if available for this part */
+  private modelUrl(part: ComponentEntry): string | null {
+    const fp = part.footprint;
+    if (!fp) return null;
+    // the WE-CMB-M package is shared across order codes; one model suffices
+    const file = fp.startsWith('L_Wurth_WE-CMB-M_') ? 'L_Wurth_WE-CMB-M_744823210' : fp;
+    return `assets/models/${file}.stl`;
+  }
+
+  private loadModel(url: string): Promise<THREE.BufferGeometry> {
+    if (!this.modelCache.has(url)) {
+      this.modelCache.set(
+        url,
+        new Promise((resolve, reject) => this.stlLoader.load(url, resolve, reject)),
+      );
+    }
+    return this.modelCache.get(url)!;
+  }
+
+  private addRealModel(part: ComponentEntry, slotKind: string, x: number, y: number, rot: string): void {
+    const url = this.modelUrl(part);
+    if (!url) return;
+    this.loadModel(url)
+      .then((geometry) => {
+        geometry.computeVertexNormals();
+        const mesh = new THREE.Mesh(
+          geometry,
+          new THREE.MeshStandardMaterial({
+            color: KIND_COLORS[slotKind] ?? 0x888888,
+            roughness: 0.55,
+            metalness: 0.15,
+          }),
+        );
+        mesh.rotation.y =
+          rot === 'R90' ? Math.PI / 2 : rot === 'R270' ? -Math.PI / 2 : rot === 'R180' ? Math.PI : 0;
+        mesh.position.set(x, 0, y);
+        const fallback = this.group.getObjectByName(`fallback-${(part as any).__slot}`);
+        if (fallback) this.group.remove(fallback);
+        this.group.add(mesh);
+      })
+      .catch(() => {
+        /* model not available: the parametric box stays as the fallback */
+      });
+  }
+
   private labelSprite(text: string): THREE.Sprite {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
@@ -139,13 +188,13 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     const pcb = new THREE.Mesh(
       new THREE.BoxGeometry(w, 1.6, h),
-      new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.8 }),
+      new THREE.MeshStandardMaterial({ color: 0xc8c8c8, roughness: 0.8 }),
     );
     pcb.position.set(w / 2, -0.8, h / 2);
     this.group.add(pcb);
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(pcb.geometry),
-      new THREE.LineBasicMaterial({ color: 0x000000 }),
+      new THREE.LineBasicMaterial({ color: 0x666666 }),
     );
     edges.position.copy(pcb.position);
     this.group.add(edges);
@@ -157,6 +206,8 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (!partId || !pos) continue;
       const part = this.components.find((c) => c.part_id === partId);
       if (!part) continue;
+      (part as any).__slot = slot.slot_id;
+      this.addRealModel(part, slot.kind, pos.x, pos.y, pos.rot ?? 'R0');
       const [dx, dz, dy] = part.dims_mm ?? [6, 6, 6];
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(dx, dy, dz),
@@ -166,6 +217,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         }),
       );
       mesh.position.set(pos.x, dy / 2, pos.y);
+      mesh.name = `fallback-${slot.slot_id}`;
       this.group.add(mesh);
       const outline = new THREE.LineSegments(
         new THREE.EdgesGeometry(mesh.geometry),
