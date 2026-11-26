@@ -8,6 +8,7 @@ import {
   OnDestroy,
   ViewChild,
   inject,
+  signal,
 } from '@angular/core';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -33,11 +34,20 @@ const KIND_COLORS: Record<string, number> = {
 @Component({
   selector: 'app-board3d',
   standalone: true,
-  template: '<div #host class="board3d-host"></div>@if (webglError) {<p class="webgl-fallback">3D view is not available in this browser (WebGL missing).</p>}',
-  styles: ['.board3d-host { position: absolute; inset: 0; display: block; }'],
+  template: `<div #host class="board3d-host"></div>
+    @if (webglError) {
+      <p class="webgl-fallback">3D view is not available in this browser (WebGL missing).</p>
+    }
+    <span class="model-count">{{ loadedModels() }} of {{ populatedSlots() }} parts use genuine WE models</span>`,
+  styles: [
+    '.board3d-host { position: absolute; inset: 0; display: block; }',
+    '.model-count { position: absolute; bottom: 4px; left: 8px; font-size: 10px; color: #888; }',
+  ],
 })
 export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   webglError = false;
+  loadedModels = signal(0);
+  populatedSlots = signal(0);
   @ViewChild('host', { static: true }) host!: ElementRef<HTMLDivElement>;
   @Input() board: Board | null = null;
   @Input() assignment: Record<string, string | null> = {};
@@ -130,10 +140,12 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private loadModel(url: string): Promise<THREE.BufferGeometry> {
+    // relative asset path works in the browser; jsdom/undici needs an absolute URL
+    const absolute = url.startsWith('http') ? url : new URL(url, document.baseURI).href;
     if (!this.modelCache.has(url)) {
       this.modelCache.set(
         url,
-        new Promise((resolve, reject) => this.stlLoader.load(url, resolve, reject)),
+        new Promise((resolve, reject) => this.stlLoader.load(absolute, resolve, reject)),
       );
     }
     return this.modelCache.get(url)!;
@@ -159,8 +171,11 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const fallback = this.group.getObjectByName(`fallback-${(part as any).__slot}`);
         if (fallback) this.group.remove(fallback);
         this.group.add(mesh);
+        this.zone.run(() => this.loadedModels.update((n) => n + 1));
+        console.info('[3D] loaded', url);
       })
-      .catch(() => {
+      .catch((err) => {
+        console.warn('3D model load failed:', url, err);
         /* model not available: the parametric box stays as the fallback */
       });
   }
@@ -199,6 +214,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     edges.position.copy(pcb.position);
     this.group.add(edges);
 
+    this.populatedSlots.set(Object.values(this.assignment).filter(Boolean).length);
     const placed = new Map(this.board.layout.map((l) => [l.slot, l]));
     for (const slot of this.board.slots) {
       const partId = this.assignment[slot.slot_id];
