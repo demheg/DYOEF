@@ -18,7 +18,10 @@ Topologies were derived from the public product pages and schematic figures:
 
 from __future__ import annotations
 
+import dataclasses
+import json
 from dataclasses import dataclass
+from importlib import resources
 from typing import Literal
 
 from emc_filter.core.components import (
@@ -53,6 +56,9 @@ class Slot:
     kind: SlotKind
     label: str
     optional: bool = True
+    # restrict selectable series per slot (mechanical/functional fit);
+    # None = any series of the right kind
+    allowed_series: tuple[str, ...] | None = None
     # slots that are always populated with a fixed part (e.g. the fuse holder
     # on 7449984) cannot be changed or depopulated in the UI
     fixed_part: str | None = None
@@ -160,6 +166,13 @@ def _diff_choke(entry: LibraryEntry | None, n_in: str, n_out: str, ref: str) -> 
     part = entry.part
     if not isinstance(part, DiffChokePart):
         raise TypeError(f"{entry.part_id} is not a differential choke")
+    if part.spice_model and part.spice_lib:
+        try:
+            return [we_model_element(part.spice_lib, part.spice_model, [n_in, n_out], ref)]
+        except (KeyError, FileNotFoundError):
+            pass  # fall through to the lumped model
+    if part.inductance_h is None:
+        raise IncompletePartDataError(f"{entry.part_id}: no inductance value or model")
     return [Inductor(n_in, n_out, part.inductance_h, part.dcr_ohm, part.parallel_cap_f, ref=ref)]
 
 
@@ -399,3 +412,76 @@ def get_board(order_code: str) -> Board:
         if b.order_code == order_code:
             return b
     raise KeyError(f"unknown board: {order_code!r}")
+
+
+def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
+    """Replace reference layouts with the real EAGLE placements where available."""
+    try:
+        raw = json.loads(
+            resources.files("emc_filter").joinpath("data/layouts.json").read_text()
+        )
+    except FileNotFoundError:
+        return boards
+    out = []
+    for b in boards:
+        if b.order_code not in raw:
+            out.append(b)  # 7449984: no design file yet, keep the reference layout
+            continue
+        data = raw[b.order_code]
+        b = dataclasses.replace(
+            b,
+            size_mm=tuple(data["size_mm"]),
+            layout=tuple((s, v["x"], v["y"]) for s, v in data["slots"].items()),
+        )
+        out.append(b)
+    return tuple(out)
+
+BOARDS = _apply_real_layouts(BOARDS)
+
+
+# series that actually fit each board (from the EAGLE design files' package
+# variants and the kit contents). Applied per slot kind.
+_BOARD_SERIES: dict[str, dict[str, tuple[str, ...]]] = {
+    "7449981": {
+        "cmc": ("WE-CMB", "WE-LF", "WE-CMBNC"),
+        "x_cap": ("WCAP-FTX2",),
+        "y_cap": ("WCAP-CSSA",),
+    },
+    "7449982": {
+        "cmc": ("WE-CMB", "WE-LF", "WE-CMBNC"),
+        "x_cap": ("WCAP-FTX2",),
+        "y_cap": ("WCAP-CSSA",),
+        "diff_choke": ("WE-FI",),
+    },
+    "7449983": {
+        "cmc": ("WE-UCF",),
+        "smt_cap": ("WCAP-CSGP", "WCAP-CSSA"),
+        "diff_choke": ("WE-PBF",),
+    },
+    "7449984": {
+        "cmc": ("WE-CMB", "WE-LF", "WE-CMBNC"),
+        "x_cap": ("WCAP-FTX2",),
+        "y_cap": ("WCAP-CSSA",),
+    },
+}
+
+
+def _apply_series_policy(boards: tuple[Board, ...]) -> tuple[Board, ...]:
+    out = []
+    for b in boards:
+        policy = _BOARD_SERIES.get(b.order_code, {})
+        out.append(
+            dataclasses.replace(
+                b,
+                slots=tuple(
+                    dataclasses.replace(
+                        slot, allowed_series=policy.get(slot.kind)
+                    )
+                    for slot in b.slots
+                ),
+            )
+        )
+    return tuple(out)
+
+
+BOARDS = _apply_series_policy(BOARDS)

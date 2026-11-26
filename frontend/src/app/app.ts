@@ -105,14 +105,18 @@ export class App implements OnInit {
     }
   }
 
-  compatibleParts(slotKind: string): ComponentEntry[] {
-    return this.components().filter((c) => this.slotAccepts(slotKind, c));
+  compatibleParts(slotKind: string, allowedSeries?: string[] | null): ComponentEntry[] {
+    return this.components().filter(
+      (c) =>
+        this.slotAccepts(slotKind, c) &&
+        (!allowedSeries || allowedSeries.includes(c.series)),
+    );
   }
 
   /** p-select option groups: one group per product series */
-  groupedOptions(slotKind: string): any[] {
+  groupedOptions(slotKind: string, allowedSeries?: string[] | null): any[] {
     const groups = new Map<string, any[]>();
-    for (const p of this.compatibleParts(slotKind)) {
+    for (const p of this.compatibleParts(slotKind, allowedSeries)) {
       const label = `${p.order_code ?? p.part_id} - ${formatValue(p)}`;
       const details = this.optionDetails(p);
       if (!groups.has(p.series)) groups.set(p.series, []);
@@ -230,6 +234,10 @@ export class App implements OnInit {
     const slot = this.menuSlot();
     if (slot) this.onPartChange(slot, null);
     this.closeMenu();
+  }
+
+  allowedSeries(slotId: string): string[] | null {
+    return this.board()?.slots.find((s) => s.slot_id === slotId)?.allowed_series ?? null;
   }
 
   slotKind(slotId: string): string {

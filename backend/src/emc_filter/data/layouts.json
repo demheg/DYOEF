@@ -1,0 +1,241 @@
+{
+  "7449981": {
+    "size_mm": [
+      97.77,
+      66.98
+    ],
+    "source": "Design your EMC-Filter_Linefilter_Rev16d.brd",
+    "slots": {
+      "R": {
+        "x": 18.923,
+        "y": 31.75,
+        "rot": "R90",
+        "package": "0411/15",
+        "also": []
+      },
+      "CX1": {
+        "x": 30.48,
+        "y": 31.75,
+        "rot": "R90",
+        "package": "WCAP-FTX2_12.5X15X16X10",
+        "also": [
+          "C6",
+          "C7"
+        ]
+      },
+      "CMC": {
+        "x": 46.99,
+        "y": 31.75,
+        "rot": "R270",
+        "package": "WE-CMB_L",
+        "also": []
+      },
+      "CX2": {
+        "x": 66.04,
+        "y": 31.75,
+        "rot": "R90",
+        "package": "WCAP-FTX2_12.5X15X16X10",
+        "also": [
+          "C9",
+          "C10"
+        ]
+      },
+      "CY1": {
+        "x": 77.47,
+        "y": 24.13,
+        "rot": "R270",
+        "package": "C2220K",
+        "also": []
+      },
+      "CY2": {
+        "x": 77.47,
+        "y": 39.37,
+        "rot": "R270",
+        "package": "C2220K",
+        "also": []
+      }
+    }
+  },
+  "7449982": {
+    "size_mm": [
+      97.77,
+      66.98
+    ],
+    "source": "Design your EMC-Filter_Differentialfilter_Rev16b.brd",
+    "slots": {
+      "R": {
+        "x": 17.653,
+        "y": 31.75,
+        "rot": "R90",
+        "package": "0411/15",
+        "also": []
+      },
+      "CX": {
+        "x": 26.67,
+        "y": 31.75,
+        "rot": "R90",
+        "package": "WCAP-FTX2_12.5X15X16X10",
+        "also": [
+          "C6",
+          "C7"
+        ]
+      },
+      "CMC": {
+        "x": 49.53,
+        "y": 31.75,
+        "rot": "R270",
+        "package": "WE-CMB_L",
+        "also": [
+          "L2"
+        ]
+      },
+      "CY1": {
+        "x": 71.12,
+        "y": 26.67,
+        "rot": "R270",
+        "package": "C2220K",
+        "also": []
+      },
+      "CY2": {
+        "x": 71.12,
+        "y": 36.83,
+        "rot": "R270",
+        "package": "C2220K",
+        "also": []
+      },
+      "L1": {
+        "x": 85.725,
+        "y": 13.208,
+        "rot": "R0",
+        "package": "WE-FI_7447053",
+        "also": [
+          "L6",
+          "L7"
+        ]
+      },
+      "L2": {
+        "x": 85.725,
+        "y": 49.911,
+        "rot": "R0",
+        "package": "WE-FI_7447053",
+        "also": [
+          "L5",
+          "L11"
+        ]
+      }
+    }
+  },
+  "7449983": {
+    "size_mm": [
+      44.0,
+      30.0
+    ],
+    "source": "DC_2stepCMC_Filter_Rev16c.brd",
+    "slots": {
+      "CX1": {
+        "x": 35.56,
+        "y": 7.62,
+        "rot": "R270",
+        "package": "WCAP-CSGP_1206",
+        "also": [
+          "C2",
+          "C3",
+          "C4",
+          "C5"
+        ]
+      },
+      "CMC1": {
+        "x": 24.13,
+        "y": 7.62,
+        "rot": "R0",
+        "package": "WE-UCF",
+        "also": []
+      },
+      "CX2": {
+        "x": 29.21,
+        "y": 21.59,
+        "rot": "R270",
+        "package": "WCAP-CSGP_1206",
+        "also": [
+          "C7",
+          "C8",
+          "C9",
+          "C10"
+        ]
+      },
+      "CY1": {
+        "x": 10.16,
+        "y": 11.43,
+        "rot": "R0",
+        "package": "WCAP-CSGP_1206",
+        "also": [
+          "C17",
+          "C18",
+          "C19",
+          "C20"
+        ]
+      },
+      "CY2": {
+        "x": 10.16,
+        "y": 3.81,
+        "rot": "R0",
+        "package": "WCAP-CSGP_1206",
+        "also": [
+          "C12",
+          "C13",
+          "C14",
+          "C15"
+        ]
+      },
+      "CX3": {
+        "x": 34.29,
+        "y": 21.59,
+        "rot": "R270",
+        "package": "WCAP-CSGP_1206",
+        "also": [
+          "C22",
+          "C23",
+          "C24",
+          "C25"
+        ]
+      },
+      "CMC2": {
+        "x": 17.78,
+        "y": 21.59,
+        "rot": "R0",
+        "package": "WE-UCF",
+        "also": []
+      },
+      "L1": {
+        "x": 24.13,
+        "y": 11.43,
+        "rot": "R0",
+        "package": "WE-PBF_7427932",
+        "also": [
+          "L7"
+        ]
+      },
+      "L2": {
+        "x": 24.13,
+        "y": 3.81,
+        "rot": "R0",
+        "package": "WE-PBF_7427932",
+        "also": [
+          "L6"
+        ]
+      },
+      "CX4": {
+        "x": 6.35,
+        "y": 21.59,
+        "rot": "R270",
+        "package": "WCAP-CSGP_1206",
+        "also": [
+          "C27",
+          "C28",
+          "C29",
+          "C30"
+        ]
+      }
+    }
+  }
+}

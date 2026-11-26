@@ -36,7 +36,7 @@ def test_list_components_filtered():
     res = client.get("/api/components", params={"kind": "cmc"})
     assert res.status_code == 200
     entries = res.json()
-    assert len(entries) == 21
+    assert len(entries) == 32  # 21 kit THT chokes + 11 WE-UCF SMD chokes
     assert all(e["kind"] == "cmc" for e in entries)
     assert all(e["order_code"] for e in entries)
 

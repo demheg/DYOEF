@@ -1,0 +1,105 @@
+"""Extract real board layouts from the WE EAGLE design files.
+
+Reads the .brd files (Autodesk EAGLE XML) supplied for design kit 744998 and
+writes ``src/emc_filter/data/layouts.json``: board outline size and the
+position of every component slot, normalized to the board origin (lower-left
+of the Dimension outline), in mm, x right / y up.
+
+Slot-to-element mapping was validated against the .sch netlists:
+- Linefilter_Rev16d        = 7449981 (also the four 7339981-x size variants)
+- Differentialfilter_Rev16b = 7449982
+- DC_2stepCMC_Filter_Rev16c = 7449983
+(no design file for 7449984 yet - it keeps its reference layout)
+
+Multi land patterns: one slot maps to several alternative EAGLE elements; we
+keep the first (smallest footprint) as the render position and record all
+alternatives in "also".
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from emc_filter.core.eagle import parse_brd
+
+REPO = Path(__file__).resolve().parents[2]
+SRC = REPO / "frontend/public/assets/boards"
+OUT = REPO / "backend/src/emc_filter/data/layouts.json"
+
+# board order code -> (source file stem, {slot: [EAGLE elements, first = used]})
+BOARDS = {
+    "7449981": (
+        "Design your EMC-Filter_Linefilter_Rev16d",
+        {
+            "R": ["R1"],
+            "CX1": ["C5", "C6", "C7"],
+            "CMC": ["L1"],
+            "CX2": ["C8", "C9", "C10"],
+            "CY1": ["C3"],
+            "CY2": ["C4"],
+        },
+    ),
+    "7449982": (
+        "Design your EMC-Filter_Differentialfilter_Rev16b",
+        {
+            "R": ["R1"],
+            "CX": ["C5", "C6", "C7"],
+            "CMC": ["L10", "L2"],  # WE-CMB_L or WE-CMBH alternative footprints
+            "CY1": ["C3"],
+            "CY2": ["C4"],
+            "L1": ["L3", "L6", "L7"],  # WE-FI alternatives; WE-TIS: L4, L8
+            "L2": ["L1", "L5", "L11"],  # WE-TIS: L15, L16
+        },
+    ),
+    "7449983": (
+        "DC_2stepCMC_Filter_Rev16c",
+        {
+            "CX1": ["C1", "C2", "C3", "C4", "C5"],
+            "CMC1": ["L1"],
+            "CX2": ["C6", "C7", "C8", "C9", "C10"],
+            "CY1": ["C16", "C17", "C18", "C19", "C20"],  # line A to GND
+            "CY2": ["C11", "C12", "C13", "C14", "C15"],  # line B to GND
+            "CX3": ["C21", "C22", "C23", "C24", "C25"],
+            "CMC2": ["L2"],
+            "L1": ["L3", "L7"],  # WE-PBF_7427932 alternative to CMC1
+            "L2": ["L4", "L6"],  # WE-PBF_7427931
+            "CX4": ["C26", "C27", "C28", "C29", "C30"],
+        },
+    ),
+}
+
+
+def main() -> None:
+    layouts = {}
+    for order_code, (stem, slot_map) in BOARDS.items():
+        path = SRC / f"{stem}.brd"
+        board = parse_brd(path)
+        ox, oy = board.origin_mm
+        by_name = {e.name: e for e in board.elements}
+        slots = {}
+        for slot, names in slot_map.items():
+            entries = [by_name[n] for n in names if n in by_name]
+            if not entries:
+                raise SystemExit(f"{order_code}: no element for slot {slot}")
+            e = entries[0]
+            slots[slot] = {
+                "x": round(e.x - ox, 3),
+                "y": round(e.y - oy, 3),
+                "rot": e.rot,
+                "package": e.package,
+                "also": [x.name for x in entries[1:]],
+            }
+        layouts[order_code] = {
+            "size_mm": [round(v, 3) for v in board.size_mm],
+            "source": path.name,
+            "slots": slots,
+        }
+        print(f"{order_code}: {board.size_mm[0]:.1f} x {board.size_mm[1]:.1f} mm, "
+              f"{len(slots)} slots")
+    OUT.write_text(json.dumps(layouts, indent=2) + "\n")
+    print(f"written: {OUT}")
+
+
+if __name__ == "__main__":
+    main()

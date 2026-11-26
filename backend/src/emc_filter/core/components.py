@@ -55,7 +55,7 @@ class CMCPart:
 class DiffChokePart:
     order_code: str | None
     series: str
-    inductance_h: float
+    inductance_h: float | None  # None for ferrite beads (model-based only)
     dcr_ohm: float
     rated_current_a: float
     parallel_cap_f: float = 0.0
@@ -63,6 +63,8 @@ class DiffChokePart:
     spice_lib: str | None = None
     spice_model: str | None = None
     dims_mm: list[float] | None = None
+    impedance_at_100mhz_ohm: float | None = None  # ferrite beads (WE-PBF)
+    rated_voltage_v: str | None = None
 
 
 @dataclass(frozen=True)

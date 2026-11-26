@@ -1,0 +1,56 @@
+"""Per-board component compatibility and genuine models for the added series
+(WE-UCF / WE-PBF / WE-FI / WCAP-CSGP)."""
+
+import math
+
+import pytest
+from fastapi.testclient import TestClient
+
+from emc_filter.api.app import app
+from emc_filter.core.spice_model import flatten_model, load_lib
+
+client = TestClient(app)
+
+
+def test_slots_carry_allowed_series():
+    boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
+    cmc1 = next(s for s in boards["7449981"]["slots"] if s["kind"] == "cmc")
+    assert set(cmc1["allowed_series"]) == {"WE-CMB", "WE-LF", "WE-CMBNC"}
+    ucf = next(s for s in boards["7449983"]["slots"] if s["kind"] == "cmc")
+    assert ucf["allowed_series"] == ["WE-UCF"]
+    fi = next(s for s in boards["7449982"]["slots"] if s["kind"] == "diff_choke")
+    assert fi["allowed_series"] == ["WE-FI"]
+
+
+def test_new_series_models_flatten_to_literal_values():
+    for lib, name in (
+        ("WE-UCF.lib", "1712_744290121_0.12m"),
+        ("WE-PBF.lib", "7847_7427932_98ohm"),
+        ("WE-FI.lib", "7447053_12u"),
+        ("WCAP-CSGP_50V.lib", "1206_885012208087_100nF"),
+    ):
+        flat = flatten_model(load_lib(lib), name)
+        assert "{" not in flat, f"{name} still has unresolved parameters"
+
+
+@pytest.mark.parametrize(
+    "board, assignment",
+    [
+        ("7449982", {"CMC": "we-cmb-10m-2a", "L1": "we-fi-7447053", "L2": "we-fi-7447053",
+                     "CX": "wcap-ftx2-890324023025"}),
+        ("7449983", {"CMC1": "we-ucf-744290121", "CMC2": "we-ucf-744290321",
+                     "CX1": "wcap-csgp-885012208087", "CX4": "wcap-csgp-885012210031",
+                     "CY1": "wcap-cssa-8853522130151", "CY2": "wcap-cssa-8853522130151"}),
+        # differential chokes instead of the second CMC (genuine bead models)
+        ("7449983", {"CMC1": "we-ucf-744290121", "L1": "we-pbf-7427932", "L2": "we-pbf-7427932",
+                     "CX1": "wcap-csgp-885012208087"}),
+    ],
+)
+def test_simulate_with_new_series(board, assignment):
+    res = client.post("/api/simulate", json={"board": board, "assignment": assignment})
+    assert res.status_code == 200
+    body = res.json()
+    for mode in ("dm", "cm"):
+        pts = body[mode]["points"]
+        assert all(math.isfinite(p["insertion_loss_db"]) for p in pts)
+        assert max(p["insertion_loss_db"] for p in pts) > 10

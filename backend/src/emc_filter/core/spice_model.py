@@ -11,6 +11,7 @@ by our own MNA engine via :class:`SubcktInstance`.
 
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass
 from functools import cache
@@ -66,32 +67,83 @@ def _parse_params(block: str) -> dict[str, str]:
     return {k.lower(): v for k, v in re.findall(r"(\w+)\s*=\s*(\S+)", m.group(1))}
 
 
-def flatten_model(lib_text: str, name: str) -> str:
-    """Self-contained .subckt for `name` with literal values everywhere."""
-    wrapper = extract_subckt(lib_text, name)
-    x = re.search(r"^X\S+\s+(?:\S+\s+)*?(\w+)\s+PARAMS:", wrapper, re.M)
-    if not x:
-        return wrapper  # self-contained (e.g. capacitor models)
-    base = extract_subckt(lib_text, x.group(1))
-    params = _parse_params(base)
-    params.update(_parse_params(wrapper))
+def _parse_dotparams(block: str) -> dict[str, str]:
+    """Values from '.param name=value' lines inside a subckt body."""
+    return {
+        k.lower(): v
+        for k, v in re.findall(r"^\.param\s+(\w+)\s*=\s*(\S+)", block, re.M | re.I)
+    }
 
-    header = re.match(r"^\.subckt[^\n]*", base)
-    assert header is not None
-    pins = " ".join(header.group(0).split("PARAMS:")[0].split()[2:])
-    body = re.search(r"PARAMS:.*?\n(.*)^\.ends", base, re.S | re.M)
-    body_text = body.group(1) if body else ""
 
+def _substitute(body: str, params: dict[str, str], name: str) -> str:
     def sub(m: re.Match) -> str:
         key = m.group(1).lower()
         if key not in params:
             raise KeyError(f"parameter {key!r} unresolved for {name!r}")
         return params[key]
 
-    flat_body = re.sub(r"\{(\w+)\}", sub, body_text)
-    if "{" in flat_body:
+    flat = re.sub(r"\{(\w+)\}", sub, body)
+    if "{" in flat:
         raise KeyError(f"unresolved parameters remain in {name!r}")
-    return f".subckt {name} {pins}\n{flat_body}.ends {name}"
+    return flat
+
+
+def _expand_element_params(body: str) -> str:
+    """Expand LTspice-only element parameters (Rpar/Cpar/Rser on inductors)
+    into explicit parallel/series elements so ngspice accepts the deck."""
+    out: list[str] = []
+    for line in body.splitlines():
+        tok = line.split()
+        if tok and tok[0].upper().startswith("L") and len(tok) > 4:
+            name, n1, n2, value = tok[0], tok[1], tok[2], tok[3]
+            extras = dict(
+                (k.lower(), v) for k, v in (t.split("=", 1) for t in tok[4:] if "=" in t)
+            )
+            n_l1 = n1
+            if "rser" in extras:
+                n_l1 = f"{name}_rser"
+                out.append(f"R{name}_rser {n1} {n_l1} {extras['rser']}")
+            out.append(f"{name} {n_l1} {n2} {value}")
+            if "rpar" in extras:
+                out.append(f"R{name}_rpar {n1} {n2} {extras['rpar']}")
+            if "cpar" in extras:
+                out.append(f"C{name}_cpar {n1} {n2} {extras['cpar']}")
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def flatten_model(lib_text: str, name: str) -> str:
+    """Self-contained .subckt for `name` with literal values everywhere."""
+    wrapper = extract_subckt(lib_text, name)
+    x = re.search(r"^X\S+\s+(?:\S+\s+)*?(\w+)\s+PARAMS:", wrapper, re.M)
+    if not x:
+        # self-contained wrapper (caps, WE-FI/PBF) or .param-style model (UCF):
+        # resolve {param} from PARAMS:/.param declarations and strip them
+        params = {**_parse_params(wrapper), **_parse_dotparams(wrapper)}
+        body = re.search(r"^\.subckt[^\n]*\n(.*)^\.ends", wrapper, re.S | re.M)
+        header = re.match(r"^\.subckt[^\n]*", wrapper)
+        assert header is not None and body is not None
+        flat_body = _substitute(
+            "\n".join(
+                ln for ln in body.group(1).splitlines() if not ln.strip().lower().startswith(".param")
+            ),
+            params,
+            name,
+        )
+        return f"{header.group(0)}\n{_expand_element_params(flat_body)}\n.ends {name}"
+    base = extract_subckt(lib_text, x.group(1))
+    params = {**_parse_params(base), **_parse_dotparams(base)}
+    params.update(_parse_params(wrapper))
+    params.update(_parse_dotparams(wrapper))
+
+    header = re.match(r"^\.subckt[^\n]*", base)
+    assert header is not None
+    pins = " ".join(header.group(0).split("PARAMS:")[0].split()[2:])
+    body = re.search(r"PARAMS:.*?\n(.*)^\.ends", base, re.S | re.M)
+    body_text = body.group(1) if body else ""
+    flat_body = _expand_element_params(_substitute(body_text, params, name))
+    return f".subckt {name} {pins}\n{flat_body}\n.ends {name}"
 
 
 def model_complete(lib_text: str, name: str) -> bool:
@@ -135,7 +187,9 @@ def parse_flat_subckt(text: str) -> ParsedModel:
         elif kind == "L":
             inductors.append((tok[0], tok[1], tok[2], si(tok[3])))
         elif kind == "K":
-            couplings.append((tok[1], tok[2], float(tok[3])))
+            # SPICE K statements may couple more than two inductors: expand to pairs
+            for l_a, l_b in itertools.combinations(tok[1:-1], 2):
+                couplings.append((l_a, l_b, float(tok[-1])))
     return ParsedModel(pins, resistors, capacitors, inductors, couplings)  # type: ignore[arg-type]
 
 

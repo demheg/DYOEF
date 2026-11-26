@@ -67,8 +67,6 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     el.appendChild(this.renderer.domElement);
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
-    this.camera.position.set(85, 95, 105);
-    this.camera.lookAt(50, 0, 35);
 
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
     const dir = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -77,8 +75,8 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.scene.add(this.group);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(50, 0, 35);
     this.controls.enableDamping = true;
+    this.centerCamera();
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(el);
@@ -104,6 +102,18 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   ngOnChanges(): void {
     this.rebuild();
+    this.centerCamera();
+  }
+
+  /** frame the actual board (real EAGLE outline size) */
+  private centerCamera(): void {
+    if (!this.camera || !this.controls || !this.board) return;
+    const [w, h] = this.board.size_mm;
+    const cx = w / 2;
+    const cz = h / 2;
+    this.controls.target.set(cx, 0, cz);
+    this.camera.position.set(cx + w * 0.45, w * 0.85, cz + w * 0.95);
+    this.camera.lookAt(cx, 0, cz);
   }
 
   private labelSprite(text: string): THREE.Sprite {

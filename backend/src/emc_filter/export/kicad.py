@@ -87,14 +87,24 @@ def used_footprints(board: Board, assignment: dict[str, LibraryEntry | None]) ->
     return result
 
 
-def generate_pcb(board: Board, assignment: dict[str, LibraryEntry | None]) -> str:
-    footprints: list[str] = []
+def _slot_positions(board: Board) -> dict[str, tuple[float, float]]:
+    """Real EAGLE placements (y flipped to KiCad's down-positive axis)."""
+    placed = {s: (x, board.size_mm[1] - y) for s, x, y in board.layout}
     for i, slot in enumerate(board.slots):
+        if slot.slot_id not in placed:
+            placed[slot.slot_id] = (_ORIGIN_X + i * _PITCH, _ORIGIN_Y)
+    return placed
+
+
+def generate_pcb(board: Board, assignment: dict[str, LibraryEntry | None]) -> str:
+    positions = _slot_positions(board)
+    footprints: list[str] = []
+    for slot in board.slots:
         entry = assignment.get(slot.slot_id)
         if entry is None:
             continue
         value = entry.part.order_code or entry.part_id
-        x, y = _slot_xy(i)
+        x, y = positions[slot.slot_id]
         template = None
         if entry.part.footprint:
             template = _load_footprint(entry.part.footprint)

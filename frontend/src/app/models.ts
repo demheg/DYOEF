@@ -4,6 +4,7 @@ export interface Slot {
   label: string;
   optional: boolean;
   fixed_part?: string | null;
+  allowed_series?: string[] | null;
 }
 
 export interface BoardLayout {

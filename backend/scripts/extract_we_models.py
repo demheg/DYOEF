@@ -40,14 +40,13 @@ def parse_choke_models(lib_path: Path) -> dict[str, dict[str, float]]:
     for name, body in re.findall(r"\.subckt (\S+)\s+1 2 3 4\b(.*?)\.ends", text, re.S):
         m = re.search(r"(\d{9,11})", name)
         pm = re.search(r"PARAMS:(.*?)(?=\n[^+\s]|\Z)", body, re.S)
-        if m and pm:
-            params = {
-                k.lower(): v
-                for k, v in re.findall(r"(\w+)=([0-9.eE+-]+[a-zA-Z]*)", pm.group(1))
-            }
-            # The main CM inductance lives in different parameter depending on
-            # the model family (CMB1->L3, CMB->L4, LF/CMBNC->L1); collect all
-            # candidates and let the caller pick the datasheet-closest one.
+        # some models (WE-UCF) declare parameters with .param lines instead
+        dotparams = dict(re.findall(r"^\.param\s+(\w+)\s*=\s*(\S+)", body, re.M | re.I))
+        if m and (pm or dotparams):
+            merged = dict(dotparams)
+            if pm:
+                merged.update(dict(re.findall(r"(\w+)=([0-9.eE+-]+[a-zA-Z]*)", pm.group(1))))
+            params = {k.lower(): v for k, v in merged.items()}
             candidates = {k: si(v) for k, v in params.items() if k in ("l1", "l3", "l4")}
             if candidates:
                 models[m.group(1)] = {
@@ -85,10 +84,10 @@ def main() -> None:
     args = ap.parse_args()
 
     chokes: dict[str, dict[str, float]] = {}
-    for lib in ("WE-CMB.lib", "WE-LF.lib", "WE-CMBNC.lib"):
+    for lib in ("WE-CMB.lib", "WE-LF.lib", "WE-CMBNC.lib", "WE-UCF.lib"):
         chokes.update(parse_choke_models(args.lib_dir / lib))
     caps: dict[str, dict[str, float]] = {}
-    for lib in ("WCAP-FTX2.lib", "WCAP-CSSA.lib"):
+    for lib in ("WCAP-FTX2.lib", "WCAP-CSSA.lib", "WCAP-CSGP_50V.lib"):
         caps.update(parse_cap_models(args.lib_dir / lib))
 
     data = json.loads(DATA_FILE.read_text())

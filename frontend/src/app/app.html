@@ -117,7 +117,7 @@
               <img class="series-thumb" src="assets/series/generic.svg" alt="not populated" />
               <span>Not populated (depopulate slot)</span>
             </button>
-            @for (g of groupedOptions(slotKind(ms)); track g.label) {
+            @for (g of groupedOptions(slotKind(ms), allowedSeries(ms)); track g.label) {
               <button class="series-row" [class.active]="menuSeries() === g.label" (click)="menuSeries.set(g.label)">
                 <img class="series-thumb" [src]="seriesImage(g.label)" [alt]="g.label" />
                 <span class="series-name">{{ g.label }} {{ seriesKindLabel(ms) }}</span>
