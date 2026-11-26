@@ -82,6 +82,7 @@ class Board:
     traces: tuple = ()
     pads: tuple = ()
     model_transforms: dict = dataclasses.field(default_factory=dict)
+    silkscreen: tuple = ()
 
     def slot(self, slot_id: str) -> Slot:
         for s in self.slots:
@@ -442,6 +443,7 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             holes=tuple((h["x"], h["y"], h["drill"]) for h in data.get("holes", [])),
             traces=tuple(data.get("traces", [])),
             pads=tuple(data.get("pads", [])),
+            silkscreen=tuple(data.get("silkscreen", [])),
             model_transforms={s: v["model_transform"] for s, v in data["slots"].items() if "model_transform" in v},
         )
         out.append(b)

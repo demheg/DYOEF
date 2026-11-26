@@ -33,6 +33,7 @@ export interface Board {
   traces?: (TraceWire | TracePolygon)[];
   pads?: (SmdPad | ThtPad)[];
   model_transforms?: Record<string, ModelTransform>;
+  silkscreen?: (SilkWire | SilkText)[];
 }
 
 export interface BoardHole {
@@ -42,7 +43,7 @@ export interface BoardHole {
 }
 
 export interface TraceWire {
-  kind: 'wire';
+  kind: 'wire' | 'wire_bottom';
   x1: number;
   y1: number;
   x2: number;
@@ -50,8 +51,27 @@ export interface TraceWire {
   width: number;
 }
 
+export interface SilkWire {
+  kind: 'wire';
+  layer: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  width: number;
+}
+
+export interface SilkText {
+  kind: 'text';
+  layer: string;
+  text: string;
+  x: number;
+  y: number;
+  size: number;
+}
+
 export interface TracePolygon {
-  kind: 'polygon';
+  kind: 'polygon' | 'polygon_bottom';
   vertices: number[][];
 }
 

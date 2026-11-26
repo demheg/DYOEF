@@ -266,7 +266,9 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     });
     const geoms: THREE.BufferGeometry[] = [];
     for (const t of this.board.traces ?? []) {
-      if (t.kind === 'wire') {
+      const bottom = t.kind.endsWith('_bottom');
+      if (t.kind === 'wire' || t.kind === 'wire_bottom') {
+        const z = bottom ? -1.66 : 0.05;
         const dx = t.x2 - t.x1;
         const dy = t.y2 - t.y1;
         const len = Math.hypot(dx, dy);
@@ -274,14 +276,15 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const g = new THREE.PlaneGeometry(len, t.width || 0.254);
         g.rotateX(-Math.PI / 2);
         g.rotateY(-Math.atan2(dy, dx));
-        g.translate((t.x1 + t.x2) / 2, 0.05, (t.y1 + t.y2) / 2);
+        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : 0.05, (t.y1 + t.y2) / 2);
         geoms.push(g);
-      } else {
+      } else if (t.kind === 'polygon' || t.kind === 'polygon_bottom') {
         const shape = new THREE.Shape(
-          t.vertices.map(([x, y]) => new THREE.Vector2(x, -y)),
+          t.vertices.map(([x, y]: number[]) => new THREE.Vector2(x, -y)),
         );
         const g = new THREE.ShapeGeometry(shape);
         g.rotateX(-Math.PI / 2);  // lay the pour flat on the board
+        if (bottom) g.translate(0, -1.66, 0);
         geoms.push(g);
       }
     }
@@ -307,6 +310,32 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
     if (geoms.length) {
       this.group.add(new THREE.Mesh(mergeGeometries(geoms, false), mat));
+    }
+    this.addSilkscreen();
+  }
+
+  /** silkscreen wires and text on the board top */
+  private addSilkscreen(): void {
+    if (!this.board) return;
+    const mat = new THREE.MeshBasicMaterial({ color: 0xeeeeee });
+    for (const item of this.board.silkscreen ?? []) {
+      if (item.kind === 'wire') {
+        const dx = item.x2 - item.x1;
+        const dy = item.y2 - item.y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.01) continue;
+        const g = new THREE.PlaneGeometry(len, item.width || 0.127);
+        g.rotateX(-Math.PI / 2);
+        g.rotateY(-Math.atan2(dy, dx));
+        g.translate((item.x1 + item.x2) / 2, 0.06, (item.y1 + item.y2) / 2);
+        this.group.add(new THREE.Mesh(g, mat));
+      } else {
+        const sprite = this.labelSprite(item.text);
+        sprite.position.set(item.x, 0.2, item.y);
+        const scale = Math.max(0.6, (item.size || 1) / 2);
+        sprite.scale.set(16 * scale, 6 * scale, 1);
+        this.group.add(sprite);
+      }
     }
   }
 
