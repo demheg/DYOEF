@@ -79,6 +79,8 @@ class Board:
     layout_rot: dict[str, str] = dataclasses.field(default_factory=dict)
     # mounting holes from the EAGLE design file (x, y, drill in mm)
     holes: tuple[tuple[float, float, float], ...] = ()
+    traces: tuple = ()
+    pads: tuple = ()
 
     def slot(self, slot_id: str) -> Slot:
         for s in self.slots:
@@ -437,6 +439,8 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             layout=tuple((s, v["x"], v["y"]) for s, v in data["slots"].items()),
             layout_rot={s: v.get("rot", "R0") for s, v in data["slots"].items()},
             holes=tuple((h["x"], h["y"], h["drill"]) for h in data.get("holes", [])),
+            traces=tuple(data.get("traces", [])),
+            pads=tuple(data.get("pads", [])),
         )
         out.append(b)
     return tuple(out)

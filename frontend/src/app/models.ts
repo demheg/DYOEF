@@ -20,6 +20,35 @@ export interface BoardHole {
   drill: number;
 }
 
+export interface TraceWire {
+  kind: 'wire';
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  width: number;
+}
+
+export interface TracePolygon {
+  kind: 'polygon';
+  vertices: number[][];
+}
+
+export interface SmdPad {
+  kind: 'smd';
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+}
+
+export interface ThtPad {
+  kind: 'tht';
+  x: number;
+  y: number;
+  drill: number;
+}
+
 export interface Board {
   order_code: string;
   name: string;
@@ -30,6 +59,8 @@ export interface Board {
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
+  traces?: (TraceWire | TracePolygon)[];
+  pads?: (SmdPad | ThtPad)[];
 }
 
 export interface ComponentEntry {

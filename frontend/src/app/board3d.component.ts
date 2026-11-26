@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { HttpClient } from '@angular/common/http';
 import { Board, ComponentEntry } from './models';
@@ -239,6 +240,58 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.group.add(label);
   }
 
+  /** copper traces and pads from the EAGLE design file (top layer) */
+  private addCopper(): void {
+    if (!this.board) return;
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xc9a227,
+      metalness: 0.45,
+      roughness: 0.45,
+    });
+    const geoms: THREE.BufferGeometry[] = [];
+    for (const t of this.board.traces ?? []) {
+      if (t.kind === 'wire') {
+        const dx = t.x2 - t.x1;
+        const dy = t.y2 - t.y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.01) continue;
+        const g = new THREE.PlaneGeometry(len, t.width || 0.254);
+        g.rotateX(-Math.PI / 2);
+        g.rotateY(-Math.atan2(dy, dx));
+        g.translate((t.x1 + t.x2) / 2, 0.05, (t.y1 + t.y2) / 2);
+        geoms.push(g);
+      } else {
+        const shape = new THREE.Shape(
+          t.vertices.map(([x, y]) => new THREE.Vector2(x, -y)),
+        );
+        geoms.push(new THREE.ShapeGeometry(shape));
+      }
+    }
+    for (const p of this.board.pads ?? []) {
+      if (p.kind === 'smd') {
+        const g = new THREE.BoxGeometry(p.dx, 0.06, p.dy);
+        g.translate(p.x, 0.08, p.y);
+        geoms.push(g);
+      } else {
+        const r = p.drill / 2;
+        const ring = new THREE.RingGeometry(r, r * 1.6, 16);
+        ring.rotateX(-Math.PI / 2);
+        ring.translate(p.x, 0.06, p.y);
+        geoms.push(ring);
+        const dark = new THREE.Mesh(
+          new THREE.CircleGeometry(r * 0.95, 16),
+          new THREE.MeshBasicMaterial({ color: 0x111111 }),
+        );
+        dark.rotation.x = -Math.PI / 2;
+        dark.position.set(p.x, 0.07, p.y);
+        this.group.add(dark);
+      }
+    }
+    if (geoms.length) {
+      this.group.add(new THREE.Mesh(mergeGeometries(geoms, false), mat));
+    }
+  }
+
   private labelSprite(text: string): THREE.Sprite {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
@@ -273,6 +326,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     edges.position.copy(pcb.position);
     this.group.add(edges);
     this.addBoardDetails();
+    this.addCopper();
 
     this.populatedSlots.set(Object.values(this.assignment).filter(Boolean).length);
     const placed = new Map(this.board.layout.map((l) => [l.slot, l]));

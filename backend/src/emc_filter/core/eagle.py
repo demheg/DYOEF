@@ -73,3 +73,53 @@ def parse_sch(path: str | Path) -> SchematicFile:
         ]
         nets.setdefault(name, []).extend(pins)
     return SchematicFile(nets)
+
+
+def _rotate(px: float, py: float, rot: str) -> tuple[float, float]:
+    """Rotate a package-local point by the EAGLE element rotation."""
+    if rot == "R90":
+        return -py, px
+    if rot == "R180":
+        return -px, -py
+    if rot == "R270":
+        return py, -px
+    return px, py
+
+
+def extract_traces_and_pads(path):
+    """Copper traces (layer 1 top) and all element pads from an EAGLE .brd file."""
+    root = ET.parse(path).getroot()
+    traces = []
+    for w in root.findall(".//wire[@layer='1']"):
+        traces.append({
+            "kind": "wire",
+            "x1": float(w.get("x1")), "y1": float(w.get("y1")),
+            "x2": float(w.get("x2")), "y2": float(w.get("y2")),
+            "width": float(w.get("width") or 0.254),
+        })
+    for poly in root.findall(".//polygon[@layer='1']"):
+        vertices = [
+            (float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")
+        ]
+        traces.append({"kind": "polygon", "vertices": vertices})
+
+    packages = {p.get("name"): p for p in root.findall(".//package")}
+    pads = []
+    for el in root.findall(".//element"):
+        pkg = packages.get(el.get("package", ""))
+        if pkg is None:
+            continue
+        ex, ey, rot = float(el.get("x")), float(el.get("y")), el.get("rot", "R0")
+        for smd in pkg.findall(".//smd"):
+            px, py = _rotate(float(smd.get("x")), float(smd.get("y")), rot)
+            pads.append({
+                "kind": "smd", "x": ex + px, "y": ey + py,
+                "dx": float(smd.get("dx")), "dy": float(smd.get("dy")),
+            })
+        for pad in pkg.findall(".//pad"):
+            px, py = _rotate(float(pad.get("x")), float(pad.get("y")), rot)
+            pads.append({
+                "kind": "tht", "x": ex + px, "y": ey + py,
+                "drill": float(pad.get("drill")),
+            })
+    return traces, pads

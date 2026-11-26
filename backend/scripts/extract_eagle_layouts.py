@@ -22,7 +22,7 @@ import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from emc_filter.core.eagle import parse_brd
+from emc_filter.core.eagle import extract_traces_and_pads, parse_brd
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "frontend/public/assets/boards"
@@ -99,11 +99,22 @@ def main() -> None:
                 "y": round(float(h.get("y")) - oy, 3),
                 "drill": float(h.get("drill")),
             })
+        traces, pads = extract_traces_and_pads(path)
+        for t in traces:
+            if t["kind"] == "wire":
+                t["x1"], t["y1"] = round(t["x1"] - ox, 3), round(t["y1"] - oy, 3)
+                t["x2"], t["y2"] = round(t["x2"] - ox, 3), round(t["y2"] - oy, 3)
+            else:
+                t["vertices"] = [[round(x - ox, 3), round(y - oy, 3)] for x, y in t["vertices"]]
+        for pd in pads:
+            pd["x"], pd["y"] = round(pd["x"] - ox, 3), round(pd["y"] - oy, 3)
         layouts[order_code] = {
             "size_mm": [round(v, 3) for v in board.size_mm],
             "source": path.name,
             "slots": slots,
             "holes": holes,
+            "traces": traces,
+            "pads": pads,
         }
         print(f"{order_code}: {board.size_mm[0]:.1f} x {board.size_mm[1]:.1f} mm, "
               f"{len(slots)} slots")
