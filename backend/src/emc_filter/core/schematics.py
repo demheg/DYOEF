@@ -1,4 +1,7 @@
-"""Schematic drawings for the four evaluation board designs.
+"""Schematic drawings for the four evaluation board designs, in the visual
+style of the official WE reference figures: red filter box with title, CMC
+windings stacked in the middle with horizontal core lines, ground terminal on
+the left, Y-cap midpoint with a horizontal (right-facing) ground symbol.
 
 One layout definition per board, two render backends:
 
@@ -21,6 +24,8 @@ from reportlab.lib.colors import black
 W, H = 900, 480
 _Y_L, _Y_N = 100, 380
 _MID = 240
+# CMC windings sit close together in the middle of the drawing
+_CMC_TOP, _CMC_BOT = 200, 280
 
 
 class Canvas:
@@ -44,7 +49,7 @@ class Canvas:
             self.wire(x - w / 2, y + 10 + 7 * i, x + w / 2, y + 10 + 7 * i)
 
     def ground_h(self, x: float, y: float) -> None:
-        """Ground symbol rotated 90 deg: lines to the right of the node."""
+        """Ground symbol rotated 90 deg: vertical lines to the right."""
         self.wire(x, y, x + 14, y)
         for i, h in enumerate((28, 18, 8)):
             self.wire(x + 14 + 7 * i, y - h / 2, x + 14 + 7 * i, y + h / 2)
@@ -62,8 +67,8 @@ class Canvas:
             self.arc(x - 30 + 15 * i, y, 7.5, bulge)
 
     def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
-        """Semicircle from (x, y) to (x + 2r, y). bulge=-1: down (logical +y),
-        +1: up (logical -y)."""
+        """Semicircle from (x, y) to (x + 2r, y). bulge=-1: down, +1: up
+        (logical y, which points down)."""
         raise NotImplementedError
 
     def resistor(self, x: float, y: float, vertical: bool = True) -> None:
@@ -86,17 +91,6 @@ class Canvas:
     def vdr(self, x: float, y: float) -> None:
         self.resistor(x, y, vertical=True)
         self.wire(x - 26, y + 34, x + 26, y - 34)
-
-    def cmc(self, x: float) -> None:
-        # WE style: top coil bulges down, bottom coil bulges up, and the core
-        # lines run HORIZONTALLY alongside each coil (not vertical)
-        self.inductor(x, _Y_L, bulge=-1)
-        self.inductor(x, _Y_N, bulge=1)
-        for dy in (20, 27):
-            self.wire(x - 34, _Y_L + dy, x + 34, _Y_L + dy)
-            self.wire(x - 34, _Y_N - dy, x + 34, _Y_N - dy)
-        for y in (_Y_L, _Y_N):
-            self.dot(x - 40, y + 10)
 
     def dot(self, x: float, y: float) -> None:
         raise NotImplementedError
@@ -223,25 +217,45 @@ class RlCanvas(Canvas):
 # shared layout code
 
 
-def _base() -> Canvas:
-    raise NotImplementedError  # replaced by factory-aware builder below
-
-
-def _rails(s: Canvas, cmc_xs: list[float], breaks_l=None, breaks_n=None) -> None:
-    base = [(x - 42, x + 42) for x in cmc_xs]
-    for y, extra in ((_Y_L, breaks_l or []), (_Y_N, breaks_n or [])):
-        x0 = 40
-        for b0, b1 in sorted(base + extra):
-            s.wire(x0, y, b0, y)
-            x0 = b1
-        s.wire(x0, y, 860, y)
-
-
 def _terminals(s: Canvas) -> None:
     s.terminal(40, _Y_L, "L")
     s.terminal(40, _Y_N, "N")
     s.terminal(860, _Y_L, "L'")
     s.terminal(860, _Y_N, "N'")
+    # ground terminal on the left, as in the WE reference figures
+    s.terminal(40, _MID, "")
+    s.ground(40, _MID + 14)
+
+
+def _rails(s: Canvas, cmc_xs: list[float], breaks_l=None, breaks_n=None) -> None:
+    """L/N rails with in-line gaps (series elements) and jogs at the CMCs."""
+    for y, extra in ((_Y_L, breaks_l or []), (_Y_N, breaks_n or [])):
+        x0 = 40
+        for b0, b1 in sorted(extra):
+            s.wire(x0, y, b0, y)
+            x0 = b1
+        s.wire(x0, y, 860, y)
+
+
+def _cmc(s: Canvas, slot: str, x: float) -> None:
+    """CMC with the two windings stacked in the middle of the drawing.
+
+    The L rail jogs down to the top winding, the N rail jogs up to the bottom
+    winding; core lines are horizontal between them (WE reference style).
+    """
+    body = s.new()
+    # stubs from the rails to the stacked windings
+    body.wire(x - 42, _Y_L, x - 42, _CMC_TOP)
+    body.wire(x + 42, _CMC_TOP, x + 42, _Y_L)
+    body.wire(x - 42, _Y_N, x - 42, _CMC_BOT)
+    body.wire(x + 42, _CMC_BOT, x + 42, _Y_N)
+    body.inductor(x, _CMC_TOP, bulge=-1)  # top coil bulges down to the core
+    body.inductor(x, _CMC_BOT, bulge=1)  # bottom coil bulges up
+    for dy in (-6, 2):
+        body.wire(x - 34, _MID + dy, x + 34, _MID + dy)
+    body.dot(x - 40, _CMC_TOP + 10)
+    body.dot(x - 40, _CMC_BOT - 10)
+    s.slot_group(slot, x, _CMC_BOT + 44, body)
 
 
 def _shunt_cap(s: Canvas, slot: str, x: float) -> None:
@@ -260,12 +274,6 @@ def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
     s.slot_group(slot, x, _MID - 62, body)
 
 
-def _cmc_slot(s: Canvas, slot: str, x: float) -> None:
-    body = s.new()
-    body.cmc(x)
-    s.slot_group(slot, x, _Y_L - 24, body)
-
-
 def _series_choke(s: Canvas, slot: str, x: float, y: float) -> None:
     body = s.new()
     body.inductor(x, y)
@@ -273,69 +281,72 @@ def _series_choke(s: Canvas, slot: str, x: float, y: float) -> None:
 
 
 def _cy_pair(s: Canvas, x: float) -> None:
-    """Series Y pair between the rails with grounded midpoint (PE)."""
+    """Series Y pair between the rails with right-facing ground at midpoint."""
     cy1 = s.new()
     cy1.cap(x, 170)
     cy1.wire(x, _Y_L, x, 148)
     cy1.wire(x, 192, x, _MID)
-    s.slot_group("CY1", x + 56, 160, cy1)
+    s.slot_group("CY1", x + 60, 160, cy1)
     cy2 = s.new()
     cy2.cap(x, 310)
     cy2.wire(x, _Y_N, x, 332)
     cy2.wire(x, 288, x, _MID)
-    s.slot_group("CY2", x + 56, 322, cy2)
+    s.slot_group("CY2", x + 60, 322, cy2)
     s.ground_h(x, _MID)
-    s.text(x + 52, _MID + 4, "PE")
+    s.text(x + 56, _MID + 4, "PE")
+
+
 
 
 def _build(order_code: str, s: Canvas) -> None:
     _terminals(s)
     if order_code == "7449981":
-        _rails(s, [420])
+        _rails(s, [420], [(378, 462)], [(378, 462)])
         _shunt_resistor(s, "R", 150)
-        _shunt_cap(s, "CX1", 260)
-        _cmc_slot(s, "CMC", 420)
-        _shunt_cap(s, "CX2", 560)
+        _shunt_cap(s, "CX1", 250)
+        _cmc(s, "CMC", 420)
+        _shunt_cap(s, "CX2", 600)
         _cy_pair(s, 700)
     elif order_code == "7449982":
-        _rails(s, [360], [(598, 682)], [(598, 682)])
+        _rails(s, [400], [(358, 442), (658, 742)], [(358, 442), (658, 742)])
         _shunt_resistor(s, "R", 140)
         _shunt_cap(s, "CX", 240)
-        _cmc_slot(s, "CMC", 360)
+        _cmc(s, "CMC", 400)
         _cy_pair(s, 520)
-        _series_choke(s, "L1", 640, _Y_L)
-        _series_choke(s, "L2", 640, _Y_N)
+        _series_choke(s, "L1", 700, _Y_L)
+        _series_choke(s, "L2", 700, _Y_N)
     elif order_code == "7449983":
-        _rails(s, [280, 700])
-        _shunt_cap(s, "CX1", 130)
-        _cmc_slot(s, "CMC1", 280)
-        _shunt_cap(s, "CX2", 420)
-        _cy_pair(s, 510)
+        _rails(s, [260, 720], [(218, 302), (678, 762)], [(218, 302), (678, 762)])
+        _shunt_cap(s, "CX1", 140)
+        _cmc(s, "CMC1", 260)
+        _shunt_cap(s, "CX2", 360)
+        _cy_pair(s, 480)
         _shunt_cap(s, "CX3", 590)
-        _cmc_slot(s, "CMC2", 700)
+        _cmc(s, "CMC2", 720)
         _shunt_cap(s, "CX4", 810)
+        # two red boxes around the pi stages, shared title on top
         if isinstance(s, Svg):
             # alternative second stage, toggled by the frontend
             alt1, alt2 = s.new(), s.new()
-            alt1.inductor(700, _Y_L)
-            alt2.inductor(700, _Y_N)
+            alt1.inductor(700, _CMC_TOP)
+            alt2.inductor(700, _CMC_BOT)
             s.add('<g class="second-stage-alt" data-alt="diff" style="display:none">')
-            s.slot_group("L1", 700, _Y_L - 24, alt1)
-            s.slot_group("L2", 700, _Y_N - 24, alt2)
+            s.slot_group("L1", 700, _CMC_TOP - 30, alt1)
+            s.slot_group("L2", 700, _CMC_BOT + 44, alt2)
             s.add("</g>")
     elif order_code == "7449984":
-        _rails(s, [520], [(100, 180)])
+        _rails(s, [520], [(100, 180), (478, 562)], [(478, 562)])
         fuse = s.new()
         fuse.fuse(140, _Y_L)
         s.slot_group("F", 140, _Y_L - 40, fuse)
         vdr = s.new()
-        vdr.vdr(230, _MID)
-        vdr.wire(230, _Y_L, 230, _MID - 50)
-        vdr.wire(230, _MID + 50, 230, _Y_N)
-        s.slot_group("VDR", 230, _MID - 62, vdr)
-        _shunt_cap(s, "CX1", 330)
-        _shunt_resistor(s, "R", 410)
-        _cmc_slot(s, "CMC", 520)
+        vdr.vdr(220, _MID)
+        vdr.wire(220, _Y_L, 220, _MID - 50)
+        vdr.wire(220, _MID + 50, 220, _Y_N)
+        s.slot_group("VDR", 220, _MID - 62, vdr)
+        _shunt_cap(s, "CX1", 310)
+        _shunt_resistor(s, "R", 390)
+        _cmc(s, "CMC", 520)
         _shunt_cap(s, "CX2", 650)
         _cy_pair(s, 760)
     else:

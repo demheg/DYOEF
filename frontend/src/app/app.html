@@ -45,20 +45,10 @@
 
     <main class="workspace">
       <section class="card visual">
-        <div class="card-head">
-          <h2>{{ b.name }}</h2>
-          <div class="view-tabs">
-            <button [class.active]="view() === 'schematic'" (click)="view.set('schematic')">Schematic</button>
-            <button [class.active]="view() === '3d'" (click)="view.set('3d')">3D board</button>
-                      </div>
-        </div>
+        <div class="card-head"><h2>{{ b.name }}</h2></div>
         <div class="visual-body">
-          @if (view() === 'schematic') {
-            <div #schematicHost class="schematic-host" [innerHTML]="schematic()"></div>
-            <p class="hint-line">Click a component in the schematic to select its slot.</p>
-          } @else if (view() === '3d') {
-            <app-board3d [board]="b" [assignment]="assignment()" [components]="components()" />
-          }
+          <div #schematicHost class="schematic-host" [innerHTML]="schematic()"></div>
+          <app-board3d [board]="b" [assignment]="assignment()" [components]="components()" />
         </div>
       </section>
 
@@ -66,32 +56,24 @@
         <div class="card-head"><h2>Component slots</h2></div>
         <div class="slot-list">
           @for (slot of b.slots; track slot.slot_id) {
-            <div class="slot" [class.selected]="selectedSlot() === slot.slot_id" (click)="selectSlot(slot.slot_id)">
-              <div class="slot-label">
+            <button class="slot" [class.selected]="selectedSlot() === slot.slot_id" (click)="openMenu(slot.slot_id)">
+              <span class="slot-label">
                 <strong>{{ slot.slot_id }}</strong>
                 <span>{{ slot.label }}</span>
-              </div>
-              <p-select
-                [options]="groupedOptions(slot.kind)"
-                [group]="true"
-                [ngModel]="assignment()[slot.slot_id]"
-                (ngModelChange)="onPartChange(slot.slot_id, $event)"
-                (onClick)="$event.stopPropagation()"
-                placeholder="not populated"
-                [showClear]="true"
-                styleClass="slot-select"
-                appendTo="body"
-              >
-                <ng-template let-option>
-                  <div class="option-row">
-                    <span class="option-code">{{ option.label }}</span>
-                    <span class="option-details">{{ option.details }}</span>
-                  </div>
-                </ng-template>
-              </p-select>
-            </div>
+              </span>
+              <span class="slot-current">
+                @if (partById(assignment()[slot.slot_id]); as p) {
+                  <span class="mono">{{ p.order_code ?? p.part_id }}</span>
+                  <span class="slot-value">{{ formatValue(p) }}</span>
+                } @else {
+                  <span class="empty">not populated</span>
+                }
+              </span>
+              <span class="chevron">&#8250;</span>
+            </button>
           }
         </div>
+        <p class="hint-line">Click a slot here or a component in the schematic.</p>
       </section>
 
       <div class="right-col">
@@ -111,7 +93,6 @@
             <p class="hint-line">Populate a slot to see the curves.</p>
           }
         </section>
-
         <section class="card info">
           <div class="card-head"><h2>Component details</h2></div>
           @if (selectedPart(); as p) {
@@ -141,6 +122,45 @@
     <div class="welcome">
       <h2>Design your EMC filter</h2>
       <p>Choose one of the four evaluation board designs above to start.</p>
+    </div>
+  }
+
+  <!-- cascaded series -> part menu (opened by clicking a slot) -->
+  @if (menuSlot(); as ms) {
+    <div class="menu-backdrop" (click)="closeMenu()">
+      <div class="menu-panel" (click)="$event.stopPropagation()">
+        <div class="menu-head">
+          <strong>{{ ms }}</strong>
+          <span>{{ slotLabel(ms) }}</span>
+          <button class="menu-close" (click)="closeMenu()">&times;</button>
+        </div>
+        <div class="menu-cols">
+          <div class="series-menu">
+            <button class="series-row depopulate" (click)="depopulateSlot()">
+              <span>Not populated (depopulate slot)</span>
+            </button>
+            @for (g of groupedOptions(slotKind(ms)); track g.label) {
+              <button class="series-row" [class.active]="menuSeries() === g.label" (click)="menuSeries.set(g.label)">
+                <span class="series-name">{{ g.label }}</span>
+                <span class="series-kind">{{ seriesKindLabel(ms) }}</span>
+                <span class="chevron">&#8250;</span>
+              </button>
+            }
+          </div>
+          @if (menuSeries(); as series) {
+            <div class="part-menu">
+              @for (item of partsOfSeries(series); track item.value) {
+                <button class="part-row" (click)="choosePart(item.value)">
+                  <span class="option-code">{{ item.label }}</span>
+                  <span class="option-details">{{ item.details }}</span>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="part-menu placeholder">Select a product series</div>
+          }
+        </div>
+      </div>
     </div>
   }
 </div>

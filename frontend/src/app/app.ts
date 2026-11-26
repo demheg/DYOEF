@@ -11,11 +11,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { SelectModule } from 'primeng/select';
-import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { TagModule } from 'primeng/tag';
-import { TabsModule } from 'primeng/tabs';
 
 import { ApiService, downloadBlob } from './api.service';
 import {
@@ -36,11 +34,9 @@ import { Board3dComponent } from './board3d.component';
     CommonModule,
     FormsModule,
     SelectModule,
-    InputNumberModule,
     ButtonModule,
     ChartModule,
     TagModule,
-    TabsModule,
     Board3dComponent,
   ],
   templateUrl: './app.html',
@@ -59,7 +55,8 @@ export class App implements OnInit {
   error = signal<string | null>(null);
   schematic = signal<SafeHtml>('');
   selectedSlot = signal<string | null>(null);
-  view = signal<'schematic' | '3d'>('schematic');
+  menuSlot = signal<string | null>(null);
+  menuSeries = signal<string | null>(null);
   readonly formatValue = formatValue;
   readonly formatEng = formatEng;
 
@@ -85,7 +82,6 @@ export class App implements OnInit {
     this.error.set(null);
     this.selectedSlot.set(null);
     this.schematic.set('');
-    this.view.set('schematic');
     if (b) {
       this.api.schematic(b.order_code).subscribe((svg) => {
         this.schematic.set(this.sanitizer.bypassSecurityTrustHtml(svg));
@@ -146,6 +142,7 @@ export class App implements OnInit {
   selectSlot(slotId: string): void {
     this.selectedSlot.set(slotId);
     this.highlightSchematicSlot();
+    this.openMenu(slotId);
   }
 
   partById(partId: string | null | undefined): ComponentEntry | null {
@@ -197,6 +194,59 @@ export class App implements OnInit {
     host?.querySelectorAll<SVGGElement>('[data-slot]').forEach((g) => {
       g.classList.toggle('slot-selected', g.getAttribute('data-slot') === sel);
     });
+  }
+
+  // ---- cascaded series -> part menu -------------------------------------
+
+  openMenu(slotId: string): void {
+    this.selectedSlot.set(slotId);
+    this.menuSeries.set(null);
+    this.menuSlot.set(slotId);
+    this.highlightSchematicSlot();
+  }
+
+  closeMenu(): void {
+    this.menuSlot.set(null);
+  }
+
+  choosePart(partId: string): void {
+    const slot = this.menuSlot();
+    if (slot) this.onPartChange(slot, partId);
+    this.closeMenu();
+  }
+
+  depopulateSlot(): void {
+    const slot = this.menuSlot();
+    if (slot) this.onPartChange(slot, null);
+    this.closeMenu();
+  }
+
+  slotKind(slotId: string): string {
+    return this.board()?.slots.find((s) => s.slot_id === slotId)?.kind ?? '';
+  }
+
+  slotLabel(slotId: string): string {
+    return this.board()?.slots.find((s) => s.slot_id === slotId)?.label ?? '';
+  }
+
+  seriesKindLabel(slotId: string): string {
+    const labels: Record<string, string> = {
+      x_cap: 'X capacitors',
+      y_cap: 'Y capacitors',
+      smt_cap: 'capacitors',
+      cmc: 'common mode chokes',
+      diff_choke: 'differential chokes',
+      resistor: 'resistors',
+      fuse: 'fuses',
+      vdr: 'varistors',
+    };
+    return labels[this.slotKind(slotId)] ?? '';
+  }
+
+  partsOfSeries(series: string): any[] {
+    return this.groupedOptions(this.slotKind(this.menuSlot()!))
+      .filter((g) => g.label === series)
+      .flatMap((g) => g.items);
   }
 
   // ---- simulation / export ------------------------------------------------
