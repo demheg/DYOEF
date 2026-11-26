@@ -103,6 +103,53 @@ def extract_traces_and_pads(path):
         ]
         traces.append({"kind": "polygon", "vertices": vertices})
 
+    # bottom copper too (layer 16)
+    for w in root.findall(".//wire[@layer='16']"):
+        traces.append({
+            "kind": "wire_bottom",
+            "x1": float(w.get("x1")), "y1": float(w.get("y1")),
+            "x2": float(w.get("x2")), "y2": float(w.get("y2")),
+            "width": float(w.get("width") or 0.254),
+        })
+    for poly in root.findall(".//polygon[@layer='16']"):
+        traces.append({
+            "kind": "polygon_bottom",
+            "vertices": [(float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")],
+        })
+
+    # silkscreen: tPlace(21)/bPlace(22) and WE's tPrint(102)/bPrint(103)
+    silk = []
+    for layer in ("21", "22", "102", "103"):
+        for w in root.findall(f".//wire[@layer='{layer}']"):
+            silk.append({
+                "kind": "wire", "layer": layer,
+                "x1": float(w.get("x1")), "y1": float(w.get("y1")),
+                "x2": float(w.get("x2")), "y2": float(w.get("y2")),
+                "width": float(w.get("width") or 0.127),
+            })
+        for t in root.findall(f".//text[@layer='{layer}']"):
+            if not t.text:
+                continue
+            silk.append({
+                "kind": "text", "layer": layer, "text": t.text,
+                "x": float(t.get("x")), "y": float(t.get("y")),
+                "size": float(t.get("size") or 1.0),
+            })
+
+    # bottom copper too (layer 16)
+    for w in root.findall(".//wire[@layer='16']"):
+        traces.append({
+            "kind": "wire_bottom",
+            "x1": float(w.get("x1")), "y1": float(w.get("y1")),
+            "x2": float(w.get("x2")), "y2": float(w.get("y2")),
+            "width": float(w.get("width") or 0.254),
+        })
+    for poly in root.findall(".//polygon[@layer='16']"):
+        traces.append({
+            "kind": "polygon_bottom",
+            "vertices": [(float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")],
+        })
+
     packages = {p.get("name"): p for p in root.findall(".//package")}
     pads = []
     for el in root.findall(".//element"):
@@ -164,12 +211,20 @@ def register_footprint_to_board(kicad_pads, eagle_pads):
             err += d
         return err, tx, ty
 
+    def mirror(pads, axis):
+        if axis == "y":
+            return [(n, x, -y) for n, x, y in pads]
+        if axis == "x":
+            return [(n, -x, y) for n, x, y in pads]
+        return pads
+
     best = (0, 0.0, 0.0)
     best_err = float("inf")
     for deg in (0, 90, 180, 270):
-        err, tx, ty = error(rotate(kicad_pads, deg))
-        if err < best_err:
-            best_err, best = err, (deg, tx, ty)
+        for axis in (None, "x", "y"):
+            err, tx, ty = error(rotate(mirror(kicad_pads, axis), deg))
+            if err < best_err:
+                best_err, best = err, (deg, tx, ty, axis)
     return best
 
 

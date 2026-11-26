@@ -182,10 +182,16 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
             metalness: 0.15,
           }),
         );
-        // STEP/CAD is Z-up; our scene is Y-up. Rotate -90 deg about X first.
-        mesh.rotation.x = -Math.PI / 2;
+        // CAD (KiCad): X right, Y forward, Z up. Our scene uses X right,
+        // Z forward (= EAGLE y), Y up. Map CAD (x,y,z) -> (x,z,y) so the
+        // model's pins land on the EAGLE pads exactly (reflection).
+        geometry.applyMatrix4(
+          new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1),
+        );
+        geometry.computeVertexNormals();
         mesh.rotation.y =
           rot === 'R90' ? Math.PI / 2 : rot === 'R270' ? -Math.PI / 2 : rot === 'R180' ? Math.PI : 0;
+        mesh.material.side = THREE.DoubleSide;  // reflection flips winding
         const t = this.board?.model_transforms?.[(part as any).__slot];
         if (t) {
           mesh.rotation.y = (t.rot * Math.PI) / 180;
@@ -309,9 +315,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     canvas.width = 128;
     canvas.height = 48;
     const ctx = canvas.getContext('2d')!;
-    // silkscreen-style label: white background, black text (readable on any board)
-    ctx.fillStyle = '#f4f4f4';
-    ctx.fillRect(0, 0, 128, 48);
+    // label: black text on a transparent background (no white box)
     ctx.fillStyle = '#111111';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';

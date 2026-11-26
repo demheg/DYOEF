@@ -109,8 +109,14 @@ def main() -> None:
             transform = None
             eagle_pads = element_pads(root, e)
             if pads and eagle_pads:
-                rot, tx, ty = register_footprint_to_board(pads, eagle_pads)
-                transform = {"rot": rot, "tx": round(tx, 4), "ty": round(ty, 4)}
+                rot, tx, ty, axis = register_footprint_to_board(pads, eagle_pads)
+                # normalize to the board origin, same as the slot positions
+                transform = {
+                    "rot": rot,
+                    "tx": round(tx - ox, 4),
+                    "ty": round(ty - oy, 4),
+                    "mirror": axis or "",
+                }
             slots[slot] = {
                 "x": round(e.x - ox, 3),
                 "y": round(e.y - oy, 3),
@@ -128,8 +134,26 @@ def main() -> None:
                 "drill": float(h.get("drill")),
             })
         traces, pads = extract_traces_and_pads(path)
+        root = ET.parse(path).getroot()
+        silkscreen = []
+        for layer in ("21", "22", "102", "103"):
+            for w in root.findall(f".//wire[@layer='{layer}']"):
+                silkscreen.append({
+                    "kind": "wire", "layer": layer,
+                    "x1": round(float(w.get("x1")) - ox, 3), "y1": round(float(w.get("y1")) - oy, 3),
+                    "x2": round(float(w.get("x2")) - ox, 3), "y2": round(float(w.get("y2")) - oy, 3),
+                    "width": float(w.get("width") or 0.127),
+                })
+            for t in root.findall(f".//text[@layer='{layer}']"):
+                if not t.text:
+                    continue
+                silkscreen.append({
+                    "kind": "text", "layer": layer, "text": t.text,
+                    "x": round(float(t.get("x")) - ox, 3), "y": round(float(t.get("y")) - oy, 3),
+                    "size": float(t.get("size") or 1.0),
+                })
         for t in traces:
-            if t["kind"] == "wire":
+            if t["kind"] in ("wire", "wire_bottom"):
                 t["x1"], t["y1"] = round(t["x1"] - ox, 3), round(t["y1"] - oy, 3)
                 t["x2"], t["y2"] = round(t["x2"] - ox, 3), round(t["y2"] - oy, 3)
             else:
@@ -143,6 +167,7 @@ def main() -> None:
             "holes": holes,
             "traces": traces,
             "pads": pads,
+            "silkscreen": silkscreen,
         }
         print(f"{order_code}: {board.size_mm[0]:.1f} x {board.size_mm[1]:.1f} mm, "
               f"{len(slots)} slots")
