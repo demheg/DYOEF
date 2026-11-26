@@ -19,9 +19,8 @@ alternatives in "also".
 from __future__ import annotations
 
 import json
-from pathlib import Path
-
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from emc_filter.core.eagle import parse_brd
 
