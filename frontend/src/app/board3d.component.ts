@@ -182,11 +182,15 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
             metalness: 0.15,
           }),
         );
+        // STEP/CAD is Z-up; our scene is Y-up. Rotate -90 deg about X first.
+        mesh.rotation.x = -Math.PI / 2;
         mesh.rotation.y =
           rot === 'R90' ? Math.PI / 2 : rot === 'R270' ? -Math.PI / 2 : rot === 'R180' ? Math.PI : 0;
         mesh.position.set(x, 0, y);
         const fallback = this.group.getObjectByName(`fallback-${(part as any).__slot}`);
         if (fallback) this.group.remove(fallback);
+        const ghost = this.group.getObjectByName(`fallback-outline-${(part as any).__slot}`);
+        if (ghost) this.group.remove(ghost);
         this.group.add(mesh);
         this.zone.run(() => this.loadedModels.update((n) => n + 1));
         console.info('[3D] loaded', url);
@@ -264,7 +268,9 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const shape = new THREE.Shape(
           t.vertices.map(([x, y]) => new THREE.Vector2(x, -y)),
         );
-        geoms.push(new THREE.ShapeGeometry(shape));
+        const g = new THREE.ShapeGeometry(shape);
+        g.rotateX(-Math.PI / 2);  // lay the pour flat on the board
+        geoms.push(g);
       }
     }
     for (const p of this.board.pads ?? []) {
@@ -354,6 +360,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         new THREE.LineBasicMaterial({ color: 0x222222 }),
       );
       outline.position.copy(mesh.position);
+      outline.name = `fallback-outline-${slot.slot_id}`;
       this.group.add(outline);
       const label = this.labelSprite(slot.slot_id);
       label.position.set(pos.x, dy + 6, pos.y);
