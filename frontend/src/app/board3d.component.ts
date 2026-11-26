@@ -309,8 +309,11 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     canvas.width = 128;
     canvas.height = 48;
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
+    // silkscreen-style label: white background, black text (readable on any board)
+    ctx.fillStyle = '#f4f4f4';
+    ctx.fillRect(0, 0, 128, 48);
+    ctx.fillStyle = '#111111';
+    ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(text, 64, 34);
     const sprite = new THREE.Sprite(
