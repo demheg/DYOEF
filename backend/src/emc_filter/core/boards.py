@@ -59,6 +59,8 @@ class Slot:
     # restrict selectable series per slot (mechanical/functional fit);
     # None = any series of the right kind
     allowed_series: tuple[str, ...] | None = None
+    # size restriction per board variant (order-code prefixes)
+    allowed_order_prefixes: tuple[str, ...] | None = None
     # slots that are always populated with a fixed part (e.g. the fuse holder
     # on 7449984) cannot be changed or depopulated in the UI
     fixed_part: str | None = None
@@ -282,8 +284,24 @@ def _build_7449984(a: dict[str, LibraryEntry | None]) -> list[Element]:
     ]
 
 
+def _build_line_variant(a: dict[str, LibraryEntry | None]) -> list[Element]:
+    """Line-filter variants (7449981-1..4): R || CX at input, CMC, CY pair
+    at the output. These boards have no output X capacitor slot."""
+    return [
+        *_resistor(a.get("R"), "L", "N", "R"),
+        *_cap(a.get("CX"), "L", "N", "CX"),
+        *_cmc(a.get("CMC"), "L", "N", "Lo", "No", "CMC"),
+        *_cap(a.get("CY1"), "Lo", "0", "CY1"),
+        *_cap(a.get("CY2"), "No", "0", "CY2"),
+    ]
+
+
 _BUILDERS = {
     "7449981": _build_7449981,
+    "7449981-1": _build_line_variant,
+    "7449981-2": _build_line_variant,
+    "7449981-3": _build_line_variant,
+    "7449981-4": _build_line_variant,
     "7449982": _build_7449982,
     "7449983": _build_7449983,
     "7449984": _build_7449984,
@@ -411,6 +429,36 @@ BOARDS: tuple[Board, ...] = (
             Slot("CY2", "y_cap", "Y capacitor (N-PE)"),
         ),
     ),
+)
+
+
+_VARIANTS = (
+    ("7449981-1", "Line Filter - WE-LF SH", ("WE-LF",), ("744662",)),
+    ("7449981-2", "Line Filter - WE-CMB S", ("WE-CMB",), ("744822",)),
+    ("7449981-3", "Line Filter - WE-CMB M / WE-CMBNC M", ("WE-CMB", "WE-CMBNC"), ("744823", "7448030509")),
+    ("7449981-4", "Line Filter - WE-CMB L / WE-CMBNC L", ("WE-CMB", "WE-CMBNC"), ("744824", "7448040707")),
+)
+
+BOARDS = BOARDS + tuple(
+    Board(
+        order_code=code,
+        name=f"Evaluation Board {label}",
+        description=(
+            "Line-filter variant with a single input X capacitor and the Y-capacitor "
+            "pair at the output. Accepts only the chokes of its footprint size."
+        ),
+        voltage_rating="250 V AC",
+        mounting="THT",
+        slots=(
+            Slot("R", "resistor", "Discharge resistor"),
+            Slot("CX", "x_cap", "X capacitor (input)", allowed_series=("WCAP-FTX2",)),
+            Slot("CMC", "cmc", "Common mode choke", optional=False,
+                 allowed_series=series, allowed_order_prefixes=prefixes),
+            Slot("CY1", "y_cap", "Y capacitor (L-PE)", allowed_series=("WCAP-CSSA",)),
+            Slot("CY2", "y_cap", "Y capacitor (N-PE)", allowed_series=("WCAP-CSSA",)),
+        ),
+    )
+    for code, label, series, prefixes in _VARIANTS
 )
 
 

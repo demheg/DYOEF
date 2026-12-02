@@ -231,7 +231,7 @@ def register_footprint_to_board(kicad_pads, eagle_pads):
 def element_pads(root, element):
     """Pad positions of an EAGLE element after its rotation, in file coords."""
     packages = {p.get("name"): p for p in root.findall(".//package")}
-    pkg = packages.get(element.package, None)
+    pkg = packages.get(element.package)
     if pkg is None:
         return []
     out = []

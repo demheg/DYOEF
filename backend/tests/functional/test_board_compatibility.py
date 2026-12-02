@@ -54,3 +54,25 @@ def test_simulate_with_new_series(board, assignment):
         pts = body[mode]["points"]
         assert all(math.isfinite(p["insertion_loss_db"]) for p in pts)
         assert max(p["insertion_loss_db"] for p in pts) > 10
+
+
+def test_line_filter_variants_exist_and_restrict_choke_size():
+    boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
+    for code in ("7449981-1", "7449981-2", "7449981-3", "7449981-4"):
+        assert code in boards
+        slots = {s["slot_id"]: s for s in boards[code]["slots"]}
+        assert "CX" in slots and "CX2" not in slots  # variants have no output X cap
+        assert slots["CMC"]["allowed_order_prefixes"]
+
+    # variant -2 accepts only WE-CMB S chokes (744822 prefix)
+    cmc = next(s for s in boards["7449981-2"]["slots"] if s["slot_id"] == "CMC")
+    assert cmc["allowed_order_prefixes"] == ["744822"]
+
+
+def test_variant_simulates():
+    res = client.post(
+        "/api/simulate",
+        json={"board": "7449981-1", "assignment": {"CMC": "we-lf-27m-0.4a"}},
+    )
+    assert res.status_code == 200
+    assert set(res.json()) == {"dm", "cm"}

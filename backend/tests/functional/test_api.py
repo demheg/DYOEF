@@ -28,7 +28,8 @@ def test_list_boards():
     res = client.get("/api/boards")
     assert res.status_code == 200
     boards = res.json()
-    assert {b["order_code"] for b in boards} == {"7449981", "7449982", "7449983", "7449984"}
+    assert {"7449981", "7449982", "7449983", "7449984"}.issubset({b["order_code"] for b in boards})
+    assert {"7449981-1", "7449981-2", "7449981-3", "7449981-4"}.issubset({b["order_code"] for b in boards})
     assert all(b["slots"] for b in boards)
 
 

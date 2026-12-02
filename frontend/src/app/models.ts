@@ -5,12 +5,14 @@ export interface Slot {
   optional: boolean;
   fixed_part?: string | null;
   allowed_series?: string[] | null;
+  allowed_order_prefixes?: string[] | null;
 }
 
 export interface ModelTransform {
   rot: number;
   tx: number;
   ty: number;
+  mirror?: string;
 }
 
 export interface BoardLayout {

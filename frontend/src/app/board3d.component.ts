@@ -124,7 +124,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (!this.camera || !this.controls || !this.board) return;
     const [w, h] = this.board.size_mm;
     const cx = w / 2;
-    const cz = h / 2;
+    const cz = -h / 2;
     this.controls.target.set(cx, 0, cz);
     this.camera.position.set(cx + w * 0.45, w * 0.85, cz + w * 0.95);
     this.camera.lookAt(cx, 0, cz);
@@ -183,21 +183,22 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
           }),
         );
         // CAD (KiCad): X right, Y forward, Z up. Our scene uses X right,
-        // Z forward (= EAGLE y), Y up. Map CAD (x,y,z) -> (x,z,y) so the
-        // model's pins land on the EAGLE pads exactly (reflection).
-        geometry.applyMatrix4(
-          new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1),
-        );
+        // -Z forward (= EAGLE y up), Y up. -90 deg about X maps CAD
+        // (x,y,z) -> (x,z,-y), matching the EAGLE pad frame exactly.
+        geometry.rotateX(-Math.PI / 2);
+        const t0 = this.board?.model_transforms?.[(part as any).__slot];
+        if (t0?.mirror === 'y') geometry.scale(1, 1, -1);
+        if (t0?.mirror === 'x') geometry.scale(-1, 1, 1);
         geometry.computeVertexNormals();
         mesh.rotation.y =
           rot === 'R90' ? Math.PI / 2 : rot === 'R270' ? -Math.PI / 2 : rot === 'R180' ? Math.PI : 0;
-        mesh.material.side = THREE.DoubleSide;  // reflection flips winding
+        mesh.material.side = THREE.DoubleSide;
         const t = this.board?.model_transforms?.[(part as any).__slot];
         if (t) {
           mesh.rotation.y = (t.rot * Math.PI) / 180;
-          mesh.position.set(t.tx, 0, t.ty);
+          mesh.position.set(t.tx, 0, -t.ty);
         } else {
-          mesh.position.set(x, 0, y);
+          mesh.position.set(x, 0, -y);
         }
         const fallback = this.group.getObjectByName(`fallback-${(part as any).__slot}`);
         if (fallback) this.group.remove(fallback);
@@ -224,14 +225,14 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.6, roughness: 0.4 }),
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.set(hole.x, 0.06, hole.y);
+      ring.position.set(hole.x, 0.06, -hole.y);
       this.group.add(ring);
       const dark = new THREE.Mesh(
         new THREE.CircleGeometry(r * 1.02, 24),
         new THREE.MeshBasicMaterial({ color: 0x111111 }),
       );
       dark.rotation.x = -Math.PI / 2;
-      dark.position.set(hole.x, 0.07, hole.y);
+      dark.position.set(hole.x, 0.07, -hole.y);
       this.group.add(dark);
     }
     // silkscreen text on the board, like the real PCB
@@ -252,7 +253,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       new THREE.MeshBasicMaterial({ map: tex, transparent: false }),
     );
     label.rotation.x = -Math.PI / 2;
-    label.position.set(26, 0.05, 12);
+    label.position.set(26, 0.05, -12);
     this.group.add(label);
   }
 
@@ -272,11 +273,11 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const g = new THREE.PlaneGeometry(len, t.width || 0.254);
         g.rotateX(-Math.PI / 2);
         g.rotateY(-Math.atan2(dy, dx));
-        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : 0.05, (t.y1 + t.y2) / 2);
+        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : 0.05, -(t.y1 + t.y2) / 2);
         geoms.push(g);
       } else if (t.kind === 'polygon' || t.kind === 'polygon_bottom') {
         const shape = new THREE.Shape(
-          t.vertices.map(([x, y]: number[]) => new THREE.Vector2(x, -y)),
+          t.vertices.map(([x, y]: number[]) => new THREE.Vector2(x, y)),
         );
         const g = new THREE.ShapeGeometry(shape);
         g.rotateX(-Math.PI / 2);  // lay the pour flat on the board
@@ -287,20 +288,20 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     for (const p of this.board.pads ?? []) {
       if (p.kind === 'smd') {
         const g = new THREE.BoxGeometry(p.dx, 0.06, p.dy);
-        g.translate(p.x, 0.08, p.y);
+        g.translate(p.x, 0.08, -p.y);
         geoms.push(g);
       } else {
         const r = p.drill / 2;
         const ring = new THREE.RingGeometry(r, r * 1.6, 16);
         ring.rotateX(-Math.PI / 2);
-        ring.translate(p.x, 0.06, p.y);
+        ring.translate(p.x, 0.06, -p.y);
         geoms.push(ring);
         const dark = new THREE.Mesh(
           new THREE.CircleGeometry(r * 0.95, 16),
           new THREE.MeshBasicMaterial({ color: 0x111111 }),
         );
         dark.rotation.x = -Math.PI / 2;
-        dark.position.set(p.x, 0.07, p.y);
+        dark.position.set(p.x, 0.07, -p.y);
         this.group.add(dark);
       }
     }
@@ -327,7 +328,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.group.add(new THREE.Mesh(g, mat));
       } else {
         const sprite = this.labelSprite(item.text);
-        sprite.position.set(item.x, 0.035, item.y);
+        sprite.position.set(item.x, 0.035, -item.y);
         const scale = Math.max(0.6, (item.size || 1) / 2);
         sprite.scale.set(16 * scale, 6 * scale, 1);
         this.group.add(sprite);
@@ -363,7 +364,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       new THREE.BoxGeometry(w, 1.6, h),
       new THREE.MeshStandardMaterial({ color: 0x0b6b3a, roughness: 0.8 }),
     );
-    pcb.position.set(w / 2, -0.8, h / 2);
+    pcb.position.set(w / 2, -0.8, -h / 2);
     this.group.add(pcb);
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(pcb.geometry),
@@ -403,7 +404,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       outline.name = `fallback-outline-${slot.slot_id}`;
       this.group.add(outline);
       const label = this.labelSprite(slot.slot_id);
-      label.position.set(pos.x, dy + 6, pos.y);
+      label.position.set(pos.x, 0.03, -pos.y);
       this.group.add(label);
     }
   }

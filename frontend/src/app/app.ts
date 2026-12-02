@@ -105,18 +105,28 @@ export class App implements OnInit {
     }
   }
 
-  compatibleParts(slotKind: string, allowedSeries?: string[] | null): ComponentEntry[] {
+  compatibleParts(
+    slotKind: string,
+    allowedSeries?: string[] | null,
+    allowedPrefixes?: string[] | null,
+  ): ComponentEntry[] {
     return this.components().filter(
       (c) =>
         this.slotAccepts(slotKind, c) &&
-        (!allowedSeries || allowedSeries.includes(c.series)),
+        (!allowedSeries || allowedSeries.includes(c.series)) &&
+        (!allowedPrefixes ||
+          (c.order_code != null && allowedPrefixes.some((p) => c.order_code!.startsWith(p)))),
     );
   }
 
   /** p-select option groups: one group per product series */
-  groupedOptions(slotKind: string, allowedSeries?: string[] | null): any[] {
+  groupedOptions(
+    slotKind: string,
+    allowedSeries?: string[] | null,
+    allowedPrefixes?: string[] | null,
+  ): any[] {
     const groups = new Map<string, any[]>();
-    for (const p of this.compatibleParts(slotKind, allowedSeries)) {
+    for (const p of this.compatibleParts(slotKind, allowedSeries, allowedPrefixes)) {
       const label = `${p.order_code ?? p.part_id} - ${formatValue(p)}`;
       const details = this.optionDetails(p);
       if (!groups.has(p.series)) groups.set(p.series, []);
@@ -238,6 +248,10 @@ export class App implements OnInit {
 
   allowedSeries(slotId: string): string[] | null {
     return this.board()?.slots.find((s) => s.slot_id === slotId)?.allowed_series ?? null;
+  }
+
+  allowedPrefixes(slotId: string): string[] | null {
+    return this.board()?.slots.find((s) => s.slot_id === slotId)?.allowed_order_prefixes ?? null;
   }
 
   slotKind(slotId: string): string {

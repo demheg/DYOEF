@@ -61,6 +61,46 @@ BOARDS = {
             "CY2": ["C4"],
         },
     ),
+    "7449981-1": (
+        "Design your EMC-Filter_7339981-1",
+        {
+            "R": ["R1"],
+            "CX": ["X1", "X2"],
+            "CMC": ["L1"],
+            "CY1": ["C1", "C4"],
+            "CY2": ["C2", "C3"],
+        },
+    ),
+    "7449981-2": (
+        "Design your EMC-Filter_7339981-2",
+        {
+            "R": ["R1"],
+            "CX": ["X1", "X2"],
+            "CMC": ["L3"],  # variant 2 names the CMC L3
+            "CY1": ["C1", "C4"],
+            "CY2": ["C2", "C3"],
+        },
+    ),
+    "7449981-3": (
+        "Design your EMC-Filter_7339981-3",
+        {
+            "R": ["R1"],
+            "CX": ["X1", "X2"],
+            "CMC": ["L1"],
+            "CY1": ["C1", "C4"],
+            "CY2": ["C2", "C3"],
+        },
+    ),
+    "7449981-4": (
+        "Design your EMC-Filter_7339981-4",
+        {
+            "R": ["R1"],
+            "CX": ["X1", "X2"],
+            "CMC": ["L1"],
+            "CY1": ["C1", "C4"],
+            "CY2": ["C2", "C3"],
+        },
+    ),
     "7449982": (
         "Design your EMC-Filter_Differentialfilter_Rev16b",
         {
