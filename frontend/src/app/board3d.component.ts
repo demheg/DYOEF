@@ -182,20 +182,15 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
             metalness: 0.15,
           }),
         );
-        // CAD (KiCad): X right, Y forward, Z up. Our scene uses X right,
-        // -Z forward (= EAGLE y up), Y up. -90 deg about X maps CAD
-        // (x,y,z) -> (x,z,-y), matching the EAGLE pad frame exactly.
+        // Global CAD->scene basis change only (same for every part): the
+        // STEP models are already oriented with pins facing down and in
+        // the PCB's XY rotation, so NO per-component rotation is applied.
         geometry.rotateX(-Math.PI / 2);
-        const t0 = this.board?.model_transforms?.[(part as any).__slot];
-        if (t0?.mirror === 'y') geometry.scale(1, 1, -1);
-        if (t0?.mirror === 'x') geometry.scale(-1, 1, 1);
         geometry.computeVertexNormals();
-        mesh.rotation.y =
-          rot === 'R90' ? Math.PI / 2 : rot === 'R270' ? -Math.PI / 2 : rot === 'R180' ? Math.PI : 0;
         mesh.material.side = THREE.DoubleSide;
+        // THT: position at pin 1 (from the pad registration). SMD: centre.
         const t = this.board?.model_transforms?.[(part as any).__slot];
         if (t) {
-          mesh.rotation.y = (t.rot * Math.PI) / 180;
           mesh.position.set(t.tx, 0, -t.ty);
         } else {
           mesh.position.set(x, 0, -y);
