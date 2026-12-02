@@ -250,6 +250,14 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         g.rotateY(Math.atan2(dy, dx));
         g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : -0.05, -(t.y1 + t.y2) / 2);
         geoms.push(g);
+      } else if (t.kind === 'rect' || t.kind === 'rect_bottom') {
+        const g = new THREE.BoxGeometry(
+          Math.abs(t.x2 - t.x1) || 0.01,
+          0.02,
+          Math.abs(t.y2 - t.y1) || 0.01,
+        );
+        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : 0.05, -(t.y1 + t.y2) / 2);
+        geoms.push(g);
       } else if (t.kind === 'polygon' || t.kind === 'polygon_bottom') {
         const shape = new THREE.Shape(
           t.vertices.map(([x, y]: number[]) => new THREE.Vector2(x, y)),
@@ -296,29 +304,27 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const dy = item.y2 - item.y1;
         const len = Math.hypot(dx, dy);
         if (len < 0.01) continue;
-        const g = new THREE.PlaneGeometry(len, item.width || 0.127);
         const bottom = item.layer === '22' || item.layer === '103';
         const height = bottom ? -1.62 : 0.06;
         if (item.curve) {
           const angle = THREE.MathUtils.degToRad(item.curve);
           const radius = len / (2 * Math.sin(Math.abs(angle) / 2));
-          const side = Math.sign(angle);
           const centerX = (item.x1 + item.x2) / 2 - (dy / len) * len / (2 * Math.tan(angle / 2));
           const centerY = (item.y1 + item.y2) / 2 + (dx / len) * len / (2 * Math.tan(angle / 2));
           const start = Math.atan2(item.y1 - centerY, item.x1 - centerX);
-          const points = Array.from({ length: Math.max(8, Math.ceil(Math.abs(item.curve) / 5)) + 1 },
-            (_, index) => {
-              const theta = start + angle * index / (Math.max(8, Math.ceil(Math.abs(item.curve) / 5)));
-              return new THREE.Vector3(
-                centerX + radius * Math.cos(theta),
-                height,
-                -(centerY + radius * Math.sin(theta)),
-              );
-            });
+          const segments = Math.max(8, Math.ceil(Math.abs(item.curve) / 5));
+          const points = Array.from({ length: segments + 1 }, (_, index) => {
+            const theta = start + angle * index / segments;
+            return new THREE.Vector3(
+              centerX + radius * Math.cos(theta),
+              height,
+              -(centerY + radius * Math.sin(theta)),
+            );
+          });
           const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
           const arc = new THREE.TubeGeometry(
             curve,
-            Math.max(8, Math.ceil(Math.abs(item.curve) / 5)),
+            segments,
             (item.width || 0.127) / 2,
             4,
             false,
@@ -326,6 +332,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
           this.group.add(new THREE.Mesh(arc, mat));
           continue;
         }
+        const g = new THREE.PlaneGeometry(len, item.width || 0.127);
         g.rotateX(bottom ? Math.PI / 2 : -Math.PI / 2);
         g.rotateY((bottom ? -1 : 1) * Math.atan2(dy, dx));
         g.translate((item.x1 + item.x2) / 2, height, -(item.y1 + item.y2) / 2);

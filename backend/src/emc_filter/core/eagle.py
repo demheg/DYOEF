@@ -43,10 +43,10 @@ def parse_brd(path: str | Path) -> BoardFile:
             y=float(e.get("y", "0")),
             rot=e.get("rot", "R0"),
         )
-        for e in root.findall(".//element")
+        for e in root.findall("./drawing/board/elements/element")
     ]
     # Board-level Dimension wires live in <plain>; package outlines do not.
-    dimension = root.findall(".//plain/wire[@layer='20']")
+    dimension = root.findall("./drawing/board/plain/wire[@layer='20']")
     xs = [float(w.get(attr, "0")) for w in dimension for attr in ("x1", "x2")]
     ys = [float(w.get(attr, "0")) for w in dimension for attr in ("y1", "y2")]
     if not xs:  # fall back to component bounds
@@ -127,6 +127,20 @@ def extract_traces_and_pads(path):
             (float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")
         ]
         traces.append({"kind": "polygon", "vertices": vertices})
+
+    # fine trace rectangles on the top layer (EAGLE <rectangle>)
+    for r in root.findall(".//rectangle[@layer='1']"):
+        traces.append({
+            "kind": "rect",
+            "x1": float(r.get("x1")), "y1": float(r.get("y1")),
+            "x2": float(r.get("x2")), "y2": float(r.get("y2")),
+        })
+    for r in root.findall(".//rectangle[@layer='16']"):
+        traces.append({
+            "kind": "rect_bottom",
+            "x1": float(r.get("x1")), "y1": float(r.get("y1")),
+            "x2": float(r.get("x2")), "y2": float(r.get("y2")),
+        })
 
     # bottom copper too (layer 16)
     for w in root.findall(".//wire[@layer='16']"):

@@ -544,7 +544,7 @@ def _apply_series_policy(boards: tuple[Board, ...]) -> tuple[Board, ...]:
                 b,
                 slots=tuple(
                     dataclasses.replace(
-                        slot, allowed_series=policy.get(slot.kind)
+                        slot, allowed_series=policy.get(slot.kind, slot.allowed_series)
                     )
                     for slot in b.slots
                 ),

@@ -297,7 +297,7 @@ def main() -> None:
         root = ET.parse(path).getroot()
         silkscreen = extract_silkscreen(root, (ox, oy))
         for t in traces:
-            if t["kind"] in ("wire", "wire_bottom"):
+            if t["kind"] in ("wire", "wire_bottom", "rect", "rect_bottom"):
                 t["x1"], t["y1"] = round(t["x1"] - ox, 3), round(t["y1"] - oy, 3)
                 t["x2"], t["y2"] = round(t["x2"] - ox, 3), round(t["y2"] - oy, 3)
             else:

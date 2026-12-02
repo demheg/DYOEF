@@ -14,8 +14,14 @@ client = TestClient(app)
 
 def test_slots_carry_allowed_series():
     boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
-    cmc1 = next(s for s in boards["7449981-1"]["slots"] if s["kind"] == "cmc")
-    assert set(cmc1["allowed_series"]) == {"WE-CMB", "WE-LF", "WE-CMBNC"}
+    for code, expected in {
+        "7449981-1": {"WE-LF"},
+        "7449981-2": {"WE-CMB"},
+        "7449981-3": {"WE-CMB", "WE-CMBNC"},
+        "7449981-4": {"WE-CMB", "WE-CMBNC"},
+    }.items():
+        cmc = next(s for s in boards[code]["slots"] if s["kind"] == "cmc")
+        assert set(cmc["allowed_series"]) == expected
     ucf = next(s for s in boards["7449983"]["slots"] if s["kind"] == "cmc")
     assert ucf["allowed_series"] == ["WE-UCF"]
     fi = next(s for s in boards["7449982"]["slots"] if s["kind"] == "diff_choke")
