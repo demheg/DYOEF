@@ -190,7 +190,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         mesh.material.side = THREE.DoubleSide;
         // THT: position at pin 1 (from the pad registration). SMD: centre.
         const t = this.board?.model_transforms?.[(part as any).__slot]?.[(part as any).part_id] ??
-          this.board?.model_transforms?.[(part as any).__slot]?.__default;
+          this.board?.model_transforms?.[(part as any).__slot]?.['__default'];
         if (t) {
           mesh.position.set(t.tx, 0, -t.ty);
         } else {
@@ -323,13 +323,32 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         g.translate((item.x1 + item.x2) / 2, 0.06, (item.y1 + item.y2) / 2);
         this.group.add(new THREE.Mesh(g, mat));
       } else {
-        const sprite = this.labelSprite(item.text);
-        sprite.position.set(item.x, 0.035, -item.y);
-        const scale = Math.max(0.6, (item.size || 1) / 2);
-        sprite.scale.set(16 * scale, 6 * scale, 1);
-        this.group.add(sprite);
+        const plane = this.textPlane(item.text, Math.max(0.6, item.size || 1.0));
+        plane.position.set(item.x, 0.035, -item.y);
+        this.group.add(plane);
       }
     }
+  }
+
+  /** flat text plane printed on the board (real silkscreen, no billboard) */
+  private textPlane(text: string, heightMm: number): THREE.Mesh {
+    const aspect = Math.max(2, text.length * 0.7);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(256 * aspect);
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 96px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, canvas.width / 2, 64);
+    const tex = new THREE.CanvasTexture(canvas);
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(heightMm * aspect, heightMm),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true }),
+    );
+    plane.rotation.x = -Math.PI / 2;  // flat on the board
+    return plane;
   }
 
   private labelSprite(text: string): THREE.Sprite {
@@ -399,8 +418,8 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       outline.position.copy(mesh.position);
       outline.name = `fallback-outline-${slot.slot_id}`;
       this.group.add(outline);
-      const label = this.labelSprite(slot.slot_id);
-      label.position.set(pos.x, 0.03, -pos.y);
+      const label = this.textPlane(slot.slot_id, 2.0);
+      label.position.set(pos.x, 0.035, -pos.y);
       this.group.add(label);
     }
   }
