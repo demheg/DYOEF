@@ -259,11 +259,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** copper traces and pads from the EAGLE design file (top layer) */
   private addCopper(): void {
     if (!this.board) return;
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0xc9a227,
-      metalness: 0.45,
-      roughness: 0.45,
-    });
+    const mat = new THREE.MeshBasicMaterial({ color: 0xc9a227 });
     const geoms: THREE.BufferGeometry[] = [];
     for (const t of this.board.traces ?? []) {
       const bottom = t.kind.endsWith('_bottom');
@@ -331,7 +327,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.group.add(new THREE.Mesh(g, mat));
       } else {
         const sprite = this.labelSprite(item.text);
-        sprite.position.set(item.x, 0.2, item.y);
+        sprite.position.set(item.x, 0.035, item.y);
         const scale = Math.max(0.6, (item.size || 1) / 2);
         sprite.scale.set(16 * scale, 6 * scale, 1);
         this.group.add(sprite);
@@ -344,8 +340,10 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     canvas.width = 128;
     canvas.height = 48;
     const ctx = canvas.getContext('2d')!;
-    // label: black text on a transparent background (no white box)
-    ctx.fillStyle = '#111111';
+    // silkscreen text: white, sitting on the board surface
+    ctx.fillStyle = '#0b6b3a';
+    ctx.fillRect(0, 0, 128, 48);
+    ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(text, 64, 34);
@@ -363,7 +361,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     const pcb = new THREE.Mesh(
       new THREE.BoxGeometry(w, 1.6, h),
-      new THREE.MeshStandardMaterial({ color: 0xc8c8c8, roughness: 0.8 }),
+      new THREE.MeshStandardMaterial({ color: 0x0b6b3a, roughness: 0.8 }),
     );
     pcb.position.set(w / 2, -0.8, h / 2);
     this.group.add(pcb);
