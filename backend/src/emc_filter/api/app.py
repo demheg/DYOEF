@@ -75,6 +75,7 @@ def list_boards():
             "voltage_rating": b.voltage_rating,
             "mounting": b.mounting,
             "size_mm": list(b.size_mm),
+            "outline": b.outline,
             "layout": [{"slot": s, "x": x, "y": y, "rot": b.layout_rot.get(s, "R0")} for s, x, y in b.layout],
             "model_transforms": b.model_transforms,
             "silkscreen": b.silkscreen,
@@ -84,6 +85,7 @@ def list_boards():
             "slots": [vars(s) for s in b.slots],
         }
         for b in BOARDS
+        if b.order_code != "7449981"
     ]
 
 

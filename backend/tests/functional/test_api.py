@@ -28,8 +28,10 @@ def test_list_boards():
     res = client.get("/api/boards")
     assert res.status_code == 200
     boards = res.json()
-    assert {"7449981", "7449982", "7449983", "7449984"}.issubset({b["order_code"] for b in boards})
-    assert {"7449981-1", "7449981-2", "7449981-3", "7449981-4"}.issubset({b["order_code"] for b in boards})
+    assert {b["order_code"] for b in boards} == {
+        "7449981-1", "7449981-2", "7449981-3", "7449981-4",
+        "7449982", "7449983", "7449984",
+    }
     assert all(b["slots"] for b in boards)
 
 
@@ -133,12 +135,19 @@ def test_summary_markdown_export():
 
 
 def test_schematic_svg_endpoint():
-    for oc in ("7449981", "7449982", "7449983", "7449984"):
+    for oc in (
+        "7449981", "7449981-1", "7449981-2", "7449981-3", "7449981-4",
+        "7449982", "7449983", "7449984",
+    ):
         res = client.get(f"/api/boards/{oc}/schematic.svg")
         assert res.status_code == 200
         assert res.headers["content-type"].startswith("image/svg")
         assert 'data-slot="CMC' in res.text  # interactive slot groups present
         assert "slot-value" in res.text
+        if oc.startswith("7449981-"):
+            assert 'data-slot="CX"' in res.text
+            assert 'data-slot="CX1"' not in res.text
+            assert 'data-slot="CX2"' not in res.text
 
 
 def test_fuse_fixed_on_7449984():

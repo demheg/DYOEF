@@ -304,12 +304,14 @@ def _cy_pair(s: Canvas, x: float) -> None:
 
 def _build(order_code: str, s: Canvas) -> None:
     _terminals(s)
-    if order_code == "7449981":
+    variant = order_code in {"7449981-1", "7449981-2", "7449981-3", "7449981-4"}
+    if order_code == "7449981" or variant:
         _rails(s, [420], [(378, 462)], [(378, 462)])
         _shunt_resistor(s, "R", 150)
-        _shunt_cap(s, "CX1", 250)
+        _shunt_cap(s, "CX" if variant else "CX1", 250)
         _cmc(s, "CMC", 420)
-        _shunt_cap(s, "CX2", 600)
+        if not variant:
+            _shunt_cap(s, "CX2", 600)
         _cy_pair(s, 700)
     elif order_code == "7449982":
         _rails(s, [400], [(358, 442), (658, 742)], [(358, 442), (658, 742)])

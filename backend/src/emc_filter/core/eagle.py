@@ -24,6 +24,7 @@ class PlacedElement:
 class BoardFile:
     size_mm: tuple[float, float]
     origin_mm: tuple[float, float]
+    outline_mm: tuple[tuple[float, float], ...] = ()
     elements: list[PlacedElement] = field(default_factory=list)
 
 
@@ -44,21 +45,45 @@ def parse_brd(path: str | Path) -> BoardFile:
         )
         for e in root.findall(".//element")
     ]
-    # board outline = wires on the Dimension layer (20)
-    xs: list[float] = []
-    ys: list[float] = []
-    for w in root.findall(".//wire[@layer='20']"):
-        for attr in ("x1", "x2"):
-            xs.append(float(w.get(attr, "0")))
-        for attr in ("y1", "y2"):
-            ys.append(float(w.get(attr, "0")))
+    # Board-level Dimension wires live in <plain>; package outlines do not.
+    dimension = root.findall(".//plain/wire[@layer='20']")
+    xs = [float(w.get(attr, "0")) for w in dimension for attr in ("x1", "x2")]
+    ys = [float(w.get(attr, "0")) for w in dimension for attr in ("y1", "y2")]
     if not xs:  # fall back to component bounds
         xs = [e.x for e in elements] or [0.0]
         ys = [e.y for e in elements] or [0.0]
     ox, oy = min(xs), min(ys)
+    outline: list[tuple[float, float]] = []
+    if dimension:
+        segments = [
+            (
+                (float(w.get("x1", "0")), float(w.get("y1", "0"))),
+                (float(w.get("x2", "0")), float(w.get("y2", "0"))),
+            )
+            for w in dimension
+        ]
+        start, end = segments.pop(0)
+        outline = [start, end]
+        while segments and end != start:
+            for index, (first, second) in enumerate(segments):
+                if first == end:
+                    end = second
+                elif second == end:
+                    end = first
+                else:
+                    continue
+                outline.append(end)
+                segments.pop(index)
+                break
+            else:
+                raise ValueError(f"disconnected Dimension outline in {path}")
+        if end != start:
+            raise ValueError(f"open Dimension outline in {path}")
+        outline.pop()
     return BoardFile(
         size_mm=(max(xs) - ox, max(ys) - oy),
         origin_mm=(ox, oy),
+        outline_mm=tuple((x - ox, y - oy) for x, y in outline),
         elements=elements,
     )
 

@@ -9,7 +9,7 @@ Slot-to-element mapping was validated against the .sch netlists:
 - Linefilter_Rev16d        = 7449981 (also the four 7339981-x size variants)
 - Differentialfilter_Rev16b = 7449982
 - DC_2stepCMC_Filter_Rev16c = 7449983
-(no design file for 7449984 yet - it keeps its reference layout)
+- Multiple-Line-Filter_Rev17b = 7449984
 
 Multi land patterns: one slot maps to several alternative EAGLE elements; we
 keep the first (smallest footprint) as the render position and record all
@@ -19,6 +19,8 @@ alternatives in "also".
 from __future__ import annotations
 
 import json
+import math
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -30,6 +32,79 @@ OUT = REPO / "backend/src/emc_filter/data/layouts.json"
 
 # board order code -> (source file stem, {slot: [EAGLE elements, first = used]})
 FOOTPRINT_DIR = REPO / "backend/src/emc_filter/data/footprints"
+
+
+def extract_silkscreen(root: ET.Element, origin: tuple[float, float]) -> list[dict]:
+    """Collect board silk and place each package's local silk on the board."""
+    ox, oy = origin
+    silk = []
+
+    def add_wire(wire: ET.Element, x_offset: float, y_offset: float,
+                 angle: float = 0, mirrored: bool = False) -> None:
+        radians = math.radians(angle)
+
+        def place(x: float, y: float) -> tuple[float, float]:
+            if mirrored:
+                x = -x
+            return (
+                round(x_offset + x * math.cos(radians) - y * math.sin(radians) - ox, 3),
+                round(y_offset + x * math.sin(radians) + y * math.cos(radians) - oy, 3),
+            )
+
+        x1, y1 = place(float(wire.get("x1")), float(wire.get("y1")))
+        x2, y2 = place(float(wire.get("x2")), float(wire.get("y2")))
+        silk.append({
+            "kind": "wire", "layer": wire.get("layer"),
+            "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+            "width": float(wire.get("width") or 0.127),
+            "curve": float(wire.get("curve") or 0),
+        })
+
+    def add_text(text: ET.Element, x_offset: float, y_offset: float,
+                 angle: float = 0, mirrored: bool = False) -> None:
+        content = (text.text or "").strip()
+        if not content:
+            return
+        radians = math.radians(angle)
+        x, y = float(text.get("x")), float(text.get("y"))
+        if mirrored:
+            x = -x
+        silk.append({
+            "kind": "text", "layer": text.get("layer"), "text": content,
+            "x": round(x_offset + x * math.cos(radians) - y * math.sin(radians) - ox, 3),
+            "y": round(y_offset + x * math.sin(radians) + y * math.cos(radians) - oy, 3),
+            "size": float(text.get("size") or 1.0),
+        })
+
+    layers = ("21", "22", "102", "103")
+    for layer in layers:
+        for wire in root.findall(f"./drawing/board/plain/wire[@layer='{layer}']"):
+            add_wire(wire, 0, 0)
+        for text in root.findall(f"./drawing/board/plain/text[@layer='{layer}']"):
+            add_text(text, 0, 0)
+
+    packages = {
+        package.get("name"): package
+        for package in root.findall("./drawing/board/libraries/library/packages/package")
+    }
+    for element in root.findall("./drawing/board/elements/element"):
+        package = packages.get(element.get("package"))
+        if package is None:
+            continue
+        rotation = element.get("rot", "R0")
+        match = re.fullmatch(r"(M?R)([-+]?\d+(?:\.\d+)?)", rotation)
+        if not match:
+            raise ValueError(f"unsupported EAGLE element rotation {rotation!r}")
+        mirrored = match.group(1).startswith("M")
+        angle = float(match.group(2))
+        x_offset = float(element.get("x"))
+        y_offset = float(element.get("y"))
+        for layer in layers:
+            for wire in package.findall(f".//wire[@layer='{layer}']"):
+                add_wire(wire, x_offset, y_offset, angle, mirrored)
+            for text in package.findall(f".//text[@layer='{layer}']"):
+                add_text(text, x_offset, y_offset, angle, mirrored)
+    return silk
 
 
 def kicad_pads_for_package(package: str) -> list[tuple[str, float, float]]:
@@ -212,7 +287,7 @@ def main() -> None:
             if per_part:
                 slots[slot]["transforms"] = per_part
         holes = []
-        for h in root.findall(".//hole"):
+        for h in root.findall("./drawing/board/plain/hole"):
             holes.append({
                 "x": round(float(h.get("x")) - ox, 3),
                 "y": round(float(h.get("y")) - oy, 3),
@@ -220,23 +295,7 @@ def main() -> None:
             })
         traces, pads = extract_traces_and_pads(path)
         root = ET.parse(path).getroot()
-        silkscreen = []
-        for layer in ("21", "22", "102", "103"):
-            for w in root.findall(f".//wire[@layer='{layer}']"):
-                silkscreen.append({
-                    "kind": "wire", "layer": layer,
-                    "x1": round(float(w.get("x1")) - ox, 3), "y1": round(float(w.get("y1")) - oy, 3),
-                    "x2": round(float(w.get("x2")) - ox, 3), "y2": round(float(w.get("y2")) - oy, 3),
-                    "width": float(w.get("width") or 0.127),
-                })
-            for t in root.findall(f".//text[@layer='{layer}']"):
-                if not t.text:
-                    continue
-                silkscreen.append({
-                    "kind": "text", "layer": layer, "text": t.text,
-                    "x": round(float(t.get("x")) - ox, 3), "y": round(float(t.get("y")) - oy, 3),
-                    "size": float(t.get("size") or 1.0),
-                })
+        silkscreen = extract_silkscreen(root, (ox, oy))
         for t in traces:
             if t["kind"] in ("wire", "wire_bottom"):
                 t["x1"], t["y1"] = round(t["x1"] - ox, 3), round(t["y1"] - oy, 3)
@@ -247,6 +306,7 @@ def main() -> None:
             pd["x"], pd["y"] = round(pd["x"] - ox, 3), round(pd["y"] - oy, 3)
         layouts[order_code] = {
             "size_mm": [round(v, 3) for v in board.size_mm],
+            "outline": [[round(x, 3), round(y, 3)] for x, y in board.outline_mm],
             "source": path.name,
             "slots": slots,
             "holes": holes,

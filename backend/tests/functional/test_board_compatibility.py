@@ -14,7 +14,7 @@ client = TestClient(app)
 
 def test_slots_carry_allowed_series():
     boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
-    cmc1 = next(s for s in boards["7449981"]["slots"] if s["kind"] == "cmc")
+    cmc1 = next(s for s in boards["7449981-1"]["slots"] if s["kind"] == "cmc")
     assert set(cmc1["allowed_series"]) == {"WE-CMB", "WE-LF", "WE-CMBNC"}
     ucf = next(s for s in boards["7449983"]["slots"] if s["kind"] == "cmc")
     assert ucf["allowed_series"] == ["WE-UCF"]

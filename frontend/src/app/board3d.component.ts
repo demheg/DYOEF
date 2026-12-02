@@ -18,8 +18,8 @@ import { HttpClient } from '@angular/common/http';
 import { Board, ComponentEntry } from './models';
 
 const KIND_COLORS: Record<string, number> = {
-  cmc: 0xb87333,
-  diff_choke: 0xb87333,
+  cmc: 0xd4a017,
+  diff_choke: 0xd4a017,
   x_cap: 0xcc0000,
   y_cap: 0x1f4e9c,
   smt_cap: 0xb5651d,
@@ -213,7 +213,6 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** real EAGLE outline details: mounting holes and silkscreen text */
   private addBoardDetails(): void {
     if (!this.board) return;
-    const [w, h] = this.board.size_mm;
     for (const hole of this.board.holes ?? []) {
       const r = hole.drill / 2;
       const ring = new THREE.Mesh(
@@ -231,26 +230,6 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       dark.position.set(hole.x, 0.07, -hole.y);
       this.group.add(dark);
     }
-    // silkscreen text on the board, like the real PCB
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#c8c8c8';
-    ctx.fillRect(0, 0, 512, 128);
-    ctx.fillStyle = '#eeeeee';
-    ctx.font = 'bold 44px sans-serif';
-    ctx.fillText(this.board.order_code, 16, 58);
-    ctx.font = '26px sans-serif';
-    ctx.fillText('Design your EMC-Filter', 16, 102);
-    const tex = new THREE.CanvasTexture(canvas);
-    const label = new THREE.Mesh(
-      new THREE.PlaneGeometry(45, 11),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: false }),
-    );
-    label.rotation.x = -Math.PI / 2;
-    label.position.set(26, 0.05, -12);
-    this.group.add(label);
   }
 
   /** copper traces and pads from the EAGLE design file (top layer) */
@@ -268,8 +247,8 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         if (len < 0.01) continue;
         const g = new THREE.PlaneGeometry(len, t.width || 0.254);
         g.rotateX(-Math.PI / 2);
-        g.rotateY(-Math.atan2(dy, dx));
-        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : 0.05, -(t.y1 + t.y2) / 2);
+        g.rotateY(Math.atan2(dy, dx));
+        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : -0.05, -(t.y1 + t.y2) / 2);
         geoms.push(g);
       } else if (t.kind === 'polygon' || t.kind === 'polygon_bottom') {
         const shape = new THREE.Shape(
@@ -318,13 +297,44 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const len = Math.hypot(dx, dy);
         if (len < 0.01) continue;
         const g = new THREE.PlaneGeometry(len, item.width || 0.127);
-        g.rotateX(-Math.PI / 2);
-        g.rotateY(-Math.atan2(dy, dx));
-        g.translate((item.x1 + item.x2) / 2, 0.06, (item.y1 + item.y2) / 2);
+        const bottom = item.layer === '22' || item.layer === '103';
+        const height = bottom ? -1.62 : 0.06;
+        if (item.curve) {
+          const angle = THREE.MathUtils.degToRad(item.curve);
+          const radius = len / (2 * Math.sin(Math.abs(angle) / 2));
+          const side = Math.sign(angle);
+          const centerX = (item.x1 + item.x2) / 2 - (dy / len) * len / (2 * Math.tan(angle / 2));
+          const centerY = (item.y1 + item.y2) / 2 + (dx / len) * len / (2 * Math.tan(angle / 2));
+          const start = Math.atan2(item.y1 - centerY, item.x1 - centerX);
+          const points = Array.from({ length: Math.max(8, Math.ceil(Math.abs(item.curve) / 5)) + 1 },
+            (_, index) => {
+              const theta = start + angle * index / (Math.max(8, Math.ceil(Math.abs(item.curve) / 5)));
+              return new THREE.Vector3(
+                centerX + radius * Math.cos(theta),
+                height,
+                -(centerY + radius * Math.sin(theta)),
+              );
+            });
+          const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+          const arc = new THREE.TubeGeometry(
+            curve,
+            Math.max(8, Math.ceil(Math.abs(item.curve) / 5)),
+            (item.width || 0.127) / 2,
+            4,
+            false,
+          );
+          this.group.add(new THREE.Mesh(arc, mat));
+          continue;
+        }
+        g.rotateX(bottom ? Math.PI / 2 : -Math.PI / 2);
+        g.rotateY((bottom ? -1 : 1) * Math.atan2(dy, dx));
+        g.translate((item.x1 + item.x2) / 2, height, -(item.y1 + item.y2) / 2);
         this.group.add(new THREE.Mesh(g, mat));
       } else {
         const plane = this.textPlane(item.text, Math.max(0.6, item.size || 1.0));
-        plane.position.set(item.x, 0.035, -item.y);
+        const bottom = item.layer === '22' || item.layer === '103';
+        plane.rotation.x = bottom ? Math.PI / 2 : -Math.PI / 2;
+        plane.position.set(item.x, bottom ? -1.62 : 0.06, -item.y);
         this.group.add(plane);
       }
     }
@@ -347,7 +357,6 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       new THREE.PlaneGeometry(heightMm * aspect, heightMm),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true }),
     );
-    plane.rotation.x = -Math.PI / 2;  // flat on the board
     return plane;
   }
 
@@ -375,11 +384,20 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.group.clear();
     const [w, h] = this.board.size_mm;
 
+    const shape = new THREE.Shape();
+    const outline = this.board.outline?.length
+      ? this.board.outline
+      : [[0, 0], [w, 0], [w, h], [0, h]];
+    shape.moveTo(outline[0][0], outline[0][1]);
+    for (const [x, y] of outline.slice(1)) shape.lineTo(x, y);
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: false });
+    geometry.rotateX(-Math.PI / 2);
     const pcb = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 1.6, h),
+      geometry,
       new THREE.MeshStandardMaterial({ color: 0x0b6b3a, roughness: 0.8 }),
     );
-    pcb.position.set(w / 2, -0.8, -h / 2);
+    pcb.position.y = -1.6;
     this.group.add(pcb);
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(pcb.geometry),

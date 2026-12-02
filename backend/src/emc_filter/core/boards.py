@@ -77,6 +77,7 @@ class Board:
     # reference placement for KiCad export / 3D view (NOT the original gerber
     # coordinates, which are not publicly distributed); board size L x W in mm
     size_mm: tuple[float, float] = (100.0, 70.0)
+    outline: tuple[tuple[float, float], ...] = ()
     layout: tuple[tuple[str, float, float], ...] = ()
     layout_rot: dict[str, str] = dataclasses.field(default_factory=dict)
     # mounting holes from the EAGLE design file (x, y, drill in mm)
@@ -480,12 +481,13 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
     out = []
     for b in boards:
         if b.order_code not in raw:
-            out.append(b)  # 7449984: no design file yet, keep the reference layout
+            out.append(b)
             continue
         data = raw[b.order_code]
         b = dataclasses.replace(
             b,
             size_mm=tuple(data["size_mm"]),
+            outline=tuple(tuple(point) for point in data.get("outline", [])),
             layout=tuple((s, v["x"], v["y"]) for s, v in data["slots"].items()),
             layout_rot={s: v.get("rot", "R0") for s, v in data["slots"].items()},
             holes=tuple((h["x"], h["y"], h["drill"]) for h in data.get("holes", [])),

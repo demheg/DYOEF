@@ -29,6 +29,7 @@ export interface Board {
   voltage_rating: string;
   mounting: string;
   size_mm: number[];
+  outline?: number[][];
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
@@ -51,6 +52,7 @@ export interface TraceWire {
   x2: number;
   y2: number;
   width: number;
+  curve?: number;
 }
 
 export interface SilkWire {

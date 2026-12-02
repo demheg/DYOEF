@@ -34,6 +34,22 @@ def test_all_boards_build_empty():
         assert net.elements, board.order_code
 
 
+def test_real_board_outlines_match_board_extents():
+    for board in BOARDS:
+        if not board.outline:
+            continue
+        xs, ys = zip(*board.outline)
+        assert min(xs) == pytest.approx(0)
+        assert min(ys) == pytest.approx(0)
+        assert max(xs) == pytest.approx(board.size_mm[0])
+        assert max(ys) == pytest.approx(board.size_mm[1])
+        for item in board.silkscreen:
+            item_x = (item["x1"], item["x2"]) if item["kind"] == "wire" else (item["x"],)
+            item_y = (item["y1"], item["y2"]) if item["kind"] == "wire" else (item["y"],)
+            assert all(0 <= x <= board.size_mm[0] for x in item_x)
+            assert all(0 <= y <= board.size_mm[1] for y in item_y)
+
+
 def test_unknown_board_raises():
     with pytest.raises(KeyError):
         get_board("0000000")
