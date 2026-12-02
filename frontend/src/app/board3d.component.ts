@@ -189,7 +189,8 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         geometry.computeVertexNormals();
         mesh.material.side = THREE.DoubleSide;
         // THT: position at pin 1 (from the pad registration). SMD: centre.
-        const t = this.board?.model_transforms?.[(part as any).__slot];
+        const t = this.board?.model_transforms?.[(part as any).__slot]?.[(part as any).part_id] ??
+          this.board?.model_transforms?.[(part as any).__slot]?.__default;
         if (t) {
           mesh.position.set(t.tx, 0, -t.ty);
         } else {

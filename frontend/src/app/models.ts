@@ -34,7 +34,7 @@ export interface Board {
   holes?: BoardHole[];
   traces?: (TraceWire | TracePolygon)[];
   pads?: (SmdPad | ThtPad)[];
-  model_transforms?: Record<string, ModelTransform>;
+  model_transforms?: Record<string, Record<string, ModelTransform>>;
   silkscreen?: (SilkWire | SilkText)[];
 }
 

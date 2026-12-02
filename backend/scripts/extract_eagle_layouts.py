@@ -158,6 +158,36 @@ def main() -> None:
             if not entries:
                 raise SystemExit(f"{order_code}: no element for slot {slot}")
             e = entries[0]
+            # for multi-size slots (e.g. CMC on 7449984) also compute a
+            # transform for each kit part whose package matches an alternative
+            per_part = {}
+            if order_code == "7449984" and slot == "CMC":
+                import json as _json
+                kit = _json.loads((REPO / "backend/src/emc_filter/data/components.json").read_text())
+                for item in kit:
+                    if item["kind"] != "cmc":
+                        continue
+                    fp = item.get("footprint")
+                    if not fp:
+                        continue
+                    # match alternative by size class (XS/S/M/L/XL)
+                    size = fp.split("-")[-1].split("_")[0].lower()
+                    match = next((x for x in entries if size in x.package.lower()), None)
+                    if match is None:
+                        continue
+                    kp = kicad_pads_for_package(match.package)
+                    if not kp:
+                        continue
+                    ep = element_pads(root, match)
+                    if not ep:
+                        continue
+                    r2, tx2, ty2, a2 = register_footprint_to_board(kp, ep)
+                    per_part[item["part_id"]] = {
+                        "rot": r2,
+                        "tx": round(tx2 - ox, 4),
+                        "ty": round(ty2 - oy, 4),
+                        "mirror": a2 or "",
+                    }
             pads = kicad_pads_for_package(e.package)
             transform = None
             eagle_pads = element_pads(root, e)
@@ -179,6 +209,8 @@ def main() -> None:
             }
             if transform is not None:
                 slots[slot]["model_transform"] = transform
+            if per_part:
+                slots[slot]["transforms"] = per_part
         holes = []
         for h in root.findall(".//hole"):
             holes.append({

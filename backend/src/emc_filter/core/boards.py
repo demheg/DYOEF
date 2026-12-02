@@ -492,7 +492,13 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             traces=tuple(data.get("traces", [])),
             pads=tuple(data.get("pads", [])),
             silkscreen=tuple(data.get("silkscreen", [])),
-            model_transforms={s: v["model_transform"] for s, v in data["slots"].items() if "model_transform" in v},
+            model_transforms={
+                s: {
+                    **({"__default": v["model_transform"]} if "model_transform" in v else {}),
+                    **v.get("transforms", {}),
+                }
+                for s, v in data["slots"].items()
+            },
         )
         out.append(b)
     return tuple(out)
