@@ -520,7 +520,7 @@ _BOARD_SERIES: dict[str, dict[str, tuple[str, ...]]] = {
         "diff_choke": ("WE-PBF",),
     },
     "7449984": {
-        "cmc": ("WE-CMB", "WE-LF", "WE-CMBNC"),
+        "cmc": ("WE-CMB", "WE-CMBNC"),
         "x_cap": ("WCAP-FTX2",),
         "y_cap": ("WCAP-CSSA",),
     },

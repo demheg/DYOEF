@@ -101,6 +101,19 @@ BOARDS = {
             "CY2": ["C2", "C3"],
         },
     ),
+    "7449984": (
+        "DesignYourEMCFilter_Multiple-Line-Filter_Rev_17b",
+        {
+            "F": ["K1"],
+            "VDR": ["RV1", "RV2", "RV3"],
+            "CX1": ["C4", "C5", "C6"],
+            "R": ["R1"],
+            "CMC": ["L1", "L2", "L3", "L4", "L5"],
+            "CX2": ["C1", "C2", "C3"],
+            "CY1": ["CY1", "C9", "C11"],
+            "CY2": ["CY2", "C10", "C12"],
+        },
+    ),
     "7449982": (
         "Design your EMC-Filter_Differentialfilter_Rev16b",
         {
