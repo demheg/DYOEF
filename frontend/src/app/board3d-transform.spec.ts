@@ -62,4 +62,27 @@ describe('3D model footprint orientation', () => {
     const position = geometry.getAttribute('position');
     expect(position.getZ(0)).toBeCloseTo(1);
   });
+
+  it('smooths shallow curved faces instead of using flat STL normals', () => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -1, 1, 0.2],
+        3,
+      ),
+    );
+    const flat = geometry.clone();
+    flat.computeVertexNormals();
+    transformModelGeometry(geometry, { rot: 0, tx: 0, ty: 0 });
+    const smooth = geometry.getAttribute('normal');
+    const original = flat.getAttribute('normal');
+    const difference = Math.hypot(
+      smooth.getX(0) - original.getX(0),
+      smooth.getY(0) - original.getY(0),
+      smooth.getZ(0) - original.getZ(0),
+    );
+    expect(difference).toBeGreaterThan(0.01);
+    expect(Math.hypot(smooth.getX(0), smooth.getY(0), smooth.getZ(0))).toBeCloseTo(1);
+  });
 });

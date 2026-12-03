@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Board, BoardLayout, ModelTransform } from './models';
 
 export function resolveModelTransform(
@@ -27,5 +28,7 @@ export function transformModelGeometry(
   if (transform.mirror === 'y') geometry.scale(1, -1, 1);
   geometry.rotateZ(THREE.MathUtils.degToRad(transform.rot));
   geometry.rotateX(-Math.PI / 2);
-  geometry.computeVertexNormals();
+  const creased = toCreasedNormals(geometry, THREE.MathUtils.degToRad(40));
+  geometry.setAttribute('normal', creased.getAttribute('normal'));
+  creased.dispose();
 }

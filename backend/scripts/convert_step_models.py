@@ -71,7 +71,7 @@ def convert(step: Path, out: Path, heal: bool = False) -> None:
     _ascii_to_binary_stl(out)
 
 
-def convert_ocp(step: Path, out: Path, deflection: float = 1.0) -> None:
+def convert_ocp(step: Path, out: Path, deflection: float = 1.0, angular_deflection: float = 0.35) -> None:
     """Use OpenCASCADE directly, bypassing gmsh's periodic-surface mesher.
 
     Requires the optional ``cadquery-ocp`` and VTK conversion-time packages.
@@ -86,7 +86,7 @@ def convert_ocp(step: Path, out: Path, deflection: float = 1.0) -> None:
         raise ValueError(f"OpenCASCADE cannot read {step.name}")
     reader.TransferRoots()
     shape = reader.OneShape()
-    BRepMesh_IncrementalMesh(shape, deflection, False, 0.35, True)
+    BRepMesh_IncrementalMesh(shape, deflection, False, angular_deflection, True)
     writer = StlAPI_Writer()
     writer.ASCIIMode = False
     if not writer.Write(shape, str(out)):
@@ -99,6 +99,7 @@ def main() -> None:
     ap.add_argument("--method", choices=("gmsh", "ocp"), default="gmsh")
     ap.add_argument("--heal", action="store_true", help="repair OpenCASCADE shapes before gmsh meshing")
     ap.add_argument("--deflection", type=float, default=1.0, help="OCP mesh deflection in mm")
+    ap.add_argument("--angular-deflection", type=float, default=0.35, help="OCP angular tolerance in radians")
     ap.add_argument(
         "--out",
         type=Path,
@@ -112,7 +113,12 @@ def main() -> None:
         out = args.out / f"{step.stem}.stl"
         try:
             if args.method == "ocp":
-                convert_ocp(step, out, deflection=args.deflection)
+                convert_ocp(
+                    step,
+                    out,
+                    deflection=args.deflection,
+                    angular_deflection=args.angular_deflection,
+                )
             else:
                 convert(step, out, heal=args.heal)
         except Exception as e:  # noqa: BLE001 - keep converting the rest
