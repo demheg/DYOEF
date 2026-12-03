@@ -43,7 +43,58 @@
           "C6",
           "C7"
         ],
-        "compatible_parts": []
+        "compatible_parts": [
+          "wcap-ftx2-890324024005",
+          "wcap-ftx2-890324025045",
+          "wcap-ftx2-890324026027"
+        ],
+        "transforms": {
+          "wcap-ftx2-890324024005": {
+            "rot": 90,
+            "tx": 30.48,
+            "ty": 25.5,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 30.48,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C5"
+          },
+          "wcap-ftx2-890324025045": {
+            "rot": 90,
+            "tx": 30.48,
+            "ty": 24.25,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 30.48,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C6"
+          },
+          "wcap-ftx2-890324026027": {
+            "rot": 90,
+            "tx": 30.48,
+            "ty": 20.5,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 30.48,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C7"
+          }
+        }
       },
       "CMC": {
         "x": 46.99,
@@ -167,7 +218,58 @@
           "C9",
           "C10"
         ],
-        "compatible_parts": []
+        "compatible_parts": [
+          "wcap-ftx2-890324024005",
+          "wcap-ftx2-890324025045",
+          "wcap-ftx2-890324026027"
+        ],
+        "transforms": {
+          "wcap-ftx2-890324024005": {
+            "rot": 90,
+            "tx": 66.04,
+            "ty": 25.5,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 66.04,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C8"
+          },
+          "wcap-ftx2-890324025045": {
+            "rot": 90,
+            "tx": 66.04,
+            "ty": 24.25,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 66.04,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C9"
+          },
+          "wcap-ftx2-890324026027": {
+            "rot": 90,
+            "tx": 66.04,
+            "ty": 20.5,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 66.04,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C10"
+          }
+        }
       },
       "CY1": {
         "x": 77.47,
@@ -101889,7 +101991,9 @@
         ],
         "compatible_parts": [
           "wcap-ftx2-890324023006",
-          "wcap-ftx2-890324023025"
+          "wcap-ftx2-890324023025",
+          "wcap-ftx2-890324024005",
+          "wcap-ftx2-890324025045"
         ],
         "transforms": {
           "wcap-ftx2-890324023006": {
@@ -101921,6 +102025,36 @@
             "model_mirror": "y",
             "mounting": "tht",
             "eagle_element": "C4"
+          },
+          "wcap-ftx2-890324024005": {
+            "rot": 90,
+            "tx": 32.73,
+            "ty": 25.48,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 32.73,
+            "body_ty": 31.73,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C5"
+          },
+          "wcap-ftx2-890324025045": {
+            "rot": 90,
+            "tx": 32.72,
+            "ty": 24.23,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 32.72,
+            "body_ty": 31.73,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C6"
           }
         }
       },
@@ -102233,7 +102367,9 @@
         ],
         "compatible_parts": [
           "wcap-ftx2-890324023006",
-          "wcap-ftx2-890324023025"
+          "wcap-ftx2-890324023025",
+          "wcap-ftx2-890324024005",
+          "wcap-ftx2-890324025045"
         ],
         "transforms": {
           "wcap-ftx2-890324023006": {
@@ -102265,6 +102401,36 @@
             "model_mirror": "y",
             "mounting": "tht",
             "eagle_element": "C1"
+          },
+          "wcap-ftx2-890324024005": {
+            "rot": 90,
+            "tx": 70.93,
+            "ty": 25.48,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 70.93,
+            "body_ty": 31.73,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C2"
+          },
+          "wcap-ftx2-890324025045": {
+            "rot": 90,
+            "tx": 70.93,
+            "ty": 24.23,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 70.93,
+            "body_ty": 31.73,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C3"
           }
         }
       },
@@ -109212,7 +109378,58 @@
           "C6",
           "C7"
         ],
-        "compatible_parts": []
+        "compatible_parts": [
+          "wcap-ftx2-890324024005",
+          "wcap-ftx2-890324025045",
+          "wcap-ftx2-890324026027"
+        ],
+        "transforms": {
+          "wcap-ftx2-890324024005": {
+            "rot": 90,
+            "tx": 26.67,
+            "ty": 25.5,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 26.67,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C5"
+          },
+          "wcap-ftx2-890324025045": {
+            "rot": 90,
+            "tx": 26.67,
+            "ty": 24.25,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 26.67,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C6"
+          },
+          "wcap-ftx2-890324026027": {
+            "rot": 90,
+            "tx": 26.67,
+            "ty": 20.5,
+            "mirror": "",
+            "placement_rot": 90.0,
+            "placement_mirror": "",
+            "body_tx": 26.67,
+            "body_ty": 31.75,
+            "registration_error_mm": 0.0,
+            "model_rot": 90.0,
+            "model_mirror": "y",
+            "mounting": "tht",
+            "eagle_element": "C7"
+          }
+        }
       },
       "CMC": {
         "x": 49.53,

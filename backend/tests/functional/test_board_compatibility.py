@@ -43,14 +43,29 @@ def test_every_selectable_we_part_has_a_verified_registration():
                 tolerance = 0.35 if transform["mounting"] == "smd" else 0.025
                 assert transform["registration_error_mm"] <= tolerance
                 checked += 1
-    assert checked == 206
+    assert checked == 213
+
+
+def test_7449982_offers_each_matching_x_cap_land_pattern():
+    board = next(b for b in client.get("/api/boards").json() if b["order_code"] == "7449982")
+    slot = next(s for s in board["slots"] if s["slot_id"] == "CX")
+    expected = {
+        "wcap-ftx2-890324024005": "C5",
+        "wcap-ftx2-890324025045": "C6",
+        "wcap-ftx2-890324026027": "C7",
+    }
+    assert set(slot["allowed_part_ids"]) == set(expected)
+    for part, element in expected.items():
+        transform = board["model_transforms"]["CX"][part]
+        assert transform["eagle_element"] == element
+        assert transform["registration_error_mm"] == 0
 
 
 def test_incompatible_through_hole_parts_are_not_selectable():
     boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
     cx1 = next(s for s in boards["7449984"]["slots"] if s["slot_id"] == "CX1")
     assert "wcap-ftx2-890324022007" not in cx1["allowed_part_ids"]
-    assert len(cx1["allowed_part_ids"]) == 2
+    assert len(cx1["allowed_part_ids"]) == 4
     cmc = next(s for s in boards["7449982"]["slots"] if s["slot_id"] == "CMC")
     assert "we-cmb-10m-2a" not in cmc["allowed_part_ids"]
     assert "we-cmb-20m-2a" in cmc["allowed_part_ids"]
@@ -72,7 +87,7 @@ def test_new_series_models_flatten_to_literal_values():
     [
         (
             "7449982",
-            {"CMC": "we-cmb-10m-2a", "L1": "we-fi-7447053", "L2": "we-fi-7447053", "CX": "wcap-ftx2-890324023025"},
+            {"CMC": "we-cmb-20m-2a", "L1": "we-fi-7447053", "L2": "we-fi-7447053", "CX": "wcap-ftx2-890324026027"},
         ),
         (
             "7449983",

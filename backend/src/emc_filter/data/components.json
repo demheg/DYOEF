@@ -985,5 +985,50 @@
       20.0,
       5.0
     ]
+  },
+  {
+    "part_id": "wcap-ftx2-890324024005",
+    "kind": "capacitor",
+    "order_code": "890324024005",
+    "series": "WCAP-FTX2",
+    "safety_class": "X2",
+    "capacitance_f": 4.7e-07,
+    "rated_voltage_v": "275 V (AC)",
+    "dims_mm": [15.0, 10.0, 16.0],
+    "footprint": "C_Wurth_WCAP-FTX2-P12.5L15W10H16",
+    "spice_lib": "WCAP-FTX2.lib",
+    "spice_model": "890324024005_470nF",
+    "esr_ohm": 0.033,
+    "esl_h": 6.8e-09
+  },
+  {
+    "part_id": "wcap-ftx2-890324025045",
+    "kind": "capacitor",
+    "order_code": "890324025045",
+    "series": "WCAP-FTX2",
+    "safety_class": "X2",
+    "capacitance_f": 6.8e-07,
+    "rated_voltage_v": "275 V (AC)",
+    "dims_mm": [18.0, 10.0, 16.0],
+    "footprint": "C_Wurth_WCAP-FTX2-P15L18W10H16",
+    "spice_lib": "WCAP-FTX2.lib",
+    "spice_model": "890324025045_680nF",
+    "esr_ohm": 0.027,
+    "esl_h": 8.5e-09
+  },
+  {
+    "part_id": "wcap-ftx2-890324026027",
+    "kind": "capacitor",
+    "order_code": "890324026027",
+    "series": "WCAP-FTX2",
+    "safety_class": "X2",
+    "capacitance_f": 1e-06,
+    "rated_voltage_v": "275 V (AC)",
+    "dims_mm": [26.0, 11.0, 20.0],
+    "footprint": "C_Wurth_WCAP-FTX2-P22.5L26W11H20",
+    "spice_lib": "WCAP-FTX2.lib",
+    "spice_model": "890324026027_1uF",
+    "esr_ohm": 0.033,
+    "esl_h": 1.37e-08
   }
 ]
