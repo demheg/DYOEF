@@ -17,17 +17,7 @@ import { HttpClient } from '@angular/common/http';
 import { Board, ComponentEntry } from './models';
 import { boardShape, EagleBoardLayers } from './board3d-layers';
 import { resolveModelTransform, transformModelGeometry } from './board3d-transform';
-
-const KIND_COLORS: Record<string, number> = {
-  cmc: 0xd4a017,
-  diff_choke: 0xd4a017,
-  x_cap: 0xcc0000,
-  y_cap: 0x1f4e9c,
-  smt_cap: 0xb5651d,
-  resistor: 0xd8c8a0,
-  fuse: 0xeeeeee,
-  vdr: 0xe8a000,
-};
+import { componentColor } from './component-colors';
 
 @Component({
   selector: 'app-board3d',
@@ -164,7 +154,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const mesh = new THREE.Mesh(
           geometry,
           new THREE.MeshStandardMaterial({
-            color: KIND_COLORS[part.kind] ?? 0x888888,
+            color: componentColor(part),
             roughness: 0.55,
             metalness: 0.15,
             side: THREE.DoubleSide,
@@ -230,7 +220,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(dx, dy, dz),
         new THREE.MeshStandardMaterial({
-          color: KIND_COLORS[slot.kind] ?? 0x888888,
+          color: componentColor(part),
           roughness: 0.55,
         }),
       );
