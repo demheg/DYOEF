@@ -232,6 +232,25 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
 
+  /** exact copper texture rendered from the EAGLE data (top + bottom) */
+  private addCopperTexture(): void {
+    if (!this.board) return;
+    const [w, h] = this.board.size_mm;
+    const url = `assets/boards/textures/${this.board.order_code}.png`;
+    new THREE.TextureLoader().load(url, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      for (const bottom of [false, true]) {
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true }),
+        );
+        plane.rotation.x = bottom ? Math.PI / 2 : -Math.PI / 2;
+        plane.position.set(w / 2, bottom ? -1.62 : 0.02, -h / 2);
+        this.group.add(plane);
+      }
+    });
+  }
+
   /** copper traces and pads from the EAGLE design file (top layer) */
   private addCopper(): void {
     if (!this.board) return;
@@ -413,7 +432,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     edges.position.copy(pcb.position);
     this.group.add(edges);
     this.addBoardDetails();
-    this.addCopper();
+    this.addCopperTexture();
 
     this.populatedSlots.set(Object.values(this.assignment).filter(Boolean).length);
     const placed = new Map(this.board.layout.map((l) => [l.slot, l]));

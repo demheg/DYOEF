@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from emc_filter.core.eagle import element_pads, extract_traces_and_pads, parse_brd, register_footprint_to_board
+from emc_filter.core.render import render_copper_png
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "frontend/public/assets/boards"
@@ -314,6 +315,10 @@ def main() -> None:
             "pads": pads,
             "silkscreen": silkscreen,
         }
+        # exact copper texture (top and bottom) as a PNG asset for the UI
+        tex_dir = REPO / "frontend/public/assets/boards/textures"
+        tex_dir.mkdir(parents=True, exist_ok=True)
+        render_copper_png(layouts[order_code], tex_dir / f"{order_code}.png")
         print(f"{order_code}: {board.size_mm[0]:.1f} x {board.size_mm[1]:.1f} mm, "
               f"{len(slots)} slots")
     OUT.write_text(json.dumps(layouts, indent=2) + "\n")
