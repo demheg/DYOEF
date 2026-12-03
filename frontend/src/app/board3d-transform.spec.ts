@@ -27,9 +27,9 @@ describe('3D model footprint orientation', () => {
     });
   });
 
-  it('prefers the registered KiCad-to-EAGLE orientation', () => {
+  it('uses registration only for position, not for model orientation', () => {
     expect(resolveModelTransform(board, 'registered', 'part', layout)).toEqual({
-      rot: 0,
+      rot: 270,
       tx: 8,
       ty: 9,
       mirror: '',

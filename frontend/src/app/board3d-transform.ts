@@ -7,15 +7,14 @@ export function resolveModelTransform(
   partId: string,
   layout: BoardLayout,
 ): ModelTransform {
-  const registered =
-    board.model_transforms?.[slot]?.[partId] ?? board.model_transforms?.[slot]?.['__default'];
-  if (registered) return registered;
   const match = /^(M?)R([-+]?\d+(?:\.\d+)?)$/.exec(layout.rot ?? 'R0');
   if (!match) throw new Error(`Unsupported EAGLE footprint rotation: ${layout.rot}`);
+  const registered =
+    board.model_transforms?.[slot]?.[partId] ?? board.model_transforms?.[slot]?.['__default'];
   return {
     rot: Number(match[2]),
-    tx: layout.x,
-    ty: layout.y,
+    tx: registered?.tx ?? layout.x,
+    ty: registered?.ty ?? layout.y,
     mirror: match[1] ? 'x' : '',
   };
 }
