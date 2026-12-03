@@ -36,6 +36,24 @@ describe('3D model footprint orientation', () => {
     });
   });
 
+  it('uses an order-code-specific pin registration when available', () => {
+    const specificBoard: Board = {
+      ...board,
+      model_transforms: {
+        registered: {
+          __default: { rot: 0, tx: 8, ty: 9 },
+          part: { rot: 0, tx: 12, ty: 13 },
+        },
+      },
+    };
+    expect(resolveModelTransform(specificBoard, 'registered', 'part', layout)).toEqual({
+      rot: 270,
+      tx: 12,
+      ty: 13,
+      mirror: '',
+    });
+  });
+
   it('supports mirrored and non-orthogonal EAGLE footprints', () => {
     expect(resolveModelTransform(board, 'VDR', 'part', { ...layout, rot: 'MR230' })).toEqual({
       rot: 230,

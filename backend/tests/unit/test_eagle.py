@@ -1,5 +1,6 @@
 """Regression tests for the public EAGLE board geometry extraction."""
 
+import json
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
@@ -103,3 +104,19 @@ def test_package_pad_rotation_and_origin_are_applied():
         and item["y"] == pytest.approx(26.68)
     )
     assert pad["rot"] == 270
+
+
+def test_we_fi_models_use_their_own_eagle_pad_registrations():
+    path = Path(__file__).resolve().parents[3] / "backend/src/emc_filter/data/layouts.json"
+    layouts = json.loads(path.read_text())["7449982"]
+    expected_x = {
+        "we-fi-7447053": 83.725,
+        "we-fi-7447021": 82.225,
+        "we-fi-7447071": 80.225,
+    }
+    for slot, expected_y in (("L1", 13.208), ("L2", 49.911)):
+        transforms = layouts["slots"][slot]["transforms"]
+        assert set(transforms) == set(expected_x)
+        for part, expected in expected_x.items():
+            assert transforms[part]["tx"] == expected
+            assert transforms[part]["ty"] == expected_y

@@ -166,19 +166,25 @@ def main() -> None:
             # for multi-size slots (e.g. CMC on 7449984) also compute a
             # transform for each kit part whose package matches an alternative
             per_part = {}
-            if order_code == "7449984" and slot == "CMC":
+            if (order_code == "7449984" and slot == "CMC") or (order_code == "7449982" and slot in {"L1", "L2"}):
                 import json as _json
 
                 kit = _json.loads((REPO / "backend/src/emc_filter/data/components.json").read_text())
                 for item in kit:
-                    if item["kind"] != "cmc":
-                        continue
                     fp = item.get("footprint")
                     if not fp:
                         continue
-                    # match alternative by size class (XS/S/M/L/XL)
-                    size = fp.split("-")[-1].split("_")[0].lower()
-                    match = next((x for x in entries if size in x.package.lower()), None)
+                    if order_code == "7449984":
+                        if item["kind"] != "cmc":
+                            continue
+                        # match alternative by size class (XS/S/M/L/XL)
+                        size = fp.split("-")[-1].split("_")[0].lower()
+                        match = next((x for x in entries if size in x.package.lower()), None)
+                    else:
+                        if item["series"] != "WE-FI":
+                            continue
+                        package = fp.removeprefix("L_Wurth_")
+                        match = next((x for x in entries if x.package == package), None)
                     if match is None:
                         continue
                     kp = kicad_pads_for_package(match.package)
