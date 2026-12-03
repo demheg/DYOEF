@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { vi } from 'vitest';
 import {
   arcPoints,
   boardShape,
@@ -138,7 +139,7 @@ describe('EAGLE board geometry', () => {
             [0, 10],
           ],
         },
-        { ...rect(), source: 'LOGO_TEST', side: 'top' as const },
+        { ...rect(), x: 10, y: 10, source: 'LOGO_TEST', side: 'top' as const },
       ],
       solder_mask: [
         {
@@ -160,10 +161,10 @@ describe('EAGLE board geometry', () => {
           layer: '21',
           source: 'board',
           side: 'top' as const,
-          x1: 0,
-          y1: 0,
-          x2: 20,
-          y2: 20,
+          x1: 1,
+          y1: 1,
+          x2: 19,
+          y2: 19,
           width: 0.2,
           curve: 0,
           cap: 'round' as const,
@@ -178,5 +179,95 @@ describe('EAGLE board geometry', () => {
     expect(colors).toContain(0xc9a227);
     expect(colors).toContain(0xa68d45);
     expect(colors).toContain(0xf1f1e8);
+  });
+
+  it('does not add graphics crossing the substrate boundary', () => {
+    const inside = {
+      kind: 'polygon' as const,
+      layer: '1',
+      source: 'board',
+      side: 'top' as const,
+      vertices: [
+        [1, 1],
+        [5, 1],
+        [5, 5],
+        [1, 5],
+      ],
+    };
+    const board = {
+      order_code: 'test',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [20, 20],
+      layout: [],
+      slots: [],
+      traces: [
+        inside,
+        {
+          ...inside,
+          vertices: [
+            [30, 30],
+            [35, 30],
+            [35, 35],
+            [30, 35],
+          ],
+        },
+        {
+          ...inside,
+          vertices: [
+            [15, 15],
+            [25, 15],
+            [25, 25],
+            [15, 25],
+          ],
+        },
+      ],
+    } satisfies Board;
+    const group = new EagleBoardLayers(board).build();
+    expect(group.children).toHaveLength(1);
+    const geometry = (group.children[0] as THREE.Mesh).geometry;
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox!.min.x).toBeGreaterThanOrEqual(1);
+    expect(geometry.boundingBox!.max.x).toBeLessThanOrEqual(5);
+  });
+
+  it('does not render off-board EAGLE documentation text', () => {
+    const context = {
+      font: '',
+      fillStyle: '',
+      textBaseline: '',
+      measureText: () => ({ width: 96 }),
+      fillText: () => undefined,
+    } as unknown as CanvasRenderingContext2D;
+    const spy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context);
+    const text = {
+      kind: 'text' as const,
+      layer: '30',
+      source: 'board',
+      side: 'bottom' as const,
+      text: 'off-board documentation',
+      x: 10,
+      y: -20,
+      size: 1,
+      rot: 0,
+      align: 'bottom-left',
+      ratio: 8,
+      mirrored: false,
+    };
+    const board = {
+      order_code: 'test',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [20, 20],
+      layout: [],
+      slots: [],
+      solder_mask: [text],
+    } satisfies Board;
+    expect(new EagleBoardLayers(board).build().children).toHaveLength(0);
+    spy.mockRestore();
   });
 });

@@ -67,6 +67,24 @@ def test_custom_layer_names_control_print_and_side():
     assert {item["side"] for item in logo_rects} == {"bottom"}
 
 
+def test_keepout_and_restrict_layers_are_never_extracted_for_rendering():
+    print_names = {"tplace", "bplace", "tprint", "bprint", "customsilk"}
+    for path in BOARDS.glob("*.brd"):
+        root = ET.parse(path).getroot()
+        layers = {
+            layer.get("number"): layer.get("name", "").lower() for layer in root.findall("./drawing/layers/layer")
+        }
+        board = parse_brd(path)
+        graphics = extract_board_graphics(path, board.origin_mm)
+        assert all(layers[item["layer"]] in print_names for item in graphics["silkscreen"])
+        assert all(
+            "keepout" not in layers[item["layer"]] and "restrict" not in layers[item["layer"]]
+            for section in graphics.values()
+            for item in section
+            if item["layer"] in layers
+        )
+
+
 def test_via_restring_uses_the_board_design_rules():
     dc = extract_board_graphics(BOARDS / "DC_2stepCMC_Filter_Rev16c.brd", (0, 0))
     via = next(item for item in dc["traces"] if item["kind"] == "via")

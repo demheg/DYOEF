@@ -301,7 +301,8 @@ export class EagleBoardLayers {
       return;
     }
     if (item.kind === 'text' || item.kind === 'text_bottom') {
-      this.group.add(this.textMesh(item, 0.052));
+      const mesh = this.textMesh(item, 0.052);
+      if (mesh) this.group.add(mesh);
       return;
     }
     const exposed = item.source.toUpperCase().includes('LOGO');
@@ -310,7 +311,8 @@ export class EagleBoardLayers {
 
   private addGraphic(item: EagleGraphic, material: string, exposedHeight = 0.026): void {
     if (item.kind === 'text' || item.kind === 'text_bottom') {
-      this.group.add(this.textMesh(item, material === 'silk' ? 0.058 : exposedHeight));
+      const mesh = this.textMesh(item, material === 'silk' ? 0.058 : exposedHeight);
+      if (mesh) this.group.add(mesh);
       return;
     }
     const height = this.height(item.layer, material === 'silk' ? 0.058 : exposedHeight);
@@ -357,10 +359,10 @@ export class EagleBoardLayers {
     const [width, boardHeight] = this.board.size_mm;
     const bounds = new THREE.Box2().setFromPoints(shape.getPoints());
     if (
-      bounds.max.x < 0 ||
-      bounds.min.x > width ||
-      bounds.max.y < 0 ||
-      bounds.min.y > boardHeight
+      bounds.min.x < 0 ||
+      bounds.max.x > width ||
+      bounds.min.y < 0 ||
+      bounds.max.y > boardHeight
     ) {
       return;
     }
@@ -374,7 +376,7 @@ export class EagleBoardLayers {
     this.batches.get(key)!.geometries.push(geometry);
   }
 
-  private textMesh(item: EagleText, height: number): THREE.Mesh {
+  private textMesh(item: EagleText, height: number): THREE.Mesh | null {
     const lines = item.text.split('\n');
     const fontPixels = 96;
     const linePixels = 112;
@@ -409,6 +411,19 @@ export class EagleBoardLayers {
     geometry.rotateZ(THREE.MathUtils.degToRad(item.rot));
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(item.x, this.height(item.layer, height), -item.y);
+    geometry.computeBoundingBox();
+    const [boardWidth, boardHeight] = this.board.size_mm;
+    const bounds = geometry.boundingBox!;
+    if (
+      bounds.min.x < 0 ||
+      bounds.max.x > boardWidth ||
+      bounds.min.z < -boardHeight ||
+      bounds.max.z > 0
+    ) {
+      geometry.dispose();
+      texture.dispose();
+      return null;
+    }
     return new THREE.Mesh(
       geometry,
       new THREE.MeshBasicMaterial({
