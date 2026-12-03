@@ -142,6 +142,9 @@ def test_schematic_svg_endpoint():
         res = client.get(f"/api/boards/{oc}/schematic.svg")
         assert res.status_code == 200
         assert res.headers["content-type"].startswith("image/svg")
+        assert 'viewBox="0 0 900 480"' in res.text
+        assert 'width="100%" height="100%"' in res.text
+        assert 'preserveAspectRatio="xMidYMid meet"' in res.text
         assert 'data-slot="CMC' in res.text  # interactive slot groups present
         assert "slot-value" in res.text
         if oc.startswith("7449981-"):

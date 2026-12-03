@@ -150,7 +150,8 @@ class Svg(Canvas):
     def render(self, title: str) -> str:
         body = "\n".join(self.parts)
         return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" class="board-schematic">'
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+            'width="100%" height="100%" preserveAspectRatio="xMidYMid meet" class="board-schematic">'
             f"<title>{title}</title>\n{body}\n</svg>"
         )
 
