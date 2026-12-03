@@ -16,6 +16,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { HttpClient } from '@angular/common/http';
 import { Board, ComponentEntry } from './models';
 import { boardShape, EagleBoardLayers } from './board3d-layers';
+import { resolveModelTransform, transformModelGeometry } from './board3d-transform';
 
 const KIND_COLORS: Record<string, number> = {
   cmc: 0xd4a017,
@@ -150,16 +151,16 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       });
   }
 
-  private addRealModel(part: ComponentEntry, slot: string, x: number, y: number): void {
+  private addRealModel(part: ComponentEntry, slot: string, layout: Board['layout'][number]): void {
     const url = this.modelUrl(part);
-    if (!url) return;
+    if (!url || !this.board) return;
+    const transform = resolveModelTransform(this.board, slot, part.part_id, layout);
     const revision = this.revision;
     this.loadModel(url)
       .then((cached) => {
         if (revision !== this.revision) return;
         const geometry = cached.clone();
-        geometry.rotateX(-Math.PI / 2);
-        geometry.computeVertexNormals();
+        transformModelGeometry(geometry, transform);
         const mesh = new THREE.Mesh(
           geometry,
           new THREE.MeshStandardMaterial({
@@ -169,12 +170,11 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
             side: THREE.DoubleSide,
           }),
         );
-        const t =
-          this.board?.model_transforms?.[slot]?.[part.part_id] ??
-          this.board?.model_transforms?.[slot]?.['__default'];
-        mesh.position.set(t?.tx ?? x, 0, -(t?.ty ?? y));
-        this.group.remove(this.group.getObjectByName(`fallback-${slot}`)!);
-        this.group.remove(this.group.getObjectByName(`fallback-outline-${slot}`)!);
+        mesh.position.set(transform.tx, 0, -transform.ty);
+        const fallback = this.group.getObjectByName(`fallback-${slot}`);
+        const outline = this.group.getObjectByName(`fallback-outline-${slot}`);
+        if (fallback) this.group.remove(fallback);
+        if (outline) this.group.remove(outline);
         this.group.add(mesh);
         this.zone.run(() => this.loadedModels.update((n) => n + 1));
       })
@@ -224,7 +224,8 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (!partId || !pos) continue;
       const part = this.components.find((candidate) => candidate.part_id === partId);
       if (!part) continue;
-      this.addRealModel(part, slot.slot_id, pos.x, pos.y);
+      const transform = resolveModelTransform(this.board, slot.slot_id, part.part_id, pos);
+      this.addRealModel(part, slot.slot_id, pos);
       const [dx, dz, dy] = part.dims_mm ?? [6, 6, 6];
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(dx, dy, dz),
@@ -234,6 +235,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         }),
       );
       mesh.position.set(pos.x, dy / 2, -pos.y);
+      mesh.rotation.y = -THREE.MathUtils.degToRad(transform.rot);
       mesh.name = `fallback-${slot.slot_id}`;
       this.group.add(mesh);
       const outline = new THREE.LineSegments(
@@ -241,6 +243,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         new THREE.LineBasicMaterial({ color: 0x222222 }),
       );
       outline.position.copy(mesh.position);
+      outline.rotation.copy(mesh.rotation);
       outline.name = `fallback-outline-${slot.slot_id}`;
       this.group.add(outline);
       const label = this.textPlane(slot.slot_id, 2.0);
