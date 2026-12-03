@@ -248,7 +248,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const g = new THREE.PlaneGeometry(len, t.width || 0.254);
         g.rotateX(-Math.PI / 2);
         g.rotateY(Math.atan2(dy, dx));
-        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : -0.05, -(t.y1 + t.y2) / 2);
+        g.translate((t.x1 + t.x2) / 2, bottom ? -1.66 : 0.05, -(t.y1 + t.y2) / 2);
         geoms.push(g);
       } else if (t.kind === 'rect' || t.kind === 'rect_bottom') {
         const g = new THREE.BoxGeometry(

@@ -136,14 +136,17 @@
 .visual-body .schematic-host {
   flex: 1.15;
   min-height: 0;
+  overflow: hidden;
+  max-height: 55%;
 }
 
 .visual-body app-board3d {
   position: relative;
   inset: auto;
   flex: 1;
-  min-height: 0;
+  min-height: 45%;
   border-top: 1px solid #eee;
+  overflow: hidden;
 }
 
 
