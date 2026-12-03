@@ -142,6 +142,29 @@ def extract_traces_and_pads(path):
             "x2": float(r.get("x2")), "y2": float(r.get("y2")),
         })
 
+    # merge the fine trace rectangles into solid copper polygons (EAGLE
+    # represents filled areas as many small rectangles; a union gives the
+    # actual solid pour instead of a hatch pattern)
+    try:
+        from shapely.geometry import box as _box
+        from shapely.ops import unary_union
+
+        rects = [t for t in traces if t["kind"] in ("rect", "rect_bottom")]
+        if rects:
+            merged = unary_union([
+                _box(min(t["x1"], t["x2"]), min(t["y1"], t["y2"]),
+                     max(t["x1"], t["x2"]), max(t["y1"], t["y2"]))
+                for t in rects
+            ])
+            for geom in merged.geoms if hasattr(merged, "geoms") else [merged]:
+                traces.append({
+                    "kind": "polygon" if all(t["kind"] == "rect" for t in rects) else "polygon_bottom",
+                    "vertices": list(geom.exterior.coords),
+                })
+            traces = [t for t in traces if t["kind"] not in ("rect", "rect_bottom")]
+    except ImportError:
+        pass  # shapely unavailable: keep the individual rectangles
+
     # bottom copper too (layer 16)
     for w in root.findall(".//wire[@layer='16']"):
         traces.append({
@@ -174,6 +197,29 @@ def extract_traces_and_pads(path):
                 "x": float(t.get("x")), "y": float(t.get("y")),
                 "size": float(t.get("size") or 1.0),
             })
+
+    # merge the fine trace rectangles into solid copper polygons (EAGLE
+    # represents filled areas as many small rectangles; a union gives the
+    # actual solid pour instead of a hatch pattern)
+    try:
+        from shapely.geometry import box as _box
+        from shapely.ops import unary_union
+
+        rects = [t for t in traces if t["kind"] in ("rect", "rect_bottom")]
+        if rects:
+            merged = unary_union([
+                _box(min(t["x1"], t["x2"]), min(t["y1"], t["y2"]),
+                     max(t["x1"], t["x2"]), max(t["y1"], t["y2"]))
+                for t in rects
+            ])
+            for geom in merged.geoms if hasattr(merged, "geoms") else [merged]:
+                traces.append({
+                    "kind": "polygon" if all(t["kind"] == "rect" for t in rects) else "polygon_bottom",
+                    "vertices": list(geom.exterior.coords),
+                })
+            traces = [t for t in traces if t["kind"] not in ("rect", "rect_bottom")]
+    except ImportError:
+        pass  # shapely unavailable: keep the individual rectangles
 
     # bottom copper too (layer 16)
     for w in root.findall(".//wire[@layer='16']"):
