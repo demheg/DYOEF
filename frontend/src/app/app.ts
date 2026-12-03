@@ -69,14 +69,16 @@ export class App implements OnInit {
     points: 201,
   };
 
-  /** dropdown label: order code + description */
-  boardLabel = (b: Board): string => `${b.order_code} — ${b.name}`;
-
   ngOnInit(): void {
     this.api.boards().subscribe((b) => {
       // the line filter is offered as its four size variants; the base
       // 7449981 entry is not listed separately
-      this.boards.set(b.filter((x) => x.order_code !== '7449981'));
+      this.boards.set(
+        b.filter((x) => x.order_code !== '7449981').map((x) => ({
+          ...x,
+          label: `${x.order_code} — ${x.name}`,
+        })),
+      );
     });
     this.api.components().subscribe((c) => this.components.set(c));
   }
