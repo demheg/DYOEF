@@ -69,6 +69,9 @@ export class App implements OnInit {
     points: 201,
   };
 
+  /** dropdown label: order code + description */
+  boardLabel = (b: Board): string => `${b.order_code} — ${b.name}`;
+
   ngOnInit(): void {
     this.api.boards().subscribe((b) => {
       // the line filter is offered as its four size variants; the base
