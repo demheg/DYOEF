@@ -18,6 +18,7 @@ import { Board, ComponentEntry } from './models';
 import { boardShape, EagleBoardLayers } from './board3d-layers';
 import { resolveModelTransform, transformModelGeometry } from './board3d-transform';
 import { componentColor } from './component-colors';
+import { assignMaterialGroups, componentMaterials } from './component-materials';
 
 @Component({
   selector: 'app-board3d',
@@ -150,16 +151,9 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       .then((cached) => {
         if (revision !== this.revision) return;
         const geometry = cached.clone();
+        assignMaterialGroups(geometry, part);
         transformModelGeometry(geometry, transform);
-        const mesh = new THREE.Mesh(
-          geometry,
-          new THREE.MeshStandardMaterial({
-            color: componentColor(part),
-            roughness: 0.55,
-            metalness: 0.15,
-            side: THREE.DoubleSide,
-          }),
-        );
+        const mesh = new THREE.Mesh(geometry, componentMaterials(part));
         mesh.position.set(transform.tx, 0, -transform.ty);
         const fallback = this.group.getObjectByName(`fallback-${slot}`);
         const outline = this.group.getObjectByName(`fallback-outline-${slot}`);
