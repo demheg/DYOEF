@@ -30,7 +30,8 @@ def render_copper_png(board: dict, out_path, pixels_per_mm: float = 16.0) -> Non
             lw = max(1, round((t.get("width") or 0.254) * pixels_per_mm))
             dr.line([x1, y1, x2, y2], fill=COPPER, width=lw)
         elif kind in ("polygon", "polygon_bottom"):
-            dr.polygon([xy(x, y) for x, y in t["vertices"]], fill=COPPER)
+            # pours sit under the soldermask: subdued, not fully hidden
+            dr.polygon([xy(x, y) for x, y in t["vertices"]], fill=(201, 162, 39, 110))
         elif kind in ("rect", "rect_bottom"):
             x1, y1 = xy(t["x1"], t["y1"])
             x2, y2 = xy(t["x2"], t["y2"])
