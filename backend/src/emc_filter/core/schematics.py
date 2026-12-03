@@ -6,8 +6,8 @@ the left, Y-cap midpoint with a horizontal (right-facing) ground symbol.
 One layout definition per board, two render backends:
 
 - :class:`Svg` - inline SVG for the frontend (slot groups carry ``data-slot``
-  attributes for click handling and ``data-slot-value`` text nodes for live
-  value labels)
+  attributes for click handling and ``data-slot-series`` / ``data-slot-value``
+  text nodes for the live series and order code)
 - :class:`RlCanvas` - vector reportlab Drawing for the PDF summary
 
 Coordinates: logical 900 x 480 canvas; L rail at y=100, N rail at y=380,
@@ -96,7 +96,16 @@ class Canvas:
     def dot(self, x: float, y: float) -> None:
         raise NotImplementedError
 
-    def slot_group(self, slot: str, label_x: float, label_y: float, body: Canvas) -> None:
+    def slot_group(
+        self,
+        slot: str,
+        label_x: float,
+        label_y: float,
+        body: Canvas,
+        value_x: float | None = None,
+        value_y: float | None = None,
+        value_anchor: str = "middle",
+    ) -> None:
         raise NotImplementedError
 
 
@@ -134,16 +143,29 @@ class Svg(Canvas):
     def dot(self, x: float, y: float) -> None:
         self.add(f'<circle cx="{x}" cy="{y}" r="3" class="dot"/>')
 
-    def slot_group(self, slot: str, label_x: float, label_y: float, body: Canvas) -> None:
+    def slot_group(
+        self,
+        slot: str,
+        label_x: float,
+        label_y: float,
+        body: Canvas,
+        value_x: float | None = None,
+        value_y: float | None = None,
+        value_anchor: str = "middle",
+    ) -> None:
         assert isinstance(body, Svg)
+        value_x = label_x if value_x is None else value_x
+        value_y = label_y + 16 if value_y is None else value_y
         self.add(f'<g class="slot-symbol" data-slot="{slot}">')
         self.parts.extend(body.parts)
+        self.add(f'<text x="{label_x}" y="{label_y}" class="slot-label" text-anchor="middle">{slot}</text>')
         self.add(
-            f'<text x="{label_x}" y="{label_y}" class="slot-label" text-anchor="middle">{slot}</text>'
+            f'<text x="{value_x}" y="{value_y}" class="slot-value" '
+            f'text-anchor="{value_anchor}" data-slot-series="{slot}"></text>'
         )
         self.add(
-            f'<text x="{label_x}" y="{label_y + 16}" class="slot-value" '
-            f'text-anchor="middle" data-slot-value="{slot}"></text>'
+            f'<text x="{value_x}" y="{value_y + 14}" class="slot-value" '
+            f'text-anchor="{value_anchor}" data-slot-value="{slot}"></text>'
         )
         self.add("</g>")
 
@@ -161,7 +183,7 @@ class Svg(Canvas):
 
 
 class RlCanvas(Canvas):
-    def __init__(self, values: dict[str, str] | None = None):
+    def __init__(self, values: dict[str, tuple[str, str]] | None = None):
         self.values = values or {}
         self.shapes: list = []
 
@@ -178,8 +200,11 @@ class RlCanvas(Canvas):
     def text(self, x: float, y: float, s: str, cls: str = "label") -> None:
         size = {"terminal-label": 24, "slot-label": 16, "slot-value": 10}.get(cls, 14)
         bold = cls in ("terminal-label", "slot-label")
-        self.shapes.append(String(x, self.fy(y), s, fontSize=size, textAnchor="middle",
-                                  fontName="Helvetica-Bold" if bold else "Helvetica"))
+        self.shapes.append(
+            String(
+                x, self.fy(y), s, fontSize=size, textAnchor="middle", fontName="Helvetica-Bold" if bold else "Helvetica"
+            )
+        )
 
     def terminal(self, x: float, y: float, label: str) -> None:
         self.shapes.append(Circle(x, self.fy(y), 7, fillColor=None, strokeWidth=2.2))
@@ -187,10 +212,7 @@ class RlCanvas(Canvas):
 
     def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
         p = Path()
-        pts = [
-            (x + r - r * math.cos(t), y - bulge * r * math.sin(t))
-            for t in [i * math.pi / 12 for i in range(13)]
-        ]
+        pts = [(x + r - r * math.cos(t), y - bulge * r * math.sin(t)) for t in [i * math.pi / 12 for i in range(13)]]
         p.moveTo(pts[0][0], self.fy(pts[0][1]))
         for px, py in pts[1:]:
             p.lineTo(px, self.fy(py))
@@ -203,13 +225,34 @@ class RlCanvas(Canvas):
     def dot(self, x: float, y: float) -> None:
         self.shapes.append(Circle(x, self.fy(y), 3, fillColor=black))
 
-    def slot_group(self, slot: str, label_x: float, label_y: float, body: Canvas) -> None:
+    def slot_group(
+        self,
+        slot: str,
+        label_x: float,
+        label_y: float,
+        body: Canvas,
+        value_x: float | None = None,
+        value_y: float | None = None,
+        value_anchor: str = "middle",
+    ) -> None:
         assert isinstance(body, RlCanvas)
         self.shapes.extend(body.shapes)
         self.text(label_x, label_y, slot, "slot-label")
-        value = self.values.get(slot, "")
+        value = self.values.get(slot)
         if value:
-            self.text(label_x, label_y + 16, value, "slot-value")
+            value_x = label_x if value_x is None else value_x
+            value_y = label_y + 16 if value_y is None else value_y
+            for line, text in enumerate(value):
+                self.shapes.append(
+                    String(
+                        value_x,
+                        self.fy(value_y + 14 * line),
+                        text,
+                        fontSize=10,
+                        textAnchor=value_anchor,
+                        fontName="Helvetica",
+                    )
+                )
 
     def drawing(self) -> Drawing:
         d = Drawing(W, H)
@@ -260,15 +303,30 @@ def _cmc(s: Canvas, slot: str, x: float) -> None:
         body.wire(x - 34, _MID + dy, x + 34, _MID + dy)
     body.dot(x - 40, _CMC_TOP + 10)
     body.dot(x - 40, _CMC_BOT - 10)
-    s.slot_group(slot, x, _CMC_BOT + 44, body)
+    s.slot_group(slot, x, _CMC_BOT + 30, body)
 
 
-def _shunt_cap(s: Canvas, slot: str, x: float) -> None:
+def _shunt_cap(
+    s: Canvas,
+    slot: str,
+    x: float,
+    value_x: float | None = None,
+    value_y: float | None = None,
+    value_anchor: str = "start",
+) -> None:
     body = s.new()
     body.cap(x, _MID)
     body.wire(x, _Y_L, x, _MID - 22)
     body.wire(x, _MID + 22, x, _Y_N)
-    s.slot_group(slot, x - 48, _MID + 6, body)
+    s.slot_group(
+        slot,
+        x - 40,
+        _MID + 6,
+        body,
+        value_x=x + 22 if value_x is None else value_x,
+        value_y=value_y,
+        value_anchor=value_anchor,
+    )
 
 
 def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
@@ -276,13 +334,13 @@ def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
     body.resistor(x, _MID)
     body.wire(x, _Y_L, x, _MID - 50)
     body.wire(x, _MID + 50, x, _Y_N)
-    s.slot_group(slot, x - 48, _MID + 6, body)
+    s.slot_group(slot, x - 36, _MID + 6, body, value_x=x + 20, value_anchor="start")
 
 
 def _series_choke(s: Canvas, slot: str, x: float, y: float) -> None:
     body = s.new()
     body.inductor(x, y)
-    s.slot_group(slot, x, y - 40, body)
+    s.slot_group(slot, x, y - 28, body, value_x=x + 68, value_y=y - 28, value_anchor="start")
 
 
 def _cy_pair(s: Canvas, x: float) -> None:
@@ -291,16 +349,14 @@ def _cy_pair(s: Canvas, x: float) -> None:
     cy1.cap(x, 170)
     cy1.wire(x, _Y_L, x, 148)
     cy1.wire(x, 192, x, _MID)
-    s.slot_group("CY1", x - 56, 176, cy1)
+    s.slot_group("CY1", x - 40, 176, cy1, value_x=x + 22, value_anchor="start")
     cy2 = s.new()
     cy2.cap(x, 310)
     cy2.wire(x, _Y_N, x, 332)
     cy2.wire(x, 288, x, _MID)
-    s.slot_group("CY2", x - 56, 316, cy2)
+    s.slot_group("CY2", x - 40, 316, cy2, value_x=x + 22, value_anchor="start")
     s.ground_h(x, _MID)
-    s.text(x + 56, _MID + 4, "PE")
-
-
+    s.text(x + 56, _MID - 20, "PE")
 
 
 def _build(order_code: str, s: Canvas) -> None:
@@ -338,20 +394,20 @@ def _build(order_code: str, s: Canvas) -> None:
             alt1.inductor(700, _CMC_TOP)
             alt2.inductor(700, _CMC_BOT)
             s.add('<g class="second-stage-alt" data-alt="diff" style="display:none">')
-            s.slot_group("L1", 700, _CMC_TOP - 30, alt1)
-            s.slot_group("L2", 700, _CMC_BOT + 44, alt2)
+            s.slot_group("L1", 700, _CMC_TOP - 30, alt1, value_x=778, value_y=_CMC_TOP - 30, value_anchor="start")
+            s.slot_group("L2", 700, _CMC_BOT + 30, alt2, value_x=778, value_y=_CMC_BOT + 30, value_anchor="start")
             s.add("</g>")
     elif order_code == "7449984":
         _rails(s, [520], [(100, 180), (478, 562)], [(478, 562)])
         fuse = s.new()
         fuse.fuse(140, _Y_L)
-        s.slot_group("F", 140, _Y_L + 50, fuse)
+        s.slot_group("F", 140, _Y_L + 32, fuse)
         vdr = s.new()
         vdr.vdr(220, _MID)
         vdr.wire(220, _Y_L, 220, _MID - 50)
         vdr.wire(220, _MID + 50, 220, _Y_N)
-        s.slot_group("VDR", 168, _MID + 6, vdr)
-        _shunt_cap(s, "CX1", 310)
+        s.slot_group("VDR", 176, _MID + 6, vdr, value_x=252, value_anchor="start")
+        _shunt_cap(s, "CX1", 310, value_y=292)
         _shunt_resistor(s, "R", 390)
         _cmc(s, "CMC", 520)
         _shunt_cap(s, "CX2", 650)
@@ -366,8 +422,8 @@ def schematic_svg(order_code: str) -> str:
     return s.render(order_code)
 
 
-def schematic_drawing(order_code: str, values: dict[str, str] | None = None) -> Drawing:
-    """Vector drawing for the PDF, with populated order codes as slot values."""
+def schematic_drawing(order_code: str, values: dict[str, tuple[str, str]] | None = None) -> Drawing:
+    """Vector drawing for the PDF, with populated series and order codes."""
     s = RlCanvas(values)
     _build(order_code, s)
     return s.drawing()

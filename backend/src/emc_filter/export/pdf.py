@@ -88,7 +88,16 @@ def _chart_drawing(sweeps: dict[str, list[SweepPoint]], w: float = 700, h: float
         for p in pts:
             coords += [px(p.frequency_hz), py(p.insertion_loss_db)]
         d.add(PolyLine(coords, fillColor=None, strokeColor=color, strokeWidth=1.5))
-        d.add(Line(right - 150, top - 14 - (0 if mode == "dm" else 14), right - 132, top - 14 - (0 if mode == "dm" else 14), strokeColor=color, strokeWidth=2))
+        d.add(
+            Line(
+                right - 150,
+                top - 14 - (0 if mode == "dm" else 14),
+                right - 132,
+                top - 14 - (0 if mode == "dm" else 14),
+                strokeColor=color,
+                strokeWidth=2,
+            )
+        )
         d.add(String(right - 126, top - 17 - (0 if mode == "dm" else 14), label, fontSize=8, fillColor=color))
     return d
 
@@ -120,8 +129,14 @@ def _iso_box(d: Drawing, x, y, z, dx, dy, dz, color: Color, ox: float, oy: float
 
 
 _KIND_COLORS = {
-    "cmc": "#b87333", "diff_choke": "#b87333", "x_cap": "#cc0000", "y_cap": "#1f4e9c",
-    "smt_cap": "#b5651d", "resistor": "#d8c8a0", "fuse": "#eeeeee", "vdr": "#e8a000",
+    "cmc": "#b87333",
+    "diff_choke": "#b87333",
+    "x_cap": "#cc0000",
+    "y_cap": "#1f4e9c",
+    "smt_cap": "#b5651d",
+    "resistor": "#d8c8a0",
+    "fuse": "#eeeeee",
+    "vdr": "#e8a000",
 }
 
 
@@ -148,7 +163,9 @@ def _board_render_drawing(board: Board, assignment: dict[str, LibraryEntry | Non
     # PCB slab first (it is at the back by definition)
     _iso_box(d, 0, 0, 0, bw, bh, 1.6, HexColor("#c8c8c8"), ox, oy, s)
     for _, slot, _entry, x, y, (dx, dy, dz) in sorted(items):
-        _iso_box(d, x - dx / 2, y - dy / 2, 1.6, dx, dy, dz, HexColor(_KIND_COLORS.get(slot.kind, "#888888")), ox, oy, s)
+        _iso_box(
+            d, x - dx / 2, y - dy / 2, 1.6, dx, dy, dz, HexColor(_KIND_COLORS.get(slot.kind, "#888888")), ox, oy, s
+        )
         sx, sy = _iso(x, y, 1.6 + dz)
         d.add(String(ox + sx * s, oy + sy * s + 5, slot.slot_id, fontSize=8, textAnchor="middle", fillColor=black))
     return d
@@ -193,19 +210,25 @@ def generate_pdf(
     with tempfile.NamedTemporaryFile(suffix=".jpg", delete=True) as tmp:
         tmp.write(photo_bytes)
         tmp.flush()
-        c.drawImage(tmp.name, W - margin - 62 * mm, y - 40 * mm, 62 * mm, 40 * mm,
-                    preserveAspectRatio=True, anchor="c")
+        c.drawImage(tmp.name, W - margin - 62 * mm, y - 40 * mm, 62 * mm, 40 * mm, preserveAspectRatio=True, anchor="c")
 
     line("Operating conditions", 8 * mm, 11, bold=True)
-    line(f"Source impedance Zs: {conditions.z_source_ohm:g} ohm   |   "
-         f"Load impedance ZL: {conditions.z_load_ohm:g} ohm", 4.5 * mm, 9)
-    line(f"Sweep: {_fmt_eng(conditions.f_start_hz, 'Hz')} - {_fmt_eng(conditions.f_stop, 'Hz')}"
-         f"   |   Modes: differential and common mode", 4.5 * mm, 9)
+    line(
+        f"Source impedance Zs: {conditions.z_source_ohm:g} ohm   |   Load impedance ZL: {conditions.z_load_ohm:g} ohm",
+        4.5 * mm,
+        9,
+    )
+    line(
+        f"Sweep: {_fmt_eng(conditions.f_start_hz, 'Hz')} - {_fmt_eng(conditions.f_stop, 'Hz')}"
+        f"   |   Modes: differential and common mode",
+        4.5 * mm,
+        9,
+    )
 
     y -= 34 * mm
     line("Filter schematic", 6 * mm, 11, bold=True)
     values = {
-        slot.slot_id: (entry.part.order_code or entry.part_id)
+        slot.slot_id: (entry.part.series, entry.part.order_code or entry.part_id)
         for slot in board.slots
         if (entry := assignment.get(slot.slot_id)) is not None
     }
@@ -236,8 +259,12 @@ def generate_pdf(
     line("Bill of materials", 9 * mm, 11, bold=True)
     y -= 3 * mm
     c.setFont("Helvetica-Bold", 9)
-    for x, t in ((margin, "Slot"), (margin + 22 * mm, "Series"), (margin + 62 * mm, "Order code"),
-                 (margin + 102 * mm, "Key ratings")):
+    for x, t in (
+        (margin, "Slot"),
+        (margin + 22 * mm, "Series"),
+        (margin + 62 * mm, "Order code"),
+        (margin + 102 * mm, "Key ratings"),
+    ):
         c.drawString(x, y, t)
     for slot in board.slots:
         entry = assignment.get(slot.slot_id)

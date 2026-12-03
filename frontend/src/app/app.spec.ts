@@ -21,7 +21,12 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     const xCap: any = { part_id: 'c1', kind: 'capacitor', series: 'WCAP-FTX2', safety_class: 'X2' };
-    const yCap: any = { part_id: 'c2', kind: 'capacitor', series: 'WCAP-CSSA', safety_class: 'X1/Y2' };
+    const yCap: any = {
+      part_id: 'c2',
+      kind: 'capacitor',
+      series: 'WCAP-CSSA',
+      safety_class: 'X1/Y2',
+    };
     const cmc: any = { part_id: 'l1', kind: 'cmc', series: 'WE-CMB' };
     expect(app.slotAccepts('x_cap', xCap)).toBe(true);
     expect(app.slotAccepts('x_cap', yCap)).toBe(false);
@@ -46,6 +51,41 @@ describe('App', () => {
     expect(groups[0].items.length).toBe(2);
     expect(groups[1].label).toBe('WE-LF');
   });
+
+  it('shows the selected series and part number beside the schematic symbol', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.components.set([
+      {
+        part_id: 'c1',
+        kind: 'capacitor',
+        series: 'WCAP-CSGP',
+        order_code: '885012210001',
+      } as any,
+    ]);
+    app.board.set({
+      order_code: '7449983',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [44, 30],
+      layout: [],
+      slots: [{ slot_id: 'CX1', kind: 'smt_cap', label: 'X capacitor', optional: true }],
+    });
+    app.assignment.set({ CX1: 'c1' });
+    const host = document.createElement('div');
+    host.innerHTML =
+      '<svg><text data-slot-series="CX1"></text><text data-slot-value="CX1"></text></svg>';
+    app.schematicHost = { nativeElement: host } as any;
+    (app as any).updateSchematicValues();
+    expect(host.querySelector('[data-slot-series]')!.textContent).toBe('WCAP-CSGP');
+    expect(host.querySelector('[data-slot-value]')!.textContent).toBe('885012210001');
+    app.assignment.set({ CX1: null });
+    (app as any).updateSchematicValues();
+    expect(host.querySelector('[data-slot-series]')!.textContent).toBe('');
+    expect(host.querySelector('[data-slot-value]')!.textContent).toBe('');
+  });
 });
 
 describe('App fixed slots', () => {
@@ -60,9 +100,16 @@ describe('App fixed slots', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.board.set({
-      order_code: '7449984', name: 'x', description: '', voltage_rating: '', mounting: '',
-      size_mm: [100, 70], layout: [],
-      slots: [{ slot_id: 'F', kind: 'fuse', label: 'Fuse', optional: false, fixed_part: 'fuse-3.15a' }],
+      order_code: '7449984',
+      name: 'x',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [100, 70],
+      layout: [],
+      slots: [
+        { slot_id: 'F', kind: 'fuse', label: 'Fuse', optional: false, fixed_part: 'fuse-3.15a' },
+      ],
     });
     app.openMenu('F');
     expect(app.menuSlot()).toBeNull();

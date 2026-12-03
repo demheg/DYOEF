@@ -29,8 +29,13 @@ def test_list_boards():
     assert res.status_code == 200
     boards = res.json()
     assert {b["order_code"] for b in boards} == {
-        "7449981-1", "7449981-2", "7449981-3", "7449981-4",
-        "7449982", "7449983", "7449984",
+        "7449981-1",
+        "7449981-2",
+        "7449981-3",
+        "7449981-4",
+        "7449982",
+        "7449983",
+        "7449984",
     }
     assert all(b["slots"] for b in boards)
 
@@ -136,8 +141,14 @@ def test_summary_markdown_export():
 
 def test_schematic_svg_endpoint():
     for oc in (
-        "7449981", "7449981-1", "7449981-2", "7449981-3", "7449981-4",
-        "7449982", "7449983", "7449984",
+        "7449981",
+        "7449981-1",
+        "7449981-2",
+        "7449981-3",
+        "7449981-4",
+        "7449982",
+        "7449983",
+        "7449984",
     ):
         res = client.get(f"/api/boards/{oc}/schematic.svg")
         assert res.status_code == 200
@@ -147,6 +158,7 @@ def test_schematic_svg_endpoint():
         assert 'preserveAspectRatio="xMidYMid meet"' in res.text
         assert 'data-slot="CMC' in res.text  # interactive slot groups present
         assert "slot-value" in res.text
+        assert 'data-slot-series="CMC' in res.text
         if oc.startswith("7449981-"):
             assert 'data-slot="CX"' in res.text
             assert 'data-slot="CX1"' not in res.text

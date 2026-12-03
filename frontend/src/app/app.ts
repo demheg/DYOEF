@@ -1,12 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  OnInit,
-  ViewChild,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -74,10 +66,12 @@ export class App implements OnInit {
       // the line filter is offered as its four size variants; the base
       // 7449981 entry is not listed separately
       this.boards.set(
-        b.filter((x) => x.order_code !== '7449981').map((x) => ({
-          ...x,
-          label: `${x.order_code} — ${x.name}`,
-        })),
+        b
+          .filter((x) => x.order_code !== '7449981')
+          .map((x) => ({
+            ...x,
+            label: `${x.order_code} — ${x.name}`,
+          })),
       );
     });
     this.api.components().subscribe((c) => this.components.set(c));
@@ -195,9 +189,14 @@ export class App implements OnInit {
   private updateSchematicValues(): void {
     const host = this.schematicHost?.nativeElement;
     if (!host) return;
+    host.querySelectorAll<SVGTextElement>('[data-slot-series]').forEach((t) => {
+      const slot = t.getAttribute('data-slot-series')!;
+      t.textContent = this.partById(this.effectivePartId(slot))?.series ?? '';
+    });
     host.querySelectorAll<SVGTextElement>('[data-slot-value]').forEach((t) => {
       const slot = t.getAttribute('data-slot-value')!;
-      t.textContent = this.partById(this.effectivePartId(slot))?.order_code ?? '';
+      const part = this.partById(this.effectivePartId(slot));
+      t.textContent = part ? (part.order_code ?? part.part_id) : '';
     });
     // 7449983: toggle the alternative second stage (CMC2 vs L1/L2)
     const a = this.assignment();
@@ -233,7 +232,7 @@ export class App implements OnInit {
 
   openMenu(slotId: string): void {
     this.selectedSlot.set(slotId);
-    if (this.isFixed(slotId)) return;  // fixed parts cannot be changed
+    if (this.isFixed(slotId)) return; // fixed parts cannot be changed
     this.menuSeries.set(null);
     this.menuSlot.set(slotId);
     this.highlightSchematicSlot();
@@ -297,9 +296,7 @@ export class App implements OnInit {
       'WCAP-FTX2': 'WCAP-FTX2.avif',
       'WCAP-CSGP': 'WCAP-CSGP.webp',
     };
-    return supplied[series]
-      ? `assets/series/${supplied[series]}`
-      : 'assets/series/generic.svg';
+    return supplied[series] ? `assets/series/${supplied[series]}` : 'assets/series/generic.svg';
   }
 
   partsOfSeries(series: string): any[] {
@@ -351,14 +348,27 @@ export class App implements OnInit {
     const r = this.result();
     if (!r) return null;
     const ds = (label: string, data: number[], color: string) => ({
-      label, data, borderColor: color, backgroundColor: color,
-      pointRadius: 0, borderWidth: 2, fill: false,
+      label,
+      data,
+      borderColor: color,
+      backgroundColor: color,
+      pointRadius: 0,
+      borderWidth: 2,
+      fill: false,
     });
     return {
       labels: r.dm.points.map((p) => p.frequency_hz),
       datasets: [
-        ds('Differential mode [dB]', r.dm.points.map((p) => p.insertion_loss_db), '#cc0000'),
-        ds('Common mode [dB]', r.cm.points.map((p) => p.insertion_loss_db), '#333333'),
+        ds(
+          'Differential mode [dB]',
+          r.dm.points.map((p) => p.insertion_loss_db),
+          '#cc0000',
+        ),
+        ds(
+          'Common mode [dB]',
+          r.cm.points.map((p) => p.insertion_loss_db),
+          '#333333',
+        ),
       ],
     };
   });
@@ -367,14 +377,27 @@ export class App implements OnInit {
     const r = this.result();
     if (!r) return null;
     const ds = (label: string, data: number[], color: string) => ({
-      label, data, borderColor: color, backgroundColor: color,
-      pointRadius: 0, borderWidth: 2, fill: false,
+      label,
+      data,
+      borderColor: color,
+      backgroundColor: color,
+      pointRadius: 0,
+      borderWidth: 2,
+      fill: false,
     });
     return {
       labels: r.dm.points.map((p) => p.frequency_hz),
       datasets: [
-        ds('|Zin| differential [Ω]', r.dm.points.map((p) => p.zin_mag_ohm), '#cc0000'),
-        ds('|Zin| common mode [Ω]', r.cm.points.map((p) => p.zin_mag_ohm), '#333333'),
+        ds(
+          '|Zin| differential [Ω]',
+          r.dm.points.map((p) => p.zin_mag_ohm),
+          '#cc0000',
+        ),
+        ds(
+          '|Zin| common mode [Ω]',
+          r.cm.points.map((p) => p.zin_mag_ohm),
+          '#333333',
+        ),
       ],
     };
   });
