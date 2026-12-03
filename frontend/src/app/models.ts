@@ -33,7 +33,7 @@ export interface Board {
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
-  traces?: (TraceWire | TracePolygon)[];
+  traces?: (TraceWire | TracePolygon | TraceRect)[];
   pads?: (SmdPad | ThtPad)[];
   model_transforms?: Record<string, Record<string, ModelTransform>>;
   silkscreen?: (SilkWire | SilkText)[];
@@ -63,6 +63,7 @@ export interface SilkWire {
   x2: number;
   y2: number;
   width: number;
+  curve?: number;
 }
 
 export interface SilkText {
@@ -77,6 +78,14 @@ export interface SilkText {
 export interface TracePolygon {
   kind: 'polygon' | 'polygon_bottom';
   vertices: number[][];
+}
+
+export interface TraceRect {
+  kind: 'rect' | 'rect_bottom';
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
 }
 
 export interface SmdPad {
@@ -104,7 +113,7 @@ export interface Board {
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
-  traces?: (TraceWire | TracePolygon)[];
+  traces?: (TraceWire | TracePolygon | TraceRect)[];
   pads?: (SmdPad | ThtPad)[];
 }
 
