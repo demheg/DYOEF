@@ -301,6 +301,8 @@ def main() -> None:
             if t["kind"] in ("wire", "wire_bottom", "rect", "rect_bottom"):
                 t["x1"], t["y1"] = round(t["x1"] - ox, 3), round(t["y1"] - oy, 3)
                 t["x2"], t["y2"] = round(t["x2"] - ox, 3), round(t["y2"] - oy, 3)
+            elif t["kind"] == "via":
+                t["x"], t["y"] = round(t["x"] - ox, 3), round(t["y"] - oy, 3)
             else:
                 t["vertices"] = [[round(x - ox, 3), round(y - oy, 3)] for x, y in t["vertices"]]
         for pd in pads:

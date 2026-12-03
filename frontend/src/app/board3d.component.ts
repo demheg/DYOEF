@@ -258,6 +258,24 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     const geoms: THREE.BufferGeometry[] = [];
     for (const t of this.board.traces ?? []) {
       const bottom = t.kind.endsWith('_bottom');
+      if (t.kind === 'via') {
+        const r = (t as any).drill / 2;
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(r, r * 1.6, 16),
+          new THREE.MeshBasicMaterial({ color: 0xc9a227 }),
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set((t as any).x, 0.06, -(t as any).y);
+        this.group.add(ring);
+        const hole = new THREE.Mesh(
+          new THREE.CircleGeometry(r * 0.9, 16),
+          new THREE.MeshBasicMaterial({ color: 0x111111 }),
+        );
+        hole.rotation.x = -Math.PI / 2;
+        hole.position.set((t as any).x, 0.07, -(t as any).y);
+        this.group.add(hole);
+        continue;
+      }
       if (t.kind === 'wire' || t.kind === 'wire_bottom') {
         const z = bottom ? -1.66 : 0.05;
         const dx = t.x2 - t.x1;

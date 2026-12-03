@@ -13456,6 +13456,139 @@
         ]
       },
       {
+        "kind": "via",
+        "x": 17.78,
+        "y": 8.89,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 8.89,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 7.62,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 17.78,
+        "y": 7.62,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 17.78,
+        "y": 10.16,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 10.16,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 17.78,
+        "y": 10.16,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 77.47,
+        "y": 28.448,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 78.74,
+        "y": 28.448,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 77.47,
+        "y": 28.448,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 76.2,
+        "y": 28.448,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 81.026,
+        "y": 26.543,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 73.914,
+        "y": 26.543,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 76.2,
+        "y": 28.448,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 77.47,
+        "y": 35.052,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 76.2,
+        "y": 35.052,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 78.74,
+        "y": 35.052,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 80.899,
+        "y": 36.83,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 73.914,
+        "y": 36.83,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
         "kind": "polygon_bottom",
         "vertices": [
           [
@@ -28497,6 +28630,181 @@
         ]
       },
       {
+        "kind": "via",
+        "x": 73.66,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 72.39,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 71.12,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 71.12,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 72.39,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 73.66,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 17.78,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 17.78,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 17.78,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
         "kind": "polygon_bottom",
         "vertices": [
           [
@@ -43504,6 +43812,181 @@
         ]
       },
       {
+        "kind": "via",
+        "x": 71.12,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 67.31,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 66.04,
+        "y": 39.37,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 66.04,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 67.31,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 71.12,
+        "y": 34.29,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 17.78,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 17.78,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 17.78,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
         "kind": "polygon_bottom",
         "vertices": [
           [
@@ -58409,6 +58892,181 @@
             -21.443
           ]
         ]
+      },
+      {
+        "kind": "via",
+        "x": 71.12,
+        "y": 38.1,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 38.1,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 38.1,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 67.31,
+        "y": 38.1,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 66.04,
+        "y": 38.1,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 66.04,
+        "y": 30.48,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 67.31,
+        "y": 30.48,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 30.48,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 30.48,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 71.12,
+        "y": 30.48,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 25.4,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 15.24,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 26.67,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
       },
       {
         "kind": "polygon_bottom",
@@ -73338,6 +73996,181 @@
         ]
       },
       {
+        "kind": "via",
+        "x": 21.59,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 21.59,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 21.59,
+        "y": 8.89,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 21.59,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 21.59,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 8.89,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 13.97,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 24.13,
+        "y": 8.89,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 64.77,
+        "y": 29.21,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 66.04,
+        "y": 29.21,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 67.31,
+        "y": 29.21,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 29.21,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 29.21,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 36.83,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 68.58,
+        "y": 36.83,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 67.31,
+        "y": 36.83,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 66.04,
+        "y": 36.83,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 64.77,
+        "y": 36.83,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
         "kind": "polygon_bottom",
         "vertices": [
           [
@@ -75440,6 +76273,286 @@
             43.18
           ]
         ]
+      },
+      {
+        "kind": "via",
+        "x": 18.06,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 20.6,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 18.06,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 20.6,
+        "y": 8.89,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 7.62,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 81.28,
+        "y": 30.46,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 81.28,
+        "y": 31.73,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 80.01,
+        "y": 32.5,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 80.01,
+        "y": 31.0,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 78.74,
+        "y": 31.75,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 78.74,
+        "y": 30.48,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 78.74,
+        "y": 33.02,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 81.28,
+        "y": 33.02,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 18.06,
+        "y": 7.62,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 20.6,
+        "y": 6.35,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 5.08,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 18.06,
+        "y": 5.08,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 20.6,
+        "y": 3.81,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 22.86,
+        "y": 2.54,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 18.06,
+        "y": 2.54,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 93.0,
+        "y": 62.0,
+        "drill": 4.5,
+        "diameter": 7.5
+      },
+      {
+        "kind": "via",
+        "x": 90.0,
+        "y": 62.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 96.0,
+        "y": 62.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 93.0,
+        "y": 65.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 93.0,
+        "y": 59.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 95.25,
+        "y": 60.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 90.75,
+        "y": 60.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 95.25,
+        "y": 64.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 90.75,
+        "y": 64.0,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 93.0,
+        "y": 4.85,
+        "drill": 4.5,
+        "diameter": 7.5
+      },
+      {
+        "kind": "via",
+        "x": 90.0,
+        "y": 4.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 96.0,
+        "y": 4.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 93.0,
+        "y": 7.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 93.0,
+        "y": 1.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 95.25,
+        "y": 2.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 90.75,
+        "y": 2.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 95.25,
+        "y": 6.85,
+        "drill": 0.5,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 90.75,
+        "y": 6.85,
+        "drill": 0.5,
+        "diameter": 0.0
       },
       {
         "kind": "polygon_bottom",
@@ -90735,6 +91848,76 @@
         ]
       },
       {
+        "kind": "via",
+        "x": 17.78,
+        "y": 8.89,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 8.89,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 7.62,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 17.78,
+        "y": 7.62,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 17.78,
+        "y": 10.16,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 10.16,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 19.05,
+        "y": 10.16,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 69.85,
+        "y": 31.75,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 71.12,
+        "y": 31.75,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
+        "kind": "via",
+        "x": 72.39,
+        "y": 31.75,
+        "drill": 0.5,
+        "diameter": 1.016
+      },
+      {
         "kind": "polygon_bottom",
         "vertices": [
           [
@@ -93054,6 +94237,104 @@
             13.97
           ]
         ]
+      },
+      {
+        "kind": "via",
+        "x": 14.605,
+        "y": 5.08,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 14.605,
+        "y": 3.81,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 14.605,
+        "y": 2.54,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 34.29,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 35.56,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 33.02,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 14.605,
+        "y": 12.7,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 14.605,
+        "y": 11.43,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 14.605,
+        "y": 10.16,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 33.02,
+        "y": 26.67,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 35.56,
+        "y": 26.67,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 34.29,
+        "y": 26.67,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 7.62,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
+      },
+      {
+        "kind": "via",
+        "x": 6.35,
+        "y": 16.51,
+        "drill": 0.6,
+        "diameter": 0.0
       },
       {
         "kind": "wire_bottom",

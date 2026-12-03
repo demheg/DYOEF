@@ -33,7 +33,7 @@ export interface Board {
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
-  traces?: (TraceWire | TracePolygon | TraceRect)[];
+  traces?: (TraceWire | TracePolygon | TraceRect | Via)[];
   pads?: (SmdPad | ThtPad)[];
   model_transforms?: Record<string, Record<string, ModelTransform>>;
   silkscreen?: (SilkWire | SilkText)[];
@@ -88,6 +88,14 @@ export interface TraceRect {
   y2: number;
 }
 
+export interface Via {
+  kind: 'via';
+  x: number;
+  y: number;
+  drill: number;
+  diameter: number;
+}
+
 export interface SmdPad {
   kind: 'smd';
   x: number;
@@ -113,7 +121,7 @@ export interface Board {
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
-  traces?: (TraceWire | TracePolygon | TraceRect)[];
+  traces?: (TraceWire | TracePolygon | TraceRect | Via)[];
   pads?: (SmdPad | ThtPad)[];
 }
 

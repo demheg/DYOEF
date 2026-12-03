@@ -165,6 +165,30 @@ def extract_traces_and_pads(path):
     except ImportError:
         pass  # shapely unavailable: keep the individual rectangles
 
+    # vias: plated through-holes on the board (only the <plain> section; the
+    # <signals> section references the same vias again)
+    for via in root.findall(".//via"):
+        traces.append({
+            "kind": "via",
+            "x": float(via.get("x")),
+            "y": float(via.get("y")),
+            "drill": float(via.get("drill")),
+            "diameter": float(via.get("diameter") or 0.0),
+        })
+    # the WE logo is a package element (copper pads/polygons)
+    for el in root.findall(".//element"):
+        if "LOGO" in (el.get("package") or "").upper():
+            pkg = root.find(f".//package[@name='{el.get('package')}']")
+            if pkg is not None:
+                for poly in pkg.findall(".//polygon"):
+                    traces.append({
+                        "kind": "polygon",
+                        "vertices": [
+                            (float(v.get("x")) + float(el.get("x")), float(v.get("y")) + float(el.get("y")))
+                            for v in poly.findall("vertex")
+                        ],
+                    })
+
     # bottom copper too (layer 16)
     for w in root.findall(".//wire[@layer='16']"):
         traces.append({
@@ -220,6 +244,20 @@ def extract_traces_and_pads(path):
             traces = [t for t in traces if t["kind"] not in ("rect", "rect_bottom")]
     except ImportError:
         pass  # shapely unavailable: keep the individual rectangles
+
+    # the WE logo is a package element (copper pads/polygons)
+    for el in root.findall(".//element"):
+        if "LOGO" in (el.get("package") or "").upper():
+            pkg = root.find(f".//package[@name='{el.get('package')}']")
+            if pkg is not None:
+                for poly in pkg.findall(".//polygon"):
+                    traces.append({
+                        "kind": "polygon",
+                        "vertices": [
+                            (float(v.get("x")) + float(el.get("x")), float(v.get("y")) + float(el.get("y")))
+                            for v in poly.findall("vertex")
+                        ],
+                    })
 
     # bottom copper too (layer 16)
     for w in root.findall(".//wire[@layer='16']"):
