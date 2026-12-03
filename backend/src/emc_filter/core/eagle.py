@@ -1,11 +1,9 @@
-"""Minimal reader for Autodesk EAGLE XML design files (.brd / .sch).
-
-Only what the tool needs: board outline + component placement from .brd, and
-the netlist (net name -> part pins) from .sch for topology validation.
-"""
+"""Readers for the public Autodesk EAGLE XML design files (.brd / .sch)."""
 
 from __future__ import annotations
 
+import math
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,11 +43,10 @@ def parse_brd(path: str | Path) -> BoardFile:
         )
         for e in root.findall("./drawing/board/elements/element")
     ]
-    # Board-level Dimension wires live in <plain>; package outlines do not.
     dimension = root.findall("./drawing/board/plain/wire[@layer='20']")
     xs = [float(w.get(attr, "0")) for w in dimension for attr in ("x1", "x2")]
     ys = [float(w.get(attr, "0")) for w in dimension for attr in ("y1", "y2")]
-    if not xs:  # fall back to component bounds
+    if not xs:
         xs = [e.x for e in elements] or [0.0]
         ys = [e.y for e in elements] or [0.0]
     ox, oy = min(xs), min(ys)
@@ -93,206 +90,242 @@ def parse_sch(path: str | Path) -> SchematicFile:
     nets: dict[str, list[tuple[str, str]]] = {}
     for net in root.findall(".//net"):
         name = net.get("name", "")
-        pins = [
-            (p.get("part", ""), p.get("pin", "")) for p in net.findall(".//pinref")
-        ]
+        pins = [(p.get("part", ""), p.get("pin", "")) for p in net.findall(".//pinref")]
         nets.setdefault(name, []).extend(pins)
     return SchematicFile(nets)
 
 
+def _rotation(rot: str | None) -> tuple[float, bool]:
+    match = re.fullmatch(r"(M?R)([-+]?\d+(?:\.\d+)?)", rot or "R0")
+    if not match:
+        raise ValueError(f"unsupported EAGLE rotation {rot!r}")
+    return float(match.group(2)), match.group(1).startswith("M")
+
+
 def _rotate(px: float, py: float, rot: str) -> tuple[float, float]:
-    """Rotate a package-local point by the EAGLE element rotation."""
-    if rot == "R90":
-        return -py, px
-    if rot == "R180":
-        return -px, -py
-    if rot == "R270":
-        return py, -px
-    return px, py
+    """Rotate a package-local point by an orthogonal EAGLE element rotation."""
+    angle, mirrored = _rotation(rot)
+    if mirrored:
+        px = -px
+    radians = math.radians(angle)
+    return px * math.cos(radians) - py * math.sin(radians), px * math.sin(radians) + py * math.cos(radians)
 
 
-def extract_traces_and_pads(path):
-    """Copper traces (layer 1 top) and all element pads from an EAGLE .brd file."""
+def _unit_mm(value: str) -> float:
+    match = re.fullmatch(r"([-+]?\d+(?:\.\d+)?)(mm|mil|in)?", value)
+    if not match:
+        raise ValueError(f"unsupported EAGLE design-rule unit {value!r}")
+    number = float(match.group(1))
+    unit = match.group(2) or "mm"
+    return number * {"mm": 1.0, "mil": 0.0254, "in": 25.4}[unit]
+
+
+def _auto_diameter(drill: float, rules: dict[str, str], kind: str, side: str) -> float:
+    if kind == "via":
+        ratio_name, min_name, max_name = "rvViaOuter", "rlMinViaOuter", "rlMaxViaOuter"
+    else:
+        ratio_name = f"rvPad{side}"
+        min_name, max_name = f"rlMinPad{side}", f"rlMaxPad{side}"
+    ratio = float(rules.get(ratio_name, "0.25"))
+    minimum = _unit_mm(rules.get(min_name, "0.2286"))
+    maximum = _unit_mm(rules.get(max_name, "0.508"))
+    restring = min(max(drill * ratio, minimum), maximum)
+    return drill + 2 * restring
+
+
+def _copper_kind(kind: str, layer: str) -> str:
+    return f"{kind}_bottom" if layer == "16" else kind
+
+
+def extract_board_graphics(path: str | Path, origin: tuple[float, float]) -> dict[str, list[dict]]:
+    """Extract visible board and package geometry without merging or redrawing it.
+
+    Coordinates are normalized to the Dimension outline's lower-left corner.
+    Package placement, mirroring, rotations, curved vertices and EAGLE's
+    design-rule-derived annular rings are resolved here. The returned records
+    retain their source layer and package so clients can apply the appropriate
+    copper, solder-mask or silkscreen appearance.
+    """
     root = ET.parse(path).getroot()
-    traces = []
-    for w in root.findall(".//wire[@layer='1']"):
-        traces.append({
-            "kind": "wire",
-            "x1": float(w.get("x1")), "y1": float(w.get("y1")),
-            "x2": float(w.get("x2")), "y2": float(w.get("y2")),
-            "width": float(w.get("width") or 0.254),
-        })
-    for poly in root.findall(".//polygon[@layer='1']"):
-        vertices = [
-            (float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")
-        ]
-        traces.append({"kind": "polygon", "vertices": vertices})
+    board = root.find("./drawing/board")
+    if board is None:
+        raise ValueError(f"not an EAGLE board: {path}")
+    ox, oy = origin
+    traces: list[dict] = []
+    pads: list[dict] = []
+    silkscreen: list[dict] = []
+    solder_mask: list[dict] = []
+    rules = {p.get("name", ""): p.get("value", "") for p in board.findall("./designrules/param")}
+    layers = {layer.get("number", ""): layer.get("name", "") for layer in root.findall("./drawing/layers/layer")}
+    print_names = {"tplace", "bplace", "tprint", "bprint", "customsilk"}
+    silk_layers = {number for number, name in layers.items() if name.lower() in print_names}
+    mirrored_layers = {"1": "16", "16": "1", "21": "22", "22": "21", "29": "30", "30": "29"}
 
-    # fine trace rectangles on the top layer (EAGLE <rectangle>)
-    for r in root.findall(".//rectangle[@layer='1']"):
-        traces.append({
-            "kind": "rect",
-            "x1": float(r.get("x1")), "y1": float(r.get("y1")),
-            "x2": float(r.get("x2")), "y2": float(r.get("y2")),
-        })
-    for r in root.findall(".//rectangle[@layer='16']"):
-        traces.append({
-            "kind": "rect_bottom",
-            "x1": float(r.get("x1")), "y1": float(r.get("y1")),
-            "x2": float(r.get("x2")), "y2": float(r.get("y2")),
-        })
+    def side(layer: str) -> str:
+        return "bottom" if layers.get(layer, "").lower() in {"bottom", "bplace", "bprint", "bstop"} else "top"
 
-    # merge the fine trace rectangles into solid copper polygons (EAGLE
-    # represents filled areas as many small rectangles; a union gives the
-    # actual solid pour instead of a hatch pattern)
-    try:
-        from shapely.geometry import box as _box
-        from shapely.ops import unary_union
+    def point(x: float, y: float, dx: float, dy: float, angle: float, mirrored: bool) -> tuple[float, float]:
+        if mirrored:
+            x = -x
+        radians = math.radians(angle)
+        return (
+            round(dx + x * math.cos(radians) - y * math.sin(radians) - ox, 6),
+            round(dy + x * math.sin(radians) + y * math.cos(radians) - oy, 6),
+        )
 
-        rects = [t for t in traces if t["kind"] in ("rect", "rect_bottom")]
-        if rects:
-            merged = unary_union([
-                _box(min(t["x1"], t["x2"]), min(t["y1"], t["y2"]),
-                     max(t["x1"], t["x2"]), max(t["y1"], t["y2"]))
-                for t in rects
-            ])
-            for geom in merged.geoms if hasattr(merged, "geoms") else [merged]:
-                traces.append({
-                    "kind": "polygon" if all(t["kind"] == "rect" for t in rects) else "polygon_bottom",
-                    "vertices": list(geom.exterior.coords),
-                })
-            traces = [t for t in traces if t["kind"] not in ("rect", "rect_bottom")]
-    except ImportError:
-        pass  # shapely unavailable: keep the individual rectangles
+    def emit(
+        element: ET.Element,
+        layer: str,
+        source: str,
+        dx: float = 0,
+        dy: float = 0,
+        angle: float = 0,
+        mirrored: bool = False,
+    ) -> None:
+        layer = mirrored_layers.get(layer, layer) if mirrored else layer
+        kind = element.tag
+        base: dict = {"layer": layer, "source": source, "side": side(layer)}
+        if kind == "wire":
+            x1, y1 = point(float(element.get("x1", "0")), float(element.get("y1", "0")), dx, dy, angle, mirrored)
+            x2, y2 = point(float(element.get("x2", "0")), float(element.get("y2", "0")), dx, dy, angle, mirrored)
+            curve = float(element.get("curve") or 0)
+            base.update(
+                x1=x1,
+                y1=y1,
+                x2=x2,
+                y2=y2,
+                width=float(element.get("width") or 0),
+                curve=-curve if mirrored else curve,
+                cap=element.get("cap", "round"),
+            )
+        elif kind == "polygon":
+            vertices = []
+            for vertex in element.findall("vertex"):
+                x, y = point(float(vertex.get("x", "0")), float(vertex.get("y", "0")), dx, dy, angle, mirrored)
+                curve = float(vertex.get("curve") or 0)
+                vertices.append([x, y, -curve if mirrored else curve])
+            base["vertices"] = vertices
+        elif kind == "rectangle":
+            x1, y1 = float(element.get("x1", "0")), float(element.get("y1", "0"))
+            x2, y2 = float(element.get("x2", "0")), float(element.get("y2", "0"))
+            cx, cy = point((x1 + x2) / 2, (y1 + y2) / 2, dx, dy, angle, mirrored)
+            local_angle = float(_rotation(element.get("rot"))[0])
+            base.update(
+                x1=(x1 - x2) / 2,
+                y1=(y1 - y2) / 2,
+                x2=(x2 - x1) / 2,
+                y2=(y2 - y1) / 2,
+                x=cx,
+                y=cy,
+                rot=angle + (-local_angle if mirrored else local_angle),
+            )
+            kind = "rect"
+        elif kind == "circle":
+            x, y = point(float(element.get("x", "0")), float(element.get("y", "0")), dx, dy, angle, mirrored)
+            base.update(x=x, y=y, radius=float(element.get("radius", "0")), width=float(element.get("width") or 0))
+        elif kind == "text":
+            content = (element.text or "").strip()
+            if not content:
+                return
+            x, y = point(float(element.get("x", "0")), float(element.get("y", "0")), dx, dy, angle, mirrored)
+            local_angle = float(_rotation(element.get("rot"))[0])
+            base.update(
+                text=content,
+                x=x,
+                y=y,
+                size=float(element.get("size") or 1),
+                rot=angle + (-local_angle if mirrored else local_angle),
+                align=element.get("align", "bottom-left"),
+                ratio=float(element.get("ratio") or 8),
+                mirrored=mirrored,
+            )
+        else:
+            return
 
-    # vias: plated through-holes on the board (only the <plain> section; the
-    # <signals> section references the same vias again)
-    for via in root.findall(".//via"):
-        traces.append({
-            "kind": "via",
-            "x": float(via.get("x")),
-            "y": float(via.get("y")),
-            "drill": float(via.get("drill")),
-            "diameter": float(via.get("diameter") or 0.0),
-        })
-    # the WE logo is a package element (copper pads/polygons)
-    for el in root.findall(".//element"):
-        if "LOGO" in (el.get("package") or "").upper():
-            pkg = root.find(f".//package[@name='{el.get('package')}']")
-            if pkg is not None:
-                for poly in pkg.findall(".//polygon"):
-                    traces.append({
-                        "kind": "polygon",
-                        "vertices": [
-                            (float(v.get("x")) + float(el.get("x")), float(v.get("y")) + float(el.get("y")))
-                            for v in poly.findall("vertex")
-                        ],
-                    })
+        base["kind"] = _copper_kind(kind, layer) if layer in {"1", "16"} else kind
+        if layer in {"1", "16"}:
+            traces.append(base)
+        elif layer in silk_layers:
+            silkscreen.append(base)
+        elif layer in {"29", "30"}:
+            solder_mask.append(base)
 
-    # bottom copper too (layer 16)
-    for w in root.findall(".//wire[@layer='16']"):
-        traces.append({
-            "kind": "wire_bottom",
-            "x1": float(w.get("x1")), "y1": float(w.get("y1")),
-            "x2": float(w.get("x2")), "y2": float(w.get("y2")),
-            "width": float(w.get("width") or 0.254),
-        })
-    for poly in root.findall(".//polygon[@layer='16']"):
-        traces.append({
-            "kind": "polygon_bottom",
-            "vertices": [(float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")],
-        })
+    def emit_container(container: ET.Element, source: str = "board", **transform) -> None:
+        for element in container:
+            layer = element.get("layer", "")
+            if layer in {"1", "16", "29", "30"} | silk_layers:
+                emit(element, layer, source, **transform)
 
-    # silkscreen: tPlace(21)/bPlace(22) and WE's tPrint(102)/bPrint(103)
-    silk = []
-    for layer in ("21", "22", "102", "103"):
-        for w in root.findall(f".//wire[@layer='{layer}']"):
-            silk.append({
-                "kind": "wire", "layer": layer,
-                "x1": float(w.get("x1")), "y1": float(w.get("y1")),
-                "x2": float(w.get("x2")), "y2": float(w.get("y2")),
-                "width": float(w.get("width") or 0.127),
-            })
-        for t in root.findall(f".//text[@layer='{layer}']"):
-            if not t.text:
-                continue
-            silk.append({
-                "kind": "text", "layer": layer, "text": t.text,
-                "x": float(t.get("x")), "y": float(t.get("y")),
-                "size": float(t.get("size") or 1.0),
-            })
+    emit_container(board.find("plain"))
+    for signal in board.findall("./signals/signal"):
+        emit_container(signal)
 
-    # merge the fine trace rectangles into solid copper polygons (EAGLE
-    # represents filled areas as many small rectangles; a union gives the
-    # actual solid pour instead of a hatch pattern)
-    try:
-        from shapely.geometry import box as _box
-        from shapely.ops import unary_union
+    for via in board.findall("./signals/signal/via"):
+        drill = float(via.get("drill", "0"))
+        diameter = float(via.get("diameter") or 0)
+        traces.append(
+            {
+                "kind": "via",
+                "layer": via.get("extent", "1-16"),
+                "source": "board",
+                "x": round(float(via.get("x", "0")) - ox, 6),
+                "y": round(float(via.get("y", "0")) - oy, 6),
+                "drill": drill,
+                "diameter": diameter or _auto_diameter(drill, rules, "via", "Top"),
+                "shape": via.get("shape", "round"),
+            }
+        )
 
-        rects = [t for t in traces if t["kind"] in ("rect", "rect_bottom")]
-        if rects:
-            merged = unary_union([
-                _box(min(t["x1"], t["x2"]), min(t["y1"], t["y2"]),
-                     max(t["x1"], t["x2"]), max(t["y1"], t["y2"]))
-                for t in rects
-            ])
-            for geom in merged.geoms if hasattr(merged, "geoms") else [merged]:
-                traces.append({
-                    "kind": "polygon" if all(t["kind"] == "rect" for t in rects) else "polygon_bottom",
-                    "vertices": list(geom.exterior.coords),
-                })
-            traces = [t for t in traces if t["kind"] not in ("rect", "rect_bottom")]
-    except ImportError:
-        pass  # shapely unavailable: keep the individual rectangles
-
-    # the WE logo is a package element (copper pads/polygons)
-    for el in root.findall(".//element"):
-        if "LOGO" in (el.get("package") or "").upper():
-            pkg = root.find(f".//package[@name='{el.get('package')}']")
-            if pkg is not None:
-                for poly in pkg.findall(".//polygon"):
-                    traces.append({
-                        "kind": "polygon",
-                        "vertices": [
-                            (float(v.get("x")) + float(el.get("x")), float(v.get("y")) + float(el.get("y")))
-                            for v in poly.findall("vertex")
-                        ],
-                    })
-
-    # bottom copper too (layer 16)
-    for w in root.findall(".//wire[@layer='16']"):
-        traces.append({
-            "kind": "wire_bottom",
-            "x1": float(w.get("x1")), "y1": float(w.get("y1")),
-            "x2": float(w.get("x2")), "y2": float(w.get("y2")),
-            "width": float(w.get("width") or 0.254),
-        })
-    for poly in root.findall(".//polygon[@layer='16']"):
-        traces.append({
-            "kind": "polygon_bottom",
-            "vertices": [(float(v.get("x")), float(v.get("y"))) for v in poly.findall("vertex")],
-        })
-
-    packages = {p.get("name"): p for p in root.findall(".//package")}
-    pads = []
-    for el in root.findall(".//element"):
-        pkg = packages.get(el.get("package", ""))
-        if pkg is None:
+    packages = {p.get("name"): p for p in board.findall("./libraries/library/packages/package")}
+    for placed in board.findall("./elements/element"):
+        package = packages.get(placed.get("package", ""))
+        if package is None:
             continue
-        ex, ey, rot = float(el.get("x")), float(el.get("y")), el.get("rot", "R0")
-        for smd in pkg.findall(".//smd"):
-            px, py = _rotate(float(smd.get("x")), float(smd.get("y")), rot)
-            pads.append({
-                "kind": "smd", "x": ex + px, "y": ey + py,
-                "dx": float(smd.get("dx")), "dy": float(smd.get("dy")),
-            })
-        for pad in pkg.findall(".//pad"):
-            px, py = _rotate(float(pad.get("x")), float(pad.get("y")), rot)
-            pads.append({
-                "kind": "tht", "x": ex + px, "y": ey + py,
-                "drill": float(pad.get("drill")),
-            })
-    return traces, pads
+        angle, mirrored = _rotation(placed.get("rot"))
+        dx, dy = float(placed.get("x", "0")), float(placed.get("y", "0"))
+        source = package.get("name", "")
+        emit_container(package, source, dx=dx, dy=dy, angle=angle, mirrored=mirrored)
+
+        for smd in package.findall("smd"):
+            x, y = point(float(smd.get("x", "0")), float(smd.get("y", "0")), dx, dy, angle, mirrored)
+            source_layer = smd.get("layer", "1")
+            layer = mirrored_layers.get(source_layer, source_layer) if mirrored else source_layer
+            local_angle = float(_rotation(smd.get("rot"))[0])
+            pads.append(
+                {
+                    "kind": "smd",
+                    "layer": layer,
+                    "source": source,
+                    "side": side(layer),
+                    "name": smd.get("name", ""),
+                    "x": x,
+                    "y": y,
+                    "dx": float(smd.get("dx", "0")),
+                    "dy": float(smd.get("dy", "0")),
+                    "rot": angle + (-local_angle if mirrored else local_angle),
+                    "roundness": float(smd.get("roundness") or 0),
+                }
+            )
+        for pad in package.findall("pad"):
+            x, y = point(float(pad.get("x", "0")), float(pad.get("y", "0")), dx, dy, angle, mirrored)
+            drill = float(pad.get("drill", "0"))
+            diameter = float(pad.get("diameter") or 0)
+            local_angle = float(_rotation(pad.get("rot"))[0])
+            pads.append(
+                {
+                    "kind": "tht",
+                    "layer": "1-16",
+                    "source": source,
+                    "name": pad.get("name", ""),
+                    "x": x,
+                    "y": y,
+                    "drill": drill,
+                    "diameter": diameter or _auto_diameter(drill, rules, "pad", "Top"),
+                    "shape": pad.get("shape", "round"),
+                    "rot": angle + (-local_angle if mirrored else local_angle),
+                }
+            )
+    return {"traces": traces, "pads": pads, "silkscreen": silkscreen, "solder_mask": solder_mask}
 
 
 def register_footprint_to_board(kicad_pads, eagle_pads):
@@ -324,7 +357,6 @@ def register_footprint_to_board(kicad_pads, eagle_pads):
         )
 
     def error(rotated):
-        # optimal translation = difference of centroids
         cxk, cyk = centroid(rotated)
         cxe, cye = centroid(eagle_pads)
         tx, ty = cxe - cxk, cye - cyk

@@ -23,9 +23,7 @@ def cmc_entry(inductance=10e-3, dcr=0.1, cw=0.0, k=0.999):
 
 
 def cap_entry(c=100e-9, esr=0.0, esl=0.0):
-    return LibraryEntry(
-        "test-cap", "capacitor", CapacitorPart("000000000000", "WCAP-FTX2", "X2", c, esr, esl)
-    )
+    return LibraryEntry("test-cap", "capacitor", CapacitorPart("000000000000", "WCAP-FTX2", "X2", c, esr, esl))
 
 
 def test_all_boards_build_empty():
@@ -38,14 +36,20 @@ def test_real_board_outlines_match_board_extents():
     for board in BOARDS:
         if not board.outline:
             continue
-        xs, ys = zip(*board.outline)
+        xs, ys = zip(*board.outline, strict=False)
         assert min(xs) == pytest.approx(0)
         assert min(ys) == pytest.approx(0)
         assert max(xs) == pytest.approx(board.size_mm[0])
         assert max(ys) == pytest.approx(board.size_mm[1])
         for item in board.silkscreen:
-            item_x = (item["x1"], item["x2"]) if item["kind"] == "wire" else (item["x"],)
-            item_y = (item["y1"], item["y2"]) if item["kind"] == "wire" else (item["y"],)
+            if "vertices" in item:
+                item_x, item_y = zip(*(vertex[:2] for vertex in item["vertices"]), strict=False)
+            elif item["kind"] == "wire":
+                item_x = (item["x1"], item["x2"])
+                item_y = (item["y1"], item["y2"])
+            else:
+                item_x = (item["x"],)
+                item_y = (item["y"],)
             assert all(0 <= x <= board.size_mm[0] for x in item_x)
             assert all(0 <= y <= board.size_mm[1] for y in item_y)
 
@@ -57,9 +61,7 @@ def test_unknown_board_raises():
 
 def test_incomplete_capacitor_data_raises():
     board = get_board("7449981")
-    bad = LibraryEntry(
-        "bad-cap", "capacitor", CapacitorPart(None, "WCAP-FTX2", "X2", None)
-    )
+    bad = LibraryEntry("bad-cap", "capacitor", CapacitorPart(None, "WCAP-FTX2", "X2", None))
     with pytest.raises(IncompletePartDataError):
         board.build({"CX1": bad})
 
@@ -121,12 +123,8 @@ def test_diff_choke_variant_of_7449983():
     board = get_board("7449983")
     assignment = {
         "CMC1": cmc_entry(),
-        "L1": LibraryEntry(
-            "d1", "diff_choke", DiffChokePart(None, "WE-PD", 22e-6, 0.05, 2.0)
-        ),
-        "L2": LibraryEntry(
-            "d2", "diff_choke", DiffChokePart(None, "WE-PD", 22e-6, 0.05, 2.0)
-        ),
+        "L1": LibraryEntry("d1", "diff_choke", DiffChokePart(None, "WE-PD", 22e-6, 0.05, 2.0)),
+        "L2": LibraryEntry("d2", "diff_choke", DiffChokePart(None, "WE-PD", 22e-6, 0.05, 2.0)),
     }
     sweep = simulate(board, assignment, SimConditions(f_start_hz=1e5, f_stop=1e8, points=11))
     assert all(math.isfinite(p.insertion_loss_db) for p in sweep)

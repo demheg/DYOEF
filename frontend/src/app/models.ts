@@ -22,6 +22,101 @@ export interface BoardLayout {
   rot?: string;
 }
 
+export interface EagleElement {
+  kind: string;
+  layer: string;
+  source: string;
+  side?: 'top' | 'bottom';
+}
+
+export interface EagleWire extends EagleElement {
+  kind: 'wire' | 'wire_bottom';
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  width: number;
+  curve: number;
+  cap: 'round' | 'flat';
+}
+
+export interface EaglePolygon extends EagleElement {
+  kind: 'polygon' | 'polygon_bottom';
+  vertices: number[][];
+  holes?: number[][][];
+}
+
+export interface EagleRect extends EagleElement {
+  kind: 'rect' | 'rect_bottom';
+  x: number;
+  y: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  rot: number;
+}
+
+export interface EagleCircle extends EagleElement {
+  kind: 'circle' | 'circle_bottom';
+  x: number;
+  y: number;
+  radius: number;
+  width: number;
+}
+
+export interface EagleText extends EagleElement {
+  kind: 'text' | 'text_bottom';
+  text: string;
+  x: number;
+  y: number;
+  size: number;
+  rot: number;
+  align: string;
+  ratio: number;
+  mirrored: boolean;
+}
+
+export interface Via extends EagleElement {
+  kind: 'via';
+  x: number;
+  y: number;
+  drill: number;
+  diameter: number;
+  shape: string;
+}
+
+export interface SmdPad extends EagleElement {
+  kind: 'smd';
+  name: string;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  rot: number;
+  roundness: number;
+}
+
+export interface ThtPad extends EagleElement {
+  kind: 'tht';
+  name: string;
+  x: number;
+  y: number;
+  drill: number;
+  diameter: number;
+  shape: string;
+  rot: number;
+}
+
+export type EagleGraphic = EagleWire | EaglePolygon | EagleRect | EagleCircle | EagleText;
+export type BoardTrace = EagleGraphic | Via;
+
+export interface BoardHole {
+  x: number;
+  y: number;
+  drill: number;
+}
+
 export interface Board {
   order_code: string;
   name: string;
@@ -33,96 +128,11 @@ export interface Board {
   layout: BoardLayout[];
   slots: Slot[];
   holes?: BoardHole[];
-  traces?: (TraceWire | TracePolygon | TraceRect | Via)[];
+  traces?: BoardTrace[];
   pads?: (SmdPad | ThtPad)[];
   model_transforms?: Record<string, Record<string, ModelTransform>>;
-  silkscreen?: (SilkWire | SilkText)[];
-}
-
-export interface BoardHole {
-  x: number;
-  y: number;
-  drill: number;
-}
-
-export interface TraceWire {
-  kind: 'wire' | 'wire_bottom';
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  width: number;
-  curve?: number;
-}
-
-export interface SilkWire {
-  kind: 'wire';
-  layer: string;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  width: number;
-  curve?: number;
-}
-
-export interface SilkText {
-  kind: 'text';
-  layer: string;
-  text: string;
-  x: number;
-  y: number;
-  size: number;
-}
-
-export interface TracePolygon {
-  kind: 'polygon' | 'polygon_bottom';
-  vertices: number[][];
-}
-
-export interface TraceRect {
-  kind: 'rect' | 'rect_bottom';
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-
-export interface Via {
-  kind: 'via';
-  x: number;
-  y: number;
-  drill: number;
-  diameter: number;
-}
-
-export interface SmdPad {
-  kind: 'smd';
-  x: number;
-  y: number;
-  dx: number;
-  dy: number;
-}
-
-export interface ThtPad {
-  kind: 'tht';
-  x: number;
-  y: number;
-  drill: number;
-}
-
-export interface Board {
-  order_code: string;
-  name: string;
-  description: string;
-  voltage_rating: string;
-  mounting: string;
-  size_mm: number[];
-  layout: BoardLayout[];
-  slots: Slot[];
-  holes?: BoardHole[];
-  traces?: (TraceWire | TracePolygon | TraceRect | Via)[];
-  pads?: (SmdPad | ThtPad)[];
+  silkscreen?: EagleGraphic[];
+  solder_mask?: EagleGraphic[];
 }
 
 export interface ComponentEntry {
@@ -179,7 +189,10 @@ export type SpiceSimulator = 'ltspice' | 'qspice' | 'ngspice';
 
 export function formatEng(v: number, unit: string): string {
   const scales: [number, string][] = [
-    [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'],
+    [1e-3, 'm'],
+    [1e-6, 'µ'],
+    [1e-9, 'n'],
+    [1e-12, 'p'],
   ];
   if (Math.abs(v) >= 1) return `${+v.toPrecision(3)} ${unit}`;
   for (const [s, prefix] of scales) {

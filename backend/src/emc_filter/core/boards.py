@@ -86,6 +86,7 @@ class Board:
     pads: tuple = ()
     model_transforms: dict = dataclasses.field(default_factory=dict)
     silkscreen: tuple = ()
+    solder_mask: tuple = ()
 
     def slot(self, slot_id: str) -> Slot:
         for s in self.slots:
@@ -494,6 +495,7 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             traces=tuple(data.get("traces", [])),
             pads=tuple(data.get("pads", [])),
             silkscreen=tuple(data.get("silkscreen", [])),
+            solder_mask=tuple(data.get("solder_mask", [])),
             model_transforms={
                 s: {
                     **({"__default": v["model_transform"]} if "model_transform" in v else {}),
