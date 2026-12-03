@@ -28,6 +28,34 @@ def test_slots_carry_allowed_series():
     assert fi["allowed_series"] == ["WE-FI"]
 
 
+def test_every_selectable_we_part_has_a_verified_registration():
+    boards = client.get("/api/boards").json()
+    components = {c["part_id"]: c for c in client.get("/api/components").json()}
+    checked = 0
+    for board in boards:
+        for slot in board["slots"]:
+            for part_id in slot["allowed_part_ids"]:
+                if not components[part_id].get("footprint"):
+                    continue
+                transform = board["model_transforms"][slot["slot_id"]][part_id]
+                assert transform["eagle_element"]
+                assert transform["placement_rot"] is not None
+                tolerance = 0.35 if transform["mounting"] == "smd" else 0.025
+                assert transform["registration_error_mm"] <= tolerance
+                checked += 1
+    assert checked == 206
+
+
+def test_incompatible_through_hole_parts_are_not_selectable():
+    boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
+    cx1 = next(s for s in boards["7449984"]["slots"] if s["slot_id"] == "CX1")
+    assert "wcap-ftx2-890324022007" not in cx1["allowed_part_ids"]
+    assert len(cx1["allowed_part_ids"]) == 2
+    cmc = next(s for s in boards["7449982"]["slots"] if s["slot_id"] == "CMC")
+    assert "we-cmb-10m-2a" not in cmc["allowed_part_ids"]
+    assert "we-cmb-20m-2a" in cmc["allowed_part_ids"]
+
+
 def test_new_series_models_flatten_to_literal_values():
     for lib, name in (
         ("WE-UCF.lib", "1712_744290121_0.12m"),
@@ -42,14 +70,31 @@ def test_new_series_models_flatten_to_literal_values():
 @pytest.mark.parametrize(
     "board, assignment",
     [
-        ("7449982", {"CMC": "we-cmb-10m-2a", "L1": "we-fi-7447053", "L2": "we-fi-7447053",
-                     "CX": "wcap-ftx2-890324023025"}),
-        ("7449983", {"CMC1": "we-ucf-744290121", "CMC2": "we-ucf-744290321",
-                     "CX1": "wcap-csgp-885012208087", "CX4": "wcap-csgp-885012210031",
-                     "CY1": "wcap-cssa-8853522130151", "CY2": "wcap-cssa-8853522130151"}),
+        (
+            "7449982",
+            {"CMC": "we-cmb-10m-2a", "L1": "we-fi-7447053", "L2": "we-fi-7447053", "CX": "wcap-ftx2-890324023025"},
+        ),
+        (
+            "7449983",
+            {
+                "CMC1": "we-ucf-744290121",
+                "CMC2": "we-ucf-744290321",
+                "CX1": "wcap-csgp-885012208087",
+                "CX4": "wcap-csgp-885012210031",
+                "CY1": "wcap-cssa-8853522130151",
+                "CY2": "wcap-cssa-8853522130151",
+            },
+        ),
         # differential chokes instead of the second CMC (genuine bead models)
-        ("7449983", {"CMC1": "we-ucf-744290121", "L1": "we-pbf-7427932", "L2": "we-pbf-7427932",
-                     "CX1": "wcap-csgp-885012208087"}),
+        (
+            "7449983",
+            {
+                "CMC1": "we-ucf-744290121",
+                "L1": "we-pbf-7427932",
+                "L2": "we-pbf-7427932",
+                "CX1": "wcap-csgp-885012208087",
+            },
+        ),
     ],
 )
 def test_simulate_with_new_series(board, assignment):

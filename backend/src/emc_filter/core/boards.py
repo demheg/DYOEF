@@ -61,6 +61,8 @@ class Slot:
     allowed_series: tuple[str, ...] | None = None
     # size restriction per board variant (order-code prefixes)
     allowed_order_prefixes: tuple[str, ...] | None = None
+    # exact per-part mechanical compatibility from the EAGLE land patterns
+    allowed_part_ids: tuple[str, ...] | None = None
     # slots that are always populated with a fixed part (e.g. the fuse holder
     # on 7449984) cannot be changed or depopulated in the UI
     fixed_part: str | None = None
@@ -120,20 +122,22 @@ def _cap(entry: LibraryEntry | None, n1: str, n2: str, ref: str) -> list[Element
         except (KeyError, FileNotFoundError):
             pass  # fall through to the lumped model
     if part.capacitance_f is None:
-        raise IncompletePartDataError(
-            f"{entry.part_id}: capacitance not yet extracted from public datasheet"
-        )
+        raise IncompletePartDataError(f"{entry.part_id}: capacitance not yet extracted from public datasheet")
     return [
         Capacitor(
-            n1, n2, part.capacitance_f, part.esr_ohm, part.esl_h,
-            ref=ref, spice_model=part.spice_model or "", spice_lib=part.spice_lib or "",
+            n1,
+            n2,
+            part.capacitance_f,
+            part.esr_ohm,
+            part.esl_h,
+            ref=ref,
+            spice_model=part.spice_model or "",
+            spice_lib=part.spice_lib or "",
         )
     ]
 
 
-def _cmc(
-    entry: LibraryEntry | None, in1: str, in2: str, out1: str, out2: str, ref: str
-) -> list[Element]:
+def _cmc(entry: LibraryEntry | None, in1: str, in2: str, out1: str, out2: str, ref: str) -> list[Element]:
     if entry is None:
         # unpopulated CMC footprint is jumpered: both windings shorted
         return [
@@ -146,9 +150,7 @@ def _cmc(
     if part.spice_model and part.spice_lib:
         try:
             # WE CMC pin order: 1 2 3 4 = winding1 in/out, winding2 in/out
-            return [
-                we_model_element(part.spice_lib, part.spice_model, [in1, out1, in2, out2], ref)
-            ]
+            return [we_model_element(part.spice_lib, part.spice_model, [in1, out1, in2, out2], ref)]
         except (KeyError, FileNotFoundError):
             pass  # fall through to the lumped model
     return [
@@ -315,14 +317,7 @@ _BUILDERS = {
 BOARDS: tuple[Board, ...] = (
     Board(
         order_code="7449981",
-        layout=(
-            ("R", 15, 20),
-            ("CX1", 30, 20),
-            ("CMC", 50, 35),
-            ("CX2", 72, 20),
-            ("CY1", 86, 20),
-            ("CY2", 86, 50)
-        ),
+        layout=(("R", 15, 20), ("CX1", 30, 20), ("CMC", 50, 35), ("CX2", 72, 20), ("CY1", 86, 20), ("CY2", 86, 50)),
         name="Evaluation Board Line Filter",
         description=(
             "Classic AC line filter: discharge resistor and X capacitor at the input, "
@@ -348,7 +343,7 @@ BOARDS: tuple[Board, ...] = (
             ("CY1", 58, 20),
             ("CY2", 58, 50),
             ("L1", 76, 20),
-            ("L2", 76, 50)
+            ("L2", 76, 50),
         ),
         name="Evaluation Board Differential Filter",
         description=(
@@ -379,7 +374,7 @@ BOARDS: tuple[Board, ...] = (
             ("CMC2", 78, 35),
             ("L1", 78, 20),
             ("L2", 78, 50),
-            ("CX4", 92, 20)
+            ("CX4", 92, 20),
         ),
         name="Evaluation Board DC 2stepCMC Filter",
         description=(
@@ -411,7 +406,7 @@ BOARDS: tuple[Board, ...] = (
             ("CMC", 55, 35),
             ("CX2", 75, 20),
             ("CY1", 88, 20),
-            ("CY2", 88, 50)
+            ("CY2", 88, 50),
         ),
         name="Evaluation Board Multiple Line Filter",
         description=(
@@ -454,8 +449,14 @@ BOARDS = BOARDS + tuple(
         slots=(
             Slot("R", "resistor", "Discharge resistor"),
             Slot("CX", "x_cap", "X capacitor (input)", allowed_series=("WCAP-FTX2",)),
-            Slot("CMC", "cmc", "Common mode choke", optional=False,
-                 allowed_series=series, allowed_order_prefixes=prefixes),
+            Slot(
+                "CMC",
+                "cmc",
+                "Common mode choke",
+                optional=False,
+                allowed_series=series,
+                allowed_order_prefixes=prefixes,
+            ),
             Slot("CY1", "y_cap", "Y capacitor (L-PE)", allowed_series=("WCAP-CSSA",)),
             Slot("CY2", "y_cap", "Y capacitor (N-PE)", allowed_series=("WCAP-CSSA",)),
         ),
@@ -474,9 +475,7 @@ def get_board(order_code: str) -> Board:
 def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
     """Replace reference layouts with the real EAGLE placements where available."""
     try:
-        raw = json.loads(
-            resources.files("emc_filter").joinpath("data/layouts.json").read_text()
-        )
+        raw = json.loads(resources.files("emc_filter").joinpath("data/layouts.json").read_text())
     except FileNotFoundError:
         return boards
     out = []
@@ -496,6 +495,17 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             pads=tuple(data.get("pads", [])),
             silkscreen=tuple(data.get("silkscreen", [])),
             solder_mask=tuple(data.get("solder_mask", [])),
+            slots=tuple(
+                dataclasses.replace(
+                    slot,
+                    allowed_part_ids=(
+                        tuple(data["slots"][slot.slot_id]["compatible_parts"])
+                        if "compatible_parts" in data["slots"][slot.slot_id]
+                        else slot.allowed_part_ids
+                    ),
+                )
+                for slot in b.slots
+            ),
             model_transforms={
                 s: {
                     **({"__default": v["model_transform"]} if "model_transform" in v else {}),
@@ -506,6 +516,7 @@ def _apply_real_layouts(boards: tuple[Board, ...]) -> tuple[Board, ...]:
         )
         out.append(b)
     return tuple(out)
+
 
 BOARDS = _apply_real_layouts(BOARDS)
 
@@ -545,9 +556,7 @@ def _apply_series_policy(boards: tuple[Board, ...]) -> tuple[Board, ...]:
             dataclasses.replace(
                 b,
                 slots=tuple(
-                    dataclasses.replace(
-                        slot, allowed_series=policy.get(slot.kind, slot.allowed_series)
-                    )
+                    dataclasses.replace(slot, allowed_series=policy.get(slot.kind, slot.allowed_series))
                     for slot in b.slots
                 ),
             )

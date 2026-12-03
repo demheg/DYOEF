@@ -52,6 +52,17 @@ describe('App', () => {
     expect(groups[1].label).toBe('WE-LF');
   });
 
+  it('filters parts by exact mechanical compatibility', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.components.set([
+      { part_id: 'fits', kind: 'cmc', series: 'WE-CMB' } as any,
+      { part_id: 'wrong-pitch', kind: 'cmc', series: 'WE-CMB' } as any,
+    ]);
+    const parts = app.compatibleParts('cmc', null, null, ['fits']);
+    expect(parts.map((part) => part.part_id)).toEqual(['fits']);
+  });
+
   it('shows the selected series and part number beside the schematic symbol', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

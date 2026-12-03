@@ -18,9 +18,19 @@
     />
     @if (board()) {
       <div class="exports">
-        <p-button label="LTspice" size="small" [outlined]="true" (onClick)="exportSpice('ltspice')" />
+        <p-button
+          label="LTspice"
+          size="small"
+          [outlined]="true"
+          (onClick)="exportSpice('ltspice')"
+        />
         <p-button label="QSPICE" size="small" [outlined]="true" (onClick)="exportSpice('qspice')" />
-        <p-button label="ngspice" size="small" [outlined]="true" (onClick)="exportSpice('ngspice')" />
+        <p-button
+          label="ngspice"
+          size="small"
+          [outlined]="true"
+          (onClick)="exportSpice('ngspice')"
+        />
         <p-button label="KiCad" size="small" [outlined]="true" (onClick)="exportKicad()" />
         <p-button label="Summary PDF" size="small" (onClick)="exportSummary()" />
       </div>
@@ -30,10 +40,52 @@
   @if (board(); as b) {
     <section class="conditions">
       <span class="section-title">Operating conditions</span>
-      <label>Source Z<input class="cond-input" type="number" min="0.1" step="any" [(ngModel)]="conditions.z_source_ohm" (ngModelChange)="refresh()" /> &Omega;</label>
-      <label>Load Z<input class="cond-input" type="number" min="0.1" step="any" [(ngModel)]="conditions.z_load_ohm" (ngModelChange)="refresh()" /> &Omega;</label>
-      <label>from <input class="cond-input wide" type="number" min="1" step="any" [(ngModel)]="conditions.f_start_hz" (ngModelChange)="refresh()" /> Hz</label>
-      <label>to <input class="cond-input wide" type="number" min="1" step="any" [(ngModel)]="conditions.f_stop" (ngModelChange)="refresh()" /> Hz</label>
+      <label
+        >Source Z<input
+          class="cond-input"
+          type="number"
+          min="0.1"
+          step="any"
+          [(ngModel)]="conditions.z_source_ohm"
+          (ngModelChange)="refresh()"
+        />
+        &Omega;</label
+      >
+      <label
+        >Load Z<input
+          class="cond-input"
+          type="number"
+          min="0.1"
+          step="any"
+          [(ngModel)]="conditions.z_load_ohm"
+          (ngModelChange)="refresh()"
+        />
+        &Omega;</label
+      >
+      <label
+        >from
+        <input
+          class="cond-input wide"
+          type="number"
+          min="1"
+          step="any"
+          [(ngModel)]="conditions.f_start_hz"
+          (ngModelChange)="refresh()"
+        />
+        Hz</label
+      >
+      <label
+        >to
+        <input
+          class="cond-input wide"
+          type="number"
+          min="1"
+          step="any"
+          [(ngModel)]="conditions.f_stop"
+          (ngModelChange)="refresh()"
+        />
+        Hz</label
+      >
       <span class="spacer"></span>
       <p-tag [value]="b.voltage_rating" severity="info" />
       <p-tag [value]="b.mounting" severity="secondary" />
@@ -45,13 +97,14 @@
 
     <main class="workspace">
       <section class="card visual">
-        <div class="card-head"><h2>{{ b.name }}</h2></div>
+        <div class="card-head">
+          <h2>{{ b.name }}</h2>
+        </div>
         <div class="visual-body">
           <div #schematicHost class="schematic-host" [innerHTML]="schematic()"></div>
           <app-board3d [board]="b" [assignment]="assignment()" [components]="components()" />
         </div>
       </section>
-
 
       <div class="right-col">
         <section class="card results">
@@ -77,20 +130,46 @@
               <span class="k">Series</span><span>{{ p.series }}</span>
               <span class="k">Order code</span><span class="mono">{{ p.order_code ?? 'n/a' }}</span>
               <span class="k">Value</span><span>{{ formatValue(p) }}</span>
-              @if (p.dcr_ohm) {<span class="k">DCR</span><span>{{ p.dcr_ohm }} &Omega;</span>}
-              @if (p.esr_ohm) {<span class="k">ESR</span><span>{{ p.esr_ohm }} &Omega;</span>}
-              @if (p.esl_h) {<span class="k">ESL</span><span>{{ formatEng(p.esl_h, 'H') }}</span>}
-              @if (p.rated_current_a) {<span class="k">Rated current</span><span>{{ p.rated_current_a }} A</span>}
-              @if (p.rated_voltage_v) {<span class="k">Rated voltage</span><span>{{ p.rated_voltage_v }}</span>}
-              @if (p.safety_class) {<span class="k">Safety class</span><span>{{ p.safety_class }}</span>}
-              @if (p.dims_mm) {<span class="k">Size (LxWxH)</span><span>{{ p.dims_mm[0] }} x {{ p.dims_mm[1] }} x {{ p.dims_mm[2] }} mm</span>}
-              @if (p.footprint) {<span class="k">Footprint</span><span class="mono small">{{ p.footprint }}</span>}
+              @if (p.dcr_ohm) {
+                <span class="k">DCR</span><span>{{ p.dcr_ohm }} &Omega;</span>
+              }
+              @if (p.esr_ohm) {
+                <span class="k">ESR</span><span>{{ p.esr_ohm }} &Omega;</span>
+              }
+              @if (p.esl_h) {
+                <span class="k">ESL</span><span>{{ formatEng(p.esl_h, 'H') }}</span>
+              }
+              @if (p.rated_current_a) {
+                <span class="k">Rated current</span><span>{{ p.rated_current_a }} A</span>
+              }
+              @if (p.rated_voltage_v) {
+                <span class="k">Rated voltage</span><span>{{ p.rated_voltage_v }}</span>
+              }
+              @if (p.safety_class) {
+                <span class="k">Safety class</span><span>{{ p.safety_class }}</span>
+              }
+              @if (p.dims_mm) {
+                <span class="k">Size (LxWxH)</span
+                ><span>{{ p.dims_mm[0] }} x {{ p.dims_mm[1] }} x {{ p.dims_mm[2] }} mm</span>
+              }
+              @if (p.footprint) {
+                <span class="k">Footprint</span><span class="mono small">{{ p.footprint }}</span>
+              }
             </div>
             @if (p.order_code) {
-              <a class="datasheet" [href]="'https://www.we-online.com/components/products/datasheet/' + p.order_code + '.pdf'" target="_blank">Datasheet (we-online.com)</a>
+              <a
+                class="datasheet"
+                [href]="
+                  'https://www.we-online.com/components/products/datasheet/' + p.order_code + '.pdf'
+                "
+                target="_blank"
+                >Datasheet (we-online.com)</a
+              >
             }
           } @else {
-            <p class="hint-line">Select a component slot to see ratings, parasitics and footprint.</p>
+            <p class="hint-line">
+              Select a component slot to see ratings, parasitics and footprint.
+            </p>
           }
         </section>
       </div>
@@ -117,8 +196,20 @@
               <img class="series-thumb" src="assets/series/generic.svg" alt="not populated" />
               <span>Not populated (depopulate slot)</span>
             </button>
-            @for (g of groupedOptions(slotKind(ms), allowedSeries(ms), allowedPrefixes(ms)); track g.label) {
-              <button class="series-row" [class.active]="menuSeries() === g.label" (click)="menuSeries.set(g.label)">
+            @for (
+              g of groupedOptions(
+                slotKind(ms),
+                allowedSeries(ms),
+                allowedPrefixes(ms),
+                allowedPartIds(ms)
+              );
+              track g.label
+            ) {
+              <button
+                class="series-row"
+                [class.active]="menuSeries() === g.label"
+                (click)="menuSeries.set(g.label)"
+              >
                 <img class="series-thumb" [src]="seriesImage(g.label)" [alt]="g.label" />
                 <span class="series-name">{{ g.label }} {{ seriesKindLabel(ms) }}</span>
                 <span class="chevron">&#8250;</span>

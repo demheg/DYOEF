@@ -27,7 +27,7 @@ describe('3D model footprint orientation', () => {
     });
   });
 
-  it('uses registration only for position, not for model orientation', () => {
+  it('keeps the EAGLE placement rotation for legacy registrations', () => {
     expect(resolveModelTransform(board, 'registered', 'part', layout)).toEqual({
       rot: 270,
       tx: 8,
@@ -51,6 +51,34 @@ describe('3D model footprint orientation', () => {
       tx: 12,
       ty: 13,
       mirror: '',
+    });
+  });
+
+  it('uses the STEP-specific orientation and body center from the matched alternative', () => {
+    const specificBoard: Board = {
+      ...board,
+      model_transforms: {
+        registered: {
+          part: {
+            rot: 0,
+            tx: 12,
+            ty: 13,
+            placement_rot: 90,
+            model_rot: 180,
+            model_mirror: 'y',
+            body_tx: 12.5,
+            body_ty: 13.5,
+          },
+        },
+      },
+    };
+    expect(resolveModelTransform(specificBoard, 'registered', 'part', layout)).toEqual({
+      rot: 180,
+      tx: 12,
+      ty: 13,
+      mirror: 'y',
+      body_tx: 12.5,
+      body_ty: 13.5,
     });
   });
 

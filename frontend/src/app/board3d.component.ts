@@ -234,7 +234,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
           roughness: 0.55,
         }),
       );
-      mesh.position.set(pos.x, dy / 2, -pos.y);
+      mesh.position.set(transform.body_tx ?? pos.x, dy / 2, -(transform.body_ty ?? pos.y));
       mesh.rotation.y = -THREE.MathUtils.degToRad(transform.rot);
       mesh.name = `fallback-${slot.slot_id}`;
       this.group.add(mesh);

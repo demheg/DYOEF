@@ -12,12 +12,15 @@ export function resolveModelTransform(
   if (!match) throw new Error(`Unsupported EAGLE footprint rotation: ${layout.rot}`);
   const registered =
     board.model_transforms?.[slot]?.[partId] ?? board.model_transforms?.[slot]?.['__default'];
-  return {
-    rot: Number(match[2]),
+  const resolved: ModelTransform = {
+    rot: registered?.model_rot ?? registered?.placement_rot ?? Number(match[2]),
     tx: registered?.tx ?? layout.x,
     ty: registered?.ty ?? layout.y,
-    mirror: match[1] ? 'x' : '',
+    mirror: registered?.model_mirror ?? registered?.placement_mirror ?? (match[1] ? 'x' : ''),
   };
+  if (registered?.body_tx !== undefined) resolved.body_tx = registered.body_tx;
+  if (registered?.body_ty !== undefined) resolved.body_ty = registered.body_ty;
+  return resolved;
 }
 
 export function transformModelGeometry(

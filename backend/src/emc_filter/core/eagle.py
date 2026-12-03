@@ -383,14 +383,35 @@ def register_footprint_to_board(kicad_pads, eagle_pads):
     return best
 
 
-def element_pads(root, element):
-    """Pad positions of an EAGLE element after its rotation, in file coords."""
+def element_contacts(root, element) -> list[dict]:
+    """THT and SMD contacts of an EAGLE element in board coordinates."""
     packages = {p.get("name"): p for p in root.findall(".//package")}
     pkg = packages.get(element.package)
     if pkg is None:
         return []
     out = []
-    for pad in pkg.findall(".//pad"):
-        px, py = _rotate(float(pad.get("x")), float(pad.get("y")), element.rot)
-        out.append((pad.get("name"), element.x + px, element.y + py))
+    for kind in ("pad", "smd"):
+        for contact in pkg.findall(kind):
+            px, py = _rotate(float(contact.get("x", "0")), float(contact.get("y", "0")), element.rot)
+            out.append(
+                {
+                    "name": contact.get("name", ""),
+                    "x": element.x + px,
+                    "y": element.y + py,
+                    "kind": "tht" if kind == "pad" else "smd",
+                    "drill": float(contact.get("drill") or 0),
+                    "dx": float(contact.get("dx") or 0),
+                    "dy": float(contact.get("dy") or 0),
+                    "rot": element.rot,
+                }
+            )
     return out
+
+
+def element_pads(root, element):
+    """THT pad positions of an EAGLE element after its rotation."""
+    return [
+        (contact["name"], contact["x"], contact["y"])
+        for contact in element_contacts(root, element)
+        if contact["kind"] == "tht"
+    ]

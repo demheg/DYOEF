@@ -112,13 +112,15 @@ export class App implements OnInit {
     slotKind: string,
     allowedSeries?: string[] | null,
     allowedPrefixes?: string[] | null,
+    allowedPartIds?: string[] | null,
   ): ComponentEntry[] {
     return this.components().filter(
       (c) =>
         this.slotAccepts(slotKind, c) &&
         (!allowedSeries || allowedSeries.includes(c.series)) &&
         (!allowedPrefixes ||
-          (c.order_code != null && allowedPrefixes.some((p) => c.order_code!.startsWith(p)))),
+          (c.order_code != null && allowedPrefixes.some((p) => c.order_code!.startsWith(p)))) &&
+        (!allowedPartIds || allowedPartIds.includes(c.part_id)),
     );
   }
 
@@ -127,9 +129,15 @@ export class App implements OnInit {
     slotKind: string,
     allowedSeries?: string[] | null,
     allowedPrefixes?: string[] | null,
+    allowedPartIds?: string[] | null,
   ): any[] {
     const groups = new Map<string, any[]>();
-    for (const p of this.compatibleParts(slotKind, allowedSeries, allowedPrefixes)) {
+    for (const p of this.compatibleParts(
+      slotKind,
+      allowedSeries,
+      allowedPrefixes,
+      allowedPartIds,
+    )) {
       const label = `${p.order_code ?? p.part_id} - ${formatValue(p)}`;
       const details = this.optionDetails(p);
       if (!groups.has(p.series)) groups.set(p.series, []);
@@ -262,6 +270,10 @@ export class App implements OnInit {
     return this.board()?.slots.find((s) => s.slot_id === slotId)?.allowed_order_prefixes ?? null;
   }
 
+  allowedPartIds(slotId: string): string[] | null {
+    return this.board()?.slots.find((s) => s.slot_id === slotId)?.allowed_part_ids ?? null;
+  }
+
   slotKind(slotId: string): string {
     return this.board()?.slots.find((s) => s.slot_id === slotId)?.kind ?? '';
   }
@@ -300,7 +312,13 @@ export class App implements OnInit {
   }
 
   partsOfSeries(series: string): any[] {
-    return this.groupedOptions(this.slotKind(this.menuSlot()!))
+    const slot = this.menuSlot()!;
+    return this.groupedOptions(
+      this.slotKind(slot),
+      this.allowedSeries(slot),
+      this.allowedPrefixes(slot),
+      this.allowedPartIds(slot),
+    )
       .filter((g) => g.label === series)
       .flatMap((g) => g.items);
   }

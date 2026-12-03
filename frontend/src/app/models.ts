@@ -6,6 +6,7 @@ export interface Slot {
   fixed_part?: string | null;
   allowed_series?: string[] | null;
   allowed_order_prefixes?: string[] | null;
+  allowed_part_ids?: string[] | null;
 }
 
 export interface ModelTransform {
@@ -13,6 +14,14 @@ export interface ModelTransform {
   tx: number;
   ty: number;
   mirror?: string;
+  placement_rot?: number;
+  placement_mirror?: string;
+  model_rot?: number | null;
+  model_mirror?: string | null;
+  body_tx?: number;
+  body_ty?: number;
+  registration_error_mm?: number;
+  eagle_element?: string;
 }
 
 export interface BoardLayout {

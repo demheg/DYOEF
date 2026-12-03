@@ -11,18 +11,24 @@ Slot-to-element mapping was validated against the .sch netlists:
 - DC_2stepCMC_Filter_Rev16c = 7449983
 - Multiple-Line-Filter_Rev17b = 7449984
 
-Multi land patterns: one slot maps to several alternative EAGLE elements; we
-keep the first (smallest footprint) as the render position and record all
-alternatives in "also".
+Multi land patterns: one slot maps to several alternative EAGLE elements. The
+first is the default layout position; every compatible order code receives its
+own verified pad registration, STEP orientation, and body center.
 """
 
 from __future__ import annotations
 
 import json
+import math
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
+
+from emc_filter.core.boards import get_board
 from emc_filter.core.eagle import (
+    element_contacts,
     element_pads,
     extract_board_graphics,
     parse_brd,
@@ -52,6 +58,67 @@ def kicad_pads_for_package(package: str) -> list[tuple[str, float, float]]:
         (m.group(1), float(m.group(2)), float(m.group(3)))
         for m in _re.finditer(r'\(pad "(\d+)"[^()]*\(at ([-\d.]+) ([-\d.]+)\)', text)
     ]
+
+
+def part_allowed(slot, item: dict) -> bool:
+    if slot.fixed_part:
+        return item["part_id"] == slot.fixed_part
+    kind = slot.kind
+    if kind == "x_cap":
+        accepted = item["kind"] == "capacitor" and item.get("safety_class") == "X2"
+    elif kind == "y_cap":
+        accepted = item["kind"] == "capacitor" and "Y" in (item.get("safety_class") or "")
+    elif kind == "smt_cap":
+        accepted = item["kind"] == "capacitor"
+    elif kind in {"fuse", "vdr"}:
+        accepted = item["kind"] == "protection" and item.get("protection_kind") == kind
+    else:
+        accepted = item["kind"] == kind
+    if not accepted:
+        return False
+    if slot.allowed_series and item["series"] not in slot.allowed_series:
+        return False
+    return not slot.allowed_order_prefixes or any(
+        (item.get("order_code") or "").startswith(prefix) for prefix in slot.allowed_order_prefixes
+    )
+
+
+def registration_error(kicad_pads, eagle_contacts, transform) -> float:
+    rotation, tx, ty, axis = transform
+    angle = math.radians(rotation)
+    error = 0.0
+    for _, x, y in kicad_pads:
+        if axis == "x":
+            x = -x
+        elif axis == "y":
+            y = -y
+        px = x * math.cos(angle) - y * math.sin(angle) + tx
+        py = x * math.sin(angle) + y * math.cos(angle) + ty
+        error += min((px - contact["x"]) ** 2 + (py - contact["y"]) ** 2 for contact in eagle_contacts)
+    return math.sqrt(error / len(kicad_pads))
+
+
+def compose_step_orientation(registration):
+    """Compose KiCad registration with the STEP files' intrinsic Y flip."""
+    rotation, tx, ty, axis = registration
+    angle = math.radians(rotation)
+    mirror = (
+        np.array([[-1.0, 0.0], [0.0, 1.0]])
+        if axis == "x"
+        else np.array([[1.0, 0.0], [0.0, -1.0]])
+        if axis == "y"
+        else np.eye(2)
+    )
+    rotate = np.array([[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]])
+    step_y_flip = np.array([[1.0, 0.0], [0.0, -1.0]])
+    combined = rotate @ mirror @ step_y_flip
+    if np.linalg.det(combined) < 0:
+        combined = combined @ step_y_flip
+        model_mirror = "y"
+    else:
+        model_mirror = ""
+    model_rotation = math.degrees(math.atan2(combined[1, 0], combined[0, 0])) % 360
+    return model_rotation, tx, ty, model_mirror
 
 
 BOARDS = {
@@ -151,6 +218,7 @@ BOARDS = {
 
 def main() -> None:
     layouts = {}
+    kit = json.loads((REPO / "backend/src/emc_filter/data/components.json").read_text())
     for order_code, (stem, slot_map) in BOARDS.items():
         path = SRC / f"{stem}.brd"
         board = parse_brd(path)
@@ -163,43 +231,57 @@ def main() -> None:
             if not entries:
                 raise SystemExit(f"{order_code}: no element for slot {slot}")
             e = entries[0]
-            # for multi-size slots (e.g. CMC on 7449984) also compute a
-            # transform for each kit part whose package matches an alternative
             per_part = {}
-            if (order_code == "7449984" and slot == "CMC") or (order_code == "7449982" and slot in {"L1", "L2"}):
-                import json as _json
-
-                kit = _json.loads((REPO / "backend/src/emc_filter/data/components.json").read_text())
-                for item in kit:
-                    fp = item.get("footprint")
-                    if not fp:
+            compatible = []
+            slot_info = get_board(order_code).slot(slot)
+            for item in kit:
+                if not part_allowed(slot_info, item):
+                    continue
+                fp = item.get("footprint")
+                if not fp:
+                    compatible.append(item["part_id"])
+                    continue
+                kp = kicad_pads_for_package(fp)
+                if not kp:
+                    continue
+                candidates = []
+                for match in entries:
+                    contacts = element_contacts(root, match)
+                    if len(contacts) != len(kp):
                         continue
-                    if order_code == "7449984":
-                        if item["kind"] != "cmc":
-                            continue
-                        # match alternative by size class (XS/S/M/L/XL)
-                        size = fp.split("-")[-1].split("_")[0].lower()
-                        match = next((x for x in entries if size in x.package.lower()), None)
-                    else:
-                        if item["series"] != "WE-FI":
-                            continue
-                        package = fp.removeprefix("L_Wurth_")
-                        match = next((x for x in entries if x.package == package), None)
-                    if match is None:
-                        continue
-                    kp = kicad_pads_for_package(match.package)
-                    if not kp:
-                        continue
-                    ep = element_pads(root, match)
-                    if not ep:
-                        continue
-                    r2, tx2, ty2, a2 = register_footprint_to_board(kp, ep)
-                    per_part[item["part_id"]] = {
-                        "rot": r2,
-                        "tx": round(tx2 - ox, 4),
-                        "ty": round(ty2 - oy, 4),
-                        "mirror": a2 or "",
-                    }
+                    ep = [(contact["name"], contact["x"], contact["y"]) for contact in contacts]
+                    registration = register_footprint_to_board(kp, ep)
+                    candidates.append((registration_error(kp, contacts, registration), match, contacts, registration))
+                if not candidates:
+                    continue
+                error, match, ep, registration = min(candidates, key=lambda candidate: candidate[0])
+                is_smd = all(contact["kind"] == "smd" for contact in ep)
+                if error > (0.35 if is_smd else 0.025):
+                    continue
+                model_rotation = None
+                model_mirror = None
+                if not is_smd:
+                    model_rotation, _, _, model_mirror = compose_step_orientation(registration)
+                compatible.append(item["part_id"])
+                r2, tx2, ty2, a2 = registration
+                placement = re.fullmatch(r"(M?)R([-+]?\d+(?:\.\d+)?)", match.rot)
+                if not placement:
+                    raise ValueError(f"unsupported EAGLE rotation {match.rot!r}")
+                per_part[item["part_id"]] = {
+                    "rot": r2,
+                    "tx": round(tx2 - ox, 4),
+                    "ty": round(ty2 - oy, 4),
+                    "mirror": a2 or "",
+                    "placement_rot": float(placement.group(2)),
+                    "placement_mirror": "x" if placement.group(1) else "",
+                    "body_tx": round(match.x - ox, 4),
+                    "body_ty": round(match.y - oy, 4),
+                    "registration_error_mm": round(error, 6),
+                    "model_rot": model_rotation,
+                    "model_mirror": model_mirror,
+                    "mounting": "smd" if is_smd else "tht",
+                    "eagle_element": match.name,
+                }
             pads = kicad_pads_for_package(e.package)
             transform = None
             eagle_pads = element_pads(root, e)
@@ -218,6 +300,7 @@ def main() -> None:
                 "rot": e.rot,
                 "package": e.package,
                 "also": [x.name for x in entries[1:]],
+                "compatible_parts": compatible,
             }
             if transform is not None:
                 slots[slot]["model_transform"] = transform
