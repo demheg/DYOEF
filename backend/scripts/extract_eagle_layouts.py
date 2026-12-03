@@ -98,27 +98,91 @@ def registration_error(kicad_pads, eagle_contacts, transform) -> float:
     return math.sqrt(error / len(kicad_pads))
 
 
-def compose_step_orientation(registration):
-    """Compose KiCad registration with the STEP files' intrinsic Y flip."""
-    rotation, tx, ty, axis = registration
-    angle = math.radians(rotation)
-    mirror = (
-        np.array([[-1.0, 0.0], [0.0, 1.0]])
-        if axis == "x"
-        else np.array([[1.0, 0.0], [0.0, -1.0]])
-        if axis == "y"
-        else np.eye(2)
+def step_leads(footprint: str) -> tuple[list[tuple[str, float, float]], float]:
+    """Read electrical lead centers and diameter from their STEP bottom faces."""
+    import struct
+
+    name = "L_Wurth_WE-CMB-M_744823210" if footprint.startswith("L_Wurth_WE-CMB-M_") else footprint
+    data = (REPO / f"frontend/public/assets/models/{name}.stl").read_bytes()
+    count = struct.unpack_from("<I", data, 80)[0]
+    dtype = np.dtype(
+        [
+            ("normal", "<f4", 3),
+            ("vertices", "<f4", (3, 3)),
+            ("attribute", "<u2"),
+        ]
     )
-    rotate = np.array([[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]])
-    step_y_flip = np.array([[1.0, 0.0], [0.0, -1.0]])
-    combined = rotate @ mirror @ step_y_flip
-    if np.linalg.det(combined) < 0:
-        combined = combined @ step_y_flip
-        model_mirror = "y"
-    else:
-        model_mirror = ""
-    model_rotation = math.degrees(math.atan2(combined[1, 0], combined[0, 0])) % 360
-    return model_rotation, tx, ty, model_mirror
+    facets = np.frombuffer(data, offset=84, count=count, dtype=dtype)
+    triangles = facets["vertices"].astype(float)
+    bottom_z = triangles[:, :, 2].min()
+    bottom = triangles[np.all(np.isclose(triangles[:, :, 2], bottom_z), axis=1)]
+    points = bottom.reshape(-1, 3)
+    unique, inverse = np.unique(np.round(points, 6), axis=0, return_inverse=True)
+    parents = list(range(len(unique)))
+
+    def find(index):
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    def union(first, second):
+        first, second = find(first), find(second)
+        if first != second:
+            parents[second] = first
+
+    for triangle in inverse.reshape(-1, 3):
+        union(triangle[0], triangle[1])
+        union(triangle[1], triangle[2])
+    components = {}
+    for index in range(len(unique)):
+        components.setdefault(find(index), []).append(unique[index])
+    pads = kicad_pads_for_package(footprint)
+    if len(components) != len(pads):
+        raise ValueError(f"{footprint}: found {len(components)} STEP leads for {len(pads)} pads")
+    leads = []
+    diameters = []
+    for component in components.values():
+        points = np.array(component)
+        center = (points[:, :2].min(axis=0) + points[:, :2].max(axis=0)) / 2
+        leads.append((float(center[0]), float(center[1])))
+        diameters.append(float(2 * np.hypot(points[:, 0] - center[0], points[:, 1] - center[1]).max()))
+    # Stable ordering by coordinates; the registration below handles permutation.
+    leads.sort()
+    return [(str(index + 1), x, y) for index, (x, y) in enumerate(leads)], max(diameters)
+
+
+def register_step_leads(leads, eagle_contacts):
+    """Arbitrary-angle Kabsch registration of STEP leads to EAGLE holes."""
+    from itertools import permutations
+
+    targets = [(c["name"], c["x"], c["y"]) for c in eagle_contacts]
+    best = None
+    best_error = float("inf")
+    for axis in (None, "x", "y"):
+        source = np.array([(x, y) for _, x, y in leads])
+        if axis == "x":
+            source[:, 0] *= -1
+        elif axis == "y":
+            source[:, 1] *= -1
+        for permutation in permutations(targets):
+            target = np.array([(x, y) for _, x, y in permutation])
+            source_mean = source.mean(axis=0)
+            target_mean = target.mean(axis=0)
+            source_centered = source - source_mean
+            target_centered = target - target_mean
+            u, _, vt = np.linalg.svd(source_centered.T @ target_centered)
+            rotation = vt.T @ u.T
+            if np.linalg.det(rotation) < 0:
+                vt[-1] *= -1
+                rotation = vt.T @ u.T
+            tx, ty = target_mean - rotation @ source_mean
+            transformed = source_centered @ rotation.T + target_mean
+            error = float(np.sqrt(np.mean(np.sum((transformed - target) ** 2, axis=1))))
+            if error < best_error:
+                best_error = error
+                best = (math.degrees(math.atan2(rotation[1, 0], rotation[0, 0])), float(tx), float(ty), axis)
+    return best, best_error
 
 
 BOARDS = {
@@ -260,8 +324,18 @@ def main() -> None:
                     continue
                 model_rotation = None
                 model_mirror = None
+                model_error = None
+                lead_diameter = None
                 if not is_smd:
-                    model_rotation, _, _, model_mirror = compose_step_orientation(registration)
+                    leads, lead_diameter = step_leads(fp)
+                    registration, model_error = register_step_leads(leads, ep)
+                    drill = min(contact["drill"] for contact in ep)
+                    if model_error > 0.025:
+                        raise ValueError(f"{item['part_id']}: STEP leads do not match {match.name}")
+                    if lead_diameter > drill + 0.001:
+                        raise ValueError(f"{item['part_id']}: {lead_diameter:.3f} mm lead exceeds {drill:.3f} mm drill")
+                    model_rotation, _, _, model_mirror = registration
+                    model_mirror = model_mirror or ""
                 compatible.append(item["part_id"])
                 r2, tx2, ty2, a2 = registration
                 placement = re.fullmatch(r"(M?)R([-+]?\d+(?:\.\d+)?)", match.rot)
@@ -277,6 +351,8 @@ def main() -> None:
                     "body_tx": round(match.x - ox, 4),
                     "body_ty": round(match.y - oy, 4),
                     "registration_error_mm": round(error, 6),
+                    "model_registration_error_mm": model_error,
+                    "lead_diameter_mm": lead_diameter,
                     "model_rot": model_rotation,
                     "model_mirror": model_mirror,
                     "mounting": "smd" if is_smd else "tht",

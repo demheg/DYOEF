@@ -82,6 +82,18 @@ describe('3D model footprint orientation', () => {
     });
   });
 
+  it('preserves an explicit no-mirror value from direct STEP registration', () => {
+    const directBoard: Board = {
+      ...board,
+      model_transforms: {
+        registered: {
+          part: { rot: 0, tx: 12, ty: 13, model_mirror: '', placement_mirror: 'x' },
+        },
+      },
+    };
+    expect(resolveModelTransform(directBoard, 'registered', 'part', layout).mirror).toBe('');
+  });
+
   it('supports mirrored and non-orthogonal EAGLE footprints', () => {
     expect(resolveModelTransform(board, 'VDR', 'part', { ...layout, rot: 'MR230' })).toEqual({
       rot: 230,

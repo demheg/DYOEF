@@ -42,6 +42,9 @@ def test_every_selectable_we_part_has_a_verified_registration():
                 assert transform["placement_rot"] is not None
                 tolerance = 0.35 if transform["mounting"] == "smd" else 0.025
                 assert transform["registration_error_mm"] <= tolerance
+                if transform["mounting"] == "tht":
+                    assert transform["model_registration_error_mm"] <= 0.025
+                    assert transform["lead_diameter_mm"] > 0
                 checked += 1
     assert checked == 213
 
@@ -69,6 +72,16 @@ def test_incompatible_through_hole_parts_are_not_selectable():
     cmc = next(s for s in boards["7449982"]["slots"] if s["slot_id"] == "CMC")
     assert "we-cmb-10m-2a" not in cmc["allowed_part_ids"]
     assert "we-cmb-20m-2a" in cmc["allowed_part_ids"]
+
+
+def test_step_registration_handles_arbitrary_rotation_and_explicit_no_mirror():
+    boards = {b["order_code"]: b for b in client.get("/api/boards").json()}
+    cmb_s = boards["7449981-2"]["model_transforms"]["CMC"]["we-cmb-20m-0.5a"]
+    assert cmb_s["model_registration_error_mm"] == pytest.approx(0, abs=1e-6)
+    assert cmb_s["lead_diameter_mm"] == pytest.approx(0.7, abs=1e-5)
+    cmb_m = boards["7449981-3"]["model_transforms"]["CMC"]["we-cmb-10m-2a"]
+    assert cmb_m["model_registration_error_mm"] == pytest.approx(0, abs=1e-6)
+    assert cmb_m["model_mirror"] == ""
 
 
 def test_new_series_models_flatten_to_literal_values():

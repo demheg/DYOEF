@@ -118,5 +118,5 @@ def test_we_fi_models_use_their_own_eagle_pad_registrations():
         transforms = layouts["slots"][slot]["transforms"]
         assert set(transforms) == set(expected_x)
         for part, expected in expected_x.items():
-            assert transforms[part]["tx"] == expected
-            assert transforms[part]["ty"] == expected_y
+            assert transforms[part]["tx"] == pytest.approx(expected, abs=0.001)
+            assert transforms[part]["ty"] == pytest.approx(expected_y, abs=0.001)
