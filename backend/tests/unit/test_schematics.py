@@ -19,11 +19,16 @@ def test_component_labels_are_close_and_have_series_and_order_code_nodes():
 
     capacitor = root.find(f"{SVG}g[@data-slot='CX']")
     assert capacitor is not None
-    assert capacitor.find(f"{SVG}text[@class='slot-label']").attrib["x"] == "200"
+    label = capacitor.find(f"{SVG}text[@class='slot-label']")
     series = capacitor.find(f"{SVG}text[@data-slot-series='CX']")
-    assert series is not None
-    assert series.attrib["x"] == "262"
-    assert series.attrib["text-anchor"] == "start"
+    order_code = capacitor.find(f"{SVG}text[@data-slot-value='CX']")
+    assert label is not None and series is not None and order_code is not None
+    assert label.attrib["x"] == "210"
+    assert series.attrib["x"] == label.attrib["x"]
+    assert order_code.attrib["x"] == label.attrib["x"]
+    assert float(series.attrib["y"]) > float(label.attrib["y"])
+    assert float(order_code.attrib["y"]) > float(series.attrib["y"])
+    assert series.attrib["text-anchor"] == order_code.attrib["text-anchor"] == "middle"
 
 
 def test_pdf_schematic_contains_series_and_order_code():

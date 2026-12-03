@@ -52,8 +52,10 @@ def convert(step: Path, out: Path) -> None:
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)
     gmsh.open(str(step))
-    # surface mesh for a web preview (binary STL keeps the files small)
-    gmsh.option.setNumber("Mesh.MeshSizeMax", 0.6)
+    # Frontal-Delaunay also handles the periodic faces in the WE-FI models.
+    gmsh.option.setNumber("Mesh.MeshSizeMax", 0.8)
+    gmsh.option.setNumber("Mesh.MeshSizeMin", 0.05)
+    gmsh.option.setNumber("Mesh.Algorithm", 6)
     gmsh.model.mesh.generate(2)
     gmsh.write(str(out))
     gmsh.finalize()

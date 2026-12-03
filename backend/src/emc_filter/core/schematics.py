@@ -306,27 +306,12 @@ def _cmc(s: Canvas, slot: str, x: float) -> None:
     s.slot_group(slot, x, _CMC_BOT + 30, body)
 
 
-def _shunt_cap(
-    s: Canvas,
-    slot: str,
-    x: float,
-    value_x: float | None = None,
-    value_y: float | None = None,
-    value_anchor: str = "start",
-) -> None:
+def _shunt_cap(s: Canvas, slot: str, x: float, value_y: float | None = None) -> None:
     body = s.new()
     body.cap(x, _MID)
     body.wire(x, _Y_L, x, _MID - 22)
     body.wire(x, _MID + 22, x, _Y_N)
-    s.slot_group(
-        slot,
-        x - 40,
-        _MID + 6,
-        body,
-        value_x=x + 22 if value_x is None else value_x,
-        value_y=value_y,
-        value_anchor=value_anchor,
-    )
+    s.slot_group(slot, x - 30, _MID + 6, body, value_y=value_y)
 
 
 def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
@@ -334,13 +319,13 @@ def _shunt_resistor(s: Canvas, slot: str, x: float) -> None:
     body.resistor(x, _MID)
     body.wire(x, _Y_L, x, _MID - 50)
     body.wire(x, _MID + 50, x, _Y_N)
-    s.slot_group(slot, x - 36, _MID + 6, body, value_x=x + 20, value_anchor="start")
+    s.slot_group(slot, x - 36, _MID + 6, body)
 
 
 def _series_choke(s: Canvas, slot: str, x: float, y: float) -> None:
     body = s.new()
     body.inductor(x, y)
-    s.slot_group(slot, x, y - 28, body, value_x=x + 68, value_y=y - 28, value_anchor="start")
+    s.slot_group(slot, x, y - 40, body)
 
 
 def _cy_pair(s: Canvas, x: float) -> None:
@@ -349,12 +334,12 @@ def _cy_pair(s: Canvas, x: float) -> None:
     cy1.cap(x, 170)
     cy1.wire(x, _Y_L, x, 148)
     cy1.wire(x, 192, x, _MID)
-    s.slot_group("CY1", x - 40, 176, cy1, value_x=x + 22, value_anchor="start")
+    s.slot_group("CY1", x - 40, 176, cy1)
     cy2 = s.new()
     cy2.cap(x, 310)
     cy2.wire(x, _Y_N, x, 332)
     cy2.wire(x, 288, x, _MID)
-    s.slot_group("CY2", x - 40, 316, cy2, value_x=x + 22, value_anchor="start")
+    s.slot_group("CY2", x - 40, 316, cy2)
     s.ground_h(x, _MID)
     s.text(x + 56, _MID - 20, "PE")
 
@@ -386,7 +371,7 @@ def _build(order_code: str, s: Canvas) -> None:
         _cy_pair(s, 480)
         _shunt_cap(s, "CX3", 590)
         _cmc(s, "CMC2", 720)
-        _shunt_cap(s, "CX4", 810)
+        _shunt_cap(s, "CX4", 810, value_y=290)
         # two red boxes around the pi stages, shared title on top
         if isinstance(s, Svg):
             # alternative second stage, toggled by the frontend
@@ -394,8 +379,8 @@ def _build(order_code: str, s: Canvas) -> None:
             alt1.inductor(700, _CMC_TOP)
             alt2.inductor(700, _CMC_BOT)
             s.add('<g class="second-stage-alt" data-alt="diff" style="display:none">')
-            s.slot_group("L1", 700, _CMC_TOP - 30, alt1, value_x=778, value_y=_CMC_TOP - 30, value_anchor="start")
-            s.slot_group("L2", 700, _CMC_BOT + 30, alt2, value_x=778, value_y=_CMC_BOT + 30, value_anchor="start")
+            s.slot_group("L1", 700, _CMC_TOP - 56, alt1)
+            s.slot_group("L2", 700, _CMC_BOT + 30, alt2)
             s.add("</g>")
     elif order_code == "7449984":
         _rails(s, [520], [(100, 180), (478, 562)], [(478, 562)])
@@ -406,7 +391,7 @@ def _build(order_code: str, s: Canvas) -> None:
         vdr.vdr(220, _MID)
         vdr.wire(220, _Y_L, 220, _MID - 50)
         vdr.wire(220, _MID + 50, 220, _Y_N)
-        s.slot_group("VDR", 176, _MID + 6, vdr, value_x=252, value_anchor="start")
+        s.slot_group("VDR", 164, _MID + 6, vdr)
         _shunt_cap(s, "CX1", 310, value_y=292)
         _shunt_resistor(s, "R", 390)
         _cmc(s, "CMC", 520)
