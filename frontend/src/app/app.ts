@@ -38,6 +38,7 @@ import { functionColor, WE_COLORS } from './we-palette';
 export class App implements OnInit {
   private api = inject(ApiService);
   private sanitizer = inject(DomSanitizer);
+  private simulationRevision = 0;
   @ViewChild('schematicHost') schematicHost?: ElementRef<HTMLDivElement>;
 
   boards = signal<Board[]>([]);
@@ -80,6 +81,7 @@ export class App implements OnInit {
 
   selectBoard(orderCode: string): void {
     const b = this.boards().find((x) => x.order_code === orderCode) ?? null;
+    this.simulationRevision++;
     this.board.set(b);
     this.assignment.set({});
     this.result.set(null);
@@ -92,6 +94,16 @@ export class App implements OnInit {
         setTimeout(() => this.bindSchematic(), 0);
       });
     }
+  }
+
+  resetDesign(): void {
+    this.simulationRevision++;
+    this.assignment.set({});
+    this.result.set(null);
+    this.error.set(null);
+    this.selectedSlot.set(null);
+    this.closeMenu();
+    this.updateSchematicValues();
   }
 
   // ---- slot / part logic -------------------------------------------------
@@ -167,8 +179,9 @@ export class App implements OnInit {
 
   selectSlot(slotId: string): void {
     this.selectedSlot.set(slotId);
+    this.closeMenu();
     this.highlightSchematicSlot();
-    this.openMenu(slotId);
+    this.refresh();
   }
 
   partById(partId: string | null | undefined): ComponentEntry | null {
@@ -190,6 +203,10 @@ export class App implements OnInit {
     host.querySelectorAll<SVGGElement>('[data-slot]').forEach((g) => {
       g.addEventListener('click', () => {
         this.selectSlot(g.getAttribute('data-slot')!);
+      });
+      g.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        this.openMenu(g.getAttribute('data-slot')!);
       });
     });
     this.updateSchematicValues();
@@ -242,10 +259,11 @@ export class App implements OnInit {
 
   openMenu(slotId: string): void {
     this.selectedSlot.set(slotId);
+    this.highlightSchematicSlot();
+    this.refresh();
     if (this.isFixed(slotId)) return; // fixed parts cannot be changed
     this.menuSeries.set(null);
     this.menuSlot.set(slotId);
-    this.highlightSchematicSlot();
   }
 
   closeMenu(): void {
@@ -336,13 +354,27 @@ export class App implements OnInit {
   }
 
   refresh(): void {
+    const revision = ++this.simulationRevision;
     if (!this.board()) return;
-    this.api.simulate(this.request()).subscribe({
+    const slot = this.selectedSlot();
+    const selectedPartId = slot ? this.effectivePartId(slot) : null;
+    if (slot && !selectedPartId) {
+      this.result.set(null);
+      return;
+    }
+    const request = this.request();
+    if (slot && selectedPartId) request.assignment = { [slot]: selectedPartId };
+    this.api.simulate(request).subscribe({
       next: (r) => {
+        if (revision !== this.simulationRevision) return;
         this.result.set(r);
         this.error.set(null);
       },
-      error: (e) => this.error.set(e.error?.detail ?? 'simulation failed'),
+      error: (e) => {
+        if (revision === this.simulationRevision) {
+          this.error.set(e.error?.detail ?? 'simulation failed');
+        }
+      },
     });
   }
 
@@ -364,14 +396,25 @@ export class App implements OnInit {
       .subscribe((b) => downloadBlob(b, `${this.board()!.order_code}_summary.pdf`));
   }
 
+  chartColors = computed(() => {
+    const slot = this.selectedSlot();
+    if (slot && this.effectivePartId(slot)) {
+      const color = functionColor(this.slotKind(slot));
+      return [color, color] as const;
+    }
+    return [WE_COLORS.red, WE_COLORS.darkBlue] as const;
+  });
+
   ilChartData = computed(() => {
     const r = this.result();
     if (!r) return null;
-    const ds = (label: string, data: number[], color: string) => ({
+    const colors = this.chartColors();
+    const ds = (label: string, data: number[], color: string, borderDash: number[] = []) => ({
       label,
       data,
       borderColor: color,
       backgroundColor: color,
+      borderDash,
       pointRadius: 0,
       borderWidth: 2,
       fill: false,
@@ -382,12 +425,13 @@ export class App implements OnInit {
         ds(
           'Differential mode [dB]',
           r.dm.points.map((p) => p.insertion_loss_db),
-          WE_COLORS.red,
+          colors[0],
         ),
         ds(
           'Common mode [dB]',
           r.cm.points.map((p) => p.insertion_loss_db),
-          WE_COLORS.darkBlue,
+          colors[1],
+          [5, 3],
         ),
       ],
     };
@@ -396,11 +440,13 @@ export class App implements OnInit {
   zinChartData = computed(() => {
     const r = this.result();
     if (!r) return null;
-    const ds = (label: string, data: number[], color: string) => ({
+    const colors = this.chartColors();
+    const ds = (label: string, data: number[], color: string, borderDash: number[] = []) => ({
       label,
       data,
       borderColor: color,
       backgroundColor: color,
+      borderDash,
       pointRadius: 0,
       borderWidth: 2,
       fill: false,
@@ -411,12 +457,13 @@ export class App implements OnInit {
         ds(
           '|Zin| differential [Ω]',
           r.dm.points.map((p) => p.zin_mag_ohm),
-          WE_COLORS.red,
+          colors[0],
         ),
         ds(
           '|Zin| common mode [Ω]',
           r.cm.points.map((p) => p.zin_mag_ohm),
-          WE_COLORS.darkBlue,
+          colors[1],
+          [5, 3],
         ),
       ],
     };

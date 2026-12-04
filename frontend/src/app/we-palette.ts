@@ -14,17 +14,17 @@ export const WE_COLORS = {
 
 export const FUNCTION_COLORS: Record<string, string> = {
   x_cap: WE_COLORS.red,
+  y_cap: WE_COLORS.red,
+  smt_cap: WE_COLORS.red,
   cmc: WE_COLORS.darkBlue,
-  y_cap: WE_COLORS.lightBlue,
-  diff_choke: WE_COLORS.darkGreen,
-  smt_cap: WE_COLORS.lightGrey,
-  resistor: WE_COLORS.grey,
+  diff_choke: WE_COLORS.lightYellow,
+  vdr: WE_COLORS.lightYellow,
+  resistor: WE_COLORS.darkGreen,
   fuse: WE_COLORS.darkGreen,
-  vdr: WE_COLORS.darkYellow,
 };
 
 export function functionColor(kind: string): string {
-  return FUNCTION_COLORS[kind] ?? WE_COLORS.middleGrey;
+  return FUNCTION_COLORS[kind] ?? WE_COLORS.darkBlue;
 }
 
 export function functionColorNumber(kind: string): number {

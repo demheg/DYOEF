@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 
 describe('App', () => {
@@ -117,6 +117,91 @@ describe('App', () => {
     app.schematicHost = { nativeElement: host } as any;
     (app as any).highlightSchematicSlot();
     expect(host.style.getPropertyValue('--selected-part-color')).toBe('#005670');
+  });
+
+  it('uses left click for single-component analysis and right click for editing', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    app.board.set({
+      order_code: '7449982',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [98, 67],
+      layout: [],
+      slots: [{ slot_id: 'CMC', kind: 'cmc', label: 'Common mode choke', optional: false }],
+    });
+    app.components.set([
+      { part_id: 'cmc1', kind: 'cmc', series: 'WE-CMB', order_code: '744824' } as any,
+    ]);
+    app.assignment.set({ CMC: 'cmc1' });
+    const host = document.createElement('div');
+    host.innerHTML = '<svg><g data-slot="CMC"></g></svg>';
+    app.schematicHost = { nativeElement: host } as any;
+    (app as any).bindSchematic();
+    const symbol = host.querySelector('[data-slot="CMC"]')!;
+    symbol.dispatchEvent(new MouseEvent('click'));
+    expect(app.selectedSlot()).toBe('CMC');
+    expect(app.menuSlot()).toBeNull();
+    let request = http.expectOne('/api/simulate');
+    expect(request.request.body.assignment).toEqual({ CMC: 'cmc1' });
+    const result = {
+      dm: {
+        mode: 'dm',
+        points: [{ frequency_hz: 100, insertion_loss_db: 10, zin_mag_ohm: 50, zin_phase_deg: 0 }],
+      },
+      cm: {
+        mode: 'cm',
+        points: [{ frequency_hz: 100, insertion_loss_db: 20, zin_mag_ohm: 60, zin_phase_deg: 10 }],
+      },
+    };
+    request.flush(result);
+    expect(app.ilChartData()!.datasets.map((dataset: any) => dataset.borderColor)).toEqual([
+      '#005670',
+      '#005670',
+    ]);
+    expect(app.zinChartData()!.datasets.map((dataset: any) => dataset.borderColor)).toEqual([
+      '#005670',
+      '#005670',
+    ]);
+
+    const context = new MouseEvent('contextmenu', { cancelable: true });
+    symbol.dispatchEvent(context);
+    expect(context.defaultPrevented).toBe(true);
+    expect(app.menuSlot()).toBe('CMC');
+    request = http.expectOne('/api/simulate');
+    request.flush(result);
+    app.resetDesign();
+    expect(app.assignment()).toEqual({});
+    expect(app.result()).toBeNull();
+    expect(app.selectedSlot()).toBeNull();
+    expect(app.menuSlot()).toBeNull();
+    http.verify();
+  });
+
+  it('clears component charts when the selected slot is unpopulated', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    app.board.set({
+      order_code: '7449982',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [98, 67],
+      layout: [],
+      slots: [{ slot_id: 'CMC', kind: 'cmc', label: 'Common mode choke', optional: false }],
+    });
+    app.result.set({
+      dm: { mode: 'dm', points: [] },
+      cm: { mode: 'cm', points: [] },
+    });
+    app.selectSlot('CMC');
+    expect(app.result()).toBeNull();
+    http.expectNone('/api/simulate');
   });
 });
 

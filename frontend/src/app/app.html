@@ -99,6 +99,14 @@
       <section class="card visual">
         <div class="card-head">
           <h2>{{ b.name }}</h2>
+          <p-button
+            label="Reset filter"
+            icon="pi pi-refresh"
+            size="small"
+            [outlined]="true"
+            title="Clear all component slots"
+            (onClick)="resetDesign()"
+          />
         </div>
         <div class="visual-body">
           <div #schematicHost class="schematic-host" [innerHTML]="schematic()"></div>
@@ -108,7 +116,10 @@
 
       <div class="right-col">
         <section class="card results">
-          <div class="card-head"><h2>Insertion loss (DM &amp; CM)</h2></div>
+          <div class="card-head">
+            <h2>Insertion loss (DM &amp; CM)</h2>
+            <span class="chart-context">{{ selectedSlot() ?? 'Complete filter' }}</span>
+          </div>
           @if (ilChartData(); as data) {
             <p-chart type="line" [data]="data" [options]="ilChartOptions" height="100%" />
           } @else {
@@ -116,7 +127,10 @@
           }
         </section>
         <section class="card results">
-          <div class="card-head"><h2>Input impedance (DM &amp; CM)</h2></div>
+          <div class="card-head">
+            <h2>Input impedance (DM &amp; CM)</h2>
+            <span class="chart-context">{{ selectedSlot() ?? 'Complete filter' }}</span>
+          </div>
           @if (zinChartData(); as data) {
             <p-chart type="line" [data]="data" [options]="zinChartOptions" height="100%" />
           } @else {

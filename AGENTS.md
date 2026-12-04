@@ -28,9 +28,10 @@ and keep them out of primary branding and functional component coding.
 - Functional component colors should use the approved palette consistently in
   the schematic, component details, and 3D view. A selected component and its
   schematic symbol must share the same highlight color.
-- Suggested functional assignments: X capacitors red, CMCs dark blue, Y
-  capacitors light blue, differential chokes dark green, protection components
-  dark yellow, and generic/resistive parts grey.
+- Functional assignments: all capacitors red, CMCs dark blue, differential
+  chokes/diodes and protection components light yellow, and resistors/fuse
+  components dark green. Do not use gray for functional component highlighting;
+  it does not provide enough selection contrast.
 - Prefer restrained colors and good contrast; do not introduce arbitrary green,
   blue, or other off-palette colors for visual effects.
 

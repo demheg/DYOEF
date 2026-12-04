@@ -206,6 +206,12 @@
 /* ---- results / info ---- */
 .results p-chart { flex: 1; min-height: 0; }
 
+.chart-context {
+  color: #333f48;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
 .info-grid {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
@@ -213,8 +219,9 @@
   padding: 0.5rem 0.7rem;
   font-size: 0.78rem;
   overflow-y: auto;
+  color: #1d252d;
 
-  .k { color: #777; }
+  .k { color: #333f48; }
   .mono { font-family: monospace; }
   .small { font-size: 0.68rem; }
 }
