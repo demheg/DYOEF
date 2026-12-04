@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Board, BoardLayout, ModelTransform } from './models';
 
+export function kindForSlot(board: Board, slot: string, fallback: string): string {
+  return board.slots.find((candidate) => candidate.slot_id === slot)?.kind ?? fallback;
+}
+
 export function resolveModelTransform(
   board: Board,
   slot: string,

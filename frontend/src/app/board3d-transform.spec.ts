@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { resolveModelTransform, transformModelGeometry } from './board3d-transform';
+import { kindForSlot, resolveModelTransform, transformModelGeometry } from './board3d-transform';
 import { Board, BoardLayout } from './models';
 
 const board: Board = {
@@ -25,6 +25,15 @@ describe('3D model footprint orientation', () => {
       ty: 5,
       mirror: '',
     });
+  });
+
+  it('uses the board slot kind for capacitor model colors', () => {
+    const capacitorBoard: Board = {
+      ...board,
+      slots: [{ slot_id: 'CX', kind: 'x_cap', label: 'X capacitor', optional: true }],
+    };
+    expect(kindForSlot(capacitorBoard, 'CX', 'capacitor')).toBe('x_cap');
+    expect(kindForSlot(capacitorBoard, 'CX', 'capacitor')).not.toBe('capacitor');
   });
 
   it('keeps the EAGLE placement rotation for legacy registrations', () => {

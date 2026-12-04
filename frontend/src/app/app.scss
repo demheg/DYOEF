@@ -71,7 +71,7 @@
   .board-select { min-width: 32rem; }
 }
 
-.exports {
+::ng-deep .exports {
   margin-left: auto;
   display: flex;
   gap: 0.35rem;
@@ -79,15 +79,16 @@
 
   .p-button-outlined {
     padding: 0.25rem 0.5rem;
-    border-color: #e3000b;
+    border-color: #c1c6c8 !important;
     border-radius: 0;
-    background: #e3000b;
-    color: #fff;
+    background: #fff !important;
+    color: #1d252d !important;
     font-size: 0.75rem;
 
     &:hover {
-      border-color: #c8000a;
-      background: #c8000a;
+      border-color: #c1c6c8 !important;
+      background: #c1c6c8 !important;
+      color: #1d252d !important;
     }
   }
 }
@@ -174,14 +175,14 @@
 .card {
   background: #fff;
   border: 1px solid #e0e0e0;
-  border-top: 3px solid #e3000b;
+  border-top: 1px solid #e0e0e0;
   border-radius: 4px;
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
 
-  .card-head {
+  ::ng-deep .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -189,7 +190,18 @@
     padding: 0.4rem 0.7rem;
     border-bottom: 1px solid #eee;
 
-    h2 { font-size: 0.85rem; margin: 0; font-weight: 600; }
+    h2 {
+      margin: 0;
+      color: #1d252d;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .p-button-outlined {
+      border-color: #c1c6c8 !important;
+      background: #fff !important;
+      color: #1d252d !important;
+    }
   }
 }
 
@@ -339,48 +351,58 @@
   min-height: 1.75rem;
   align-items: center;
   padding: 0.15rem 0.35rem;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #c1c6c8 !important;
   border-radius: 0;
-  background: #f3f4f6;
-  box-shadow: none;
+  background: #f3f4f6 !important;
+  box-shadow: none !important;
   font-size: 0.75rem;
 
   .p-select-label {
     padding: 0;
-    color: #1d252d;
-    background: transparent;
+    color: #1d252d !important;
+    background: transparent !important;
     font-weight: 500;
   }
 
   .p-select-dropdown {
     width: 1rem;
-    color: #7c878e;
+    color: #333f48;
+    background: #f3f4f6 !important;
   }
 
-  &:hover { border-color: #e3000b; }
+  &:hover,
+  &.p-focus {
+    border-color: #c1c6c8 !important;
+    box-shadow: none !important;
+  }
 }
 
+::ng-deep .p-select-overlay,
 ::ng-deep .board-select-panel {
-  border: 1px solid #c1c6c8;
+  border: 1px solid #c1c6c8 !important;
   border-radius: 0;
-  background: #fff;
+  background: #fff !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   font-size: 0.75rem;
 
   .p-select-list,
   .p-select-items {
-    background: #fff;
+    background: #fff !important;
   }
 
   .p-select-option {
     padding: 0.35rem 0.5rem;
-    color: #1d252d;
-    background: #fff;
+    color: #1d252d !important;
+    background: #fff !important;
   }
 
   .p-select-option.p-highlight {
-    color: #1d252d;
-    background: #c1c6c8;
+    color: #1d252d !important;
+    background: #c1c6c8 !important;
+  }
+
+  .p-select-option:not(.p-highlight):hover {
+    background: #f3f4f6 !important;
   }
 }
 

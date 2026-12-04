@@ -16,7 +16,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { HttpClient } from '@angular/common/http';
 import { Board, ComponentEntry } from './models';
 import { boardShape, EagleBoardLayers } from './board3d-layers';
-import { resolveModelTransform, transformModelGeometry } from './board3d-transform';
+import { kindForSlot, resolveModelTransform, transformModelGeometry } from './board3d-transform';
 import { functionColorNumber } from './we-palette';
 
 @Component({
@@ -154,7 +154,7 @@ export class Board3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         const mesh = new THREE.Mesh(
           geometry,
           new THREE.MeshStandardMaterial({
-            color: functionColorNumber(part.kind),
+            color: functionColorNumber(kindForSlot(this.board!, slot, part.kind)),
             roughness: 0.55,
             metalness: 0.15,
             side: THREE.DoubleSide,
