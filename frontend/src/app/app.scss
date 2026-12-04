@@ -22,11 +22,11 @@
     gap: 0.6rem;
 
     .we-logo {
-      font-weight: 800;
-      font-size: 1.3rem;
-      border: 2px solid #fff;
-      padding: 0.05rem 0.3rem;
-      border-radius: 3px;
+      display: block;
+      width: auto;
+      height: 2.25rem;
+      object-fit: contain;
+      background: #fff;
     }
     h1 { font-size: 1.05rem; margin: 0; }
     .subtitle { font-size: 0.7rem; opacity: 0.85; }

@@ -15,5 +15,8 @@ describe('App rendering (full appConfig)', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('h1')?.textContent).toContain('EMC Filter Designer');
     expect(el.textContent).toContain('Choose one of the four evaluation board designs');
+    const logo = el.querySelector<HTMLImageElement>('img.we-logo');
+    expect(logo?.alt).toBe('Würth Elektronik');
+    expect(logo?.getAttribute('src')).toBe('assets/Wuerth_Elektronik.png');
   });
 });
