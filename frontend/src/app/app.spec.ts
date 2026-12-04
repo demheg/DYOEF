@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { App } from './app';
+import { App, frequencyTickLabel } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -15,6 +15,50 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('uses explicit logarithmic frequency ticks and labels', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const axis = { ticks: [] };
+    app.ilChartOptions.scales.x.afterBuildTicks(axis);
+    expect(axis.ticks.map((tick: any) => tick.value)).toEqual([1e4, 1e5, 1e6, 1e7, 1e8]);
+    expect(frequencyTickLabel(1)).toBe('1 Hz');
+    expect(frequencyTickLabel(10)).toBe('10 Hz');
+    expect(frequencyTickLabel(100)).toBe('100 Hz');
+    expect(frequencyTickLabel(1e3)).toBe('1 kHz');
+    expect(frequencyTickLabel(1e4)).toBe('10 kHz');
+    expect(frequencyTickLabel(1e5)).toBe('100 kHz');
+    expect(frequencyTickLabel(1e6)).toBe('1 MHz');
+    expect(frequencyTickLabel(1e7)).toBe('10 MHz');
+    expect(frequencyTickLabel(1e8)).toBe('100 MHz');
+    expect(frequencyTickLabel(1e9)).toBe('1 GHz');
+  });
+
+  it('sorts board options and removes evaluation and series names', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('/api/boards').flush([
+      { order_code: '7449984', name: 'Evaluation Board Multiple Line Filter' },
+      { order_code: '7449981-2', name: 'Evaluation Board Line Filter - WE-CMB S' },
+      { order_code: '7449982', name: 'Evaluation Board Differential Filter' },
+      { order_code: '7449981-1', name: 'Evaluation Board Line Filter - WE-LF SH' },
+      { order_code: '7449983', name: 'Evaluation Board DC 2stepCMC Filter' },
+    ]);
+    http.expectOne('/api/components').flush([]);
+    expect(app.boards().map((board) => board.order_code)).toEqual([
+      '7449981-1',
+      '7449981-2',
+      '7449982',
+      '7449983',
+      '7449984',
+    ]);
+    for (const board of app.boards()) {
+      expect((board as any).label).not.toContain('Evaluation Board');
+      expect((board as any).label).not.toContain('WE-');
+    }
   });
 
   it('filters slot candidates by kind and safety class', () => {

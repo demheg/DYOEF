@@ -1,22 +1,18 @@
 <div class="page">
   <header class="topbar">
     <div class="brand">
-      <img class="we-logo" src="assets/Wuerth_Elektronik.png" alt="Würth Elektronik" />
+      <span class="we-brandmark">
+        <img class="we-logo" src="assets/Wuerth_Elektronik.png" alt="Würth Elektronik" />
+        <span class="we-wordmark" aria-hidden="true">WÜRTH<br />ELEKTRONIK</span>
+      </span>
       <div class="product-line">
-        <span class="product-name"><span class="red">RED</span>EXPERT</span>
+        <span class="product-name"
+          ><span class="red">ASGARD</span><span class="expert">EXPERT</span></span
+        >
         <span class="title-divider" aria-hidden="true"></span>
-        <h1 class="tool-title">EMC Filter Designer</h1>
+        <h1 class="tool-title">Design Your EMC-Filter</h1>
       </div>
     </div>
-    <p-select
-      [options]="boards()"
-      optionLabel="label"
-      optionValue="order_code"
-      placeholder="Select evaluation board"
-      styleClass="board-select"
-      [ngModel]="board()?.order_code"
-      (ngModelChange)="selectBoard($event)"
-    />
     @if (board()) {
       <div class="exports">
         <p-button
@@ -37,6 +33,23 @@
       </div>
     }
   </header>
+
+  <nav class="design-steps" aria-label="Design stages">
+    <div class="stage-select">
+      <span class="stage-label">BOARD</span>
+      <p-select
+        [options]="boards()"
+        optionLabel="label"
+        optionValue="order_code"
+        placeholder="Select board"
+        styleClass="board-select"
+        panelStyleClass="board-select-panel"
+        [scrollHeight]="'auto'"
+        [ngModel]="board()?.order_code"
+        (ngModelChange)="selectBoard($event)"
+      />
+    </div>
+  </nav>
 
   @if (board(); as b) {
     <section class="conditions">

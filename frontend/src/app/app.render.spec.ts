@@ -13,12 +13,12 @@ describe('App rendering (full appConfig)', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('h1')?.textContent).toContain('EMC Filter Designer');
+    expect(el.querySelector('h1')?.textContent).toContain('Design Your EMC-Filter');
     expect(el.textContent).toContain('Choose one of the four evaluation board designs');
     const logo = el.querySelector<HTMLImageElement>('img.we-logo');
     expect(logo?.alt).toBe('Würth Elektronik');
     expect(logo?.getAttribute('src')).toBe('assets/Wuerth_Elektronik.png');
-    expect(el.querySelector('.product-name')?.textContent).toBe('REDEXPERT');
+    expect(el.querySelector('.product-name')?.textContent).toBe('ASGARDEXPERT');
     expect(el.querySelector('.title-divider')).toBeTruthy();
   });
 });

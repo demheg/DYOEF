@@ -21,6 +21,15 @@ import {
 import { Board3dComponent } from './board3d.component';
 import { functionColor, toneColor, WE_COLORS } from './we-palette';
 
+const FREQUENCY_TICKS = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9];
+
+export function frequencyTickLabel(value: number): string {
+  if (value >= 1e9) return `${value / 1e9} GHz`;
+  if (value >= 1e6) return `${value / 1e6} MHz`;
+  if (value >= 1e3) return `${value / 1e3} kHz`;
+  return `${value} Hz`;
+}
+
 @Component({
   selector: 'app-root',
   imports: [
@@ -71,10 +80,14 @@ export class App implements OnInit {
       this.boards.set(
         b
           .filter((x) => x.order_code !== '7449981')
-          .map((x) => ({
-            ...x,
-            label: `${x.order_code} — ${x.name}`,
-          })),
+          .map((x) => {
+            const name = x.name
+              .replace(/^Evaluation Board\s*/i, '')
+              .replace(/\s+-\s+WE-.*$/i, '')
+              .trim();
+            return { ...x, label: `${x.order_code} — ${name}` };
+          })
+          .sort((a, b) => a.order_code.localeCompare(b.order_code, undefined, { numeric: true })),
       );
     });
     this.api.components().subscribe((c) => this.components.set(c));
@@ -516,7 +529,24 @@ export class App implements OnInit {
       maintainAspectRatio: false,
       font: { family: "'Titillium Web', sans-serif" },
       scales: {
-        x: { type: 'logarithmic', title: { display: true, text: 'Frequency [Hz]' } },
+        x: {
+          type: 'logarithmic',
+          title: { display: true, text: 'Frequency [Hz]' },
+          afterBuildTicks: (axis: any) => {
+            const ticks = FREQUENCY_TICKS.filter(
+              (value) => value >= this.conditions.f_start_hz && value <= this.conditions.f_stop,
+            );
+            axis.ticks = (
+              ticks.length ? ticks : [this.conditions.f_start_hz, this.conditions.f_stop]
+            ).map((value) => ({ value }));
+          },
+          ticks: {
+            autoSkip: false,
+            maxRotation: 0,
+            callback: (value: number) => frequencyTickLabel(value),
+            font: { size: 10 },
+          },
+        },
         y: { type: logY ? 'logarithmic' : 'linear', title: { display: true, text: yTitle } },
       },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 10 } } } },
