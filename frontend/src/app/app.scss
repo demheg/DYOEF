@@ -33,15 +33,7 @@
       width: auto;
       height: 2.25rem;
       object-fit: contain;
-      clip-path: inset(0 61.5% 0 0);
-    }
-
-    .we-wordmark {
-      color: #fff;
-      font-size: 0.48rem;
-      font-weight: 600;
-      line-height: 1.05;
-      letter-spacing: 0.02em;
+      background: transparent;
     }
 
     .product-line {
@@ -60,7 +52,6 @@
         text-transform: uppercase;
 
         .red { color: #e3000b; }
-        .expert { color: #fff; }
       }
 
       .title-divider {
@@ -314,16 +305,66 @@
 
 /* operating conditions: plain HTML number inputs (always visible) */
 .cond-input {
-  width: 5rem;
-  padding: 0.15rem 0.3rem;
-  font-size: 0.8rem;
-  border: 1px solid #bbb;
-  border-radius: 3px;
-  color: #1d252d;
-  background: #fff;
+  width: 4.75rem;
+  height: 1.75rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: right;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  color: #48a9c5;
+  background: #f3f4f6;
 
-  &.wide { width: 6.5rem; }
+  &.wide { width: 6rem; }
   &:focus { border-color: #e3000b; outline: none; }
+}
+
+.cond-input::-webkit-outer-spin-button,
+.cond-input::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+::ng-deep .p-select {
+  min-height: 1.75rem;
+  align-items: center;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  background: #f3f4f6;
+  box-shadow: none;
+  font-size: 0.75rem;
+
+  .p-select-label {
+    padding: 0;
+    color: #48a9c5;
+    font-weight: 500;
+  }
+
+  .p-select-dropdown {
+    width: 1rem;
+    color: #7c878e;
+  }
+
+  &:hover { border-color: #e3000b; }
+}
+
+::ng-deep .board-select-panel {
+  border: 1px solid #c1c6c8;
+  border-radius: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-size: 0.75rem;
+
+  .p-select-option {
+    padding: 0.35rem 0.5rem;
+    color: #1d252d;
+  }
+
+  .p-select-option.p-highlight {
+    color: #1d252d;
+    background: #c1c6c8;
+  }
 }
 
 /* dropdown option rows: order code + ratings */

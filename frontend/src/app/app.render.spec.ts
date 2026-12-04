@@ -17,8 +17,8 @@ describe('App rendering (full appConfig)', () => {
     expect(el.textContent).toContain('Choose one of the four evaluation board designs');
     const logo = el.querySelector<HTMLImageElement>('img.we-logo');
     expect(logo?.alt).toBe('Würth Elektronik');
-    expect(logo?.getAttribute('src')).toBe('assets/Wuerth_Elektronik.png');
-    expect(el.querySelector('.product-name')?.textContent).toBe('ASGARDEXPERT');
+    expect(logo?.getAttribute('src')).toBe('assets/welogodark.png');
+    expect(el.querySelector('.product-name')?.textContent).toBe('ASGARD');
     expect(el.querySelector('.title-divider')).toBeTruthy();
   });
 });

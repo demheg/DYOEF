@@ -56,7 +56,7 @@ describe('App', () => {
       '7449984',
     ]);
     for (const board of app.boards()) {
-      expect((board as any).label).not.toContain('Evaluation Board');
+      expect((board as any).label).toContain('Evaluation board ');
       expect((board as any).label).not.toContain('WE-');
     }
   });
