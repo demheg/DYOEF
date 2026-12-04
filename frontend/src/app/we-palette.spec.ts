@@ -1,0 +1,29 @@
+import { FUNCTION_COLORS, functionColor, functionColorNumber, WE_COLORS } from './we-palette';
+
+describe('WE corporate palette', () => {
+  it('contains the approved RGB values converted to hex', () => {
+    expect(WE_COLORS).toEqual({
+      red: '#e3000b',
+      black: '#1d252d',
+      grey: '#333f48',
+      middleGrey: '#7c878e',
+      lightGrey: '#c1c6c8',
+      lightGreen: '#bbb323',
+      darkGreen: '#286140',
+      lightYellow: '#f0b323',
+      darkYellow: '#db8a06',
+      lightBlue: '#48a9c5',
+      darkBlue: '#005670',
+    });
+  });
+
+  it('uses one functional palette for schematic and 3D components', () => {
+    expect(FUNCTION_COLORS['x_cap']).toBe(WE_COLORS.red);
+    expect(FUNCTION_COLORS['cmc']).toBe(WE_COLORS.darkBlue);
+    expect(FUNCTION_COLORS['y_cap']).toBe(WE_COLORS.lightBlue);
+    expect(FUNCTION_COLORS['diff_choke']).toBe(WE_COLORS.darkGreen);
+    expect(FUNCTION_COLORS['vdr']).toBe(WE_COLORS.darkYellow);
+    expect(functionColorNumber('cmc')).toBe(0x005670);
+    expect(functionColor('unknown')).toBe(WE_COLORS.middleGrey);
+  });
+});

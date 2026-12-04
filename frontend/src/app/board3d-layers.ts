@@ -15,11 +15,11 @@ import {
 } from './models';
 
 const BOARD_THICKNESS = 1.6;
-const COPPER = 0xc9a227;
-const MASKED_COPPER = 0x174c3b;
-const MASK_OPENING = 0xa68d45;
-const SILKSCREEN = 0xf1f1e8;
-const HOLE = 0x101512;
+const COPPER = 0xf0b323;
+const MASKED_COPPER = 0x286140;
+const MASK_OPENING = 0xdb8a06;
+const SILKSCREEN = 0xc1c6c8;
+const HOLE = 0x1d252d;
 
 export function arcPoints(
   x1: number,

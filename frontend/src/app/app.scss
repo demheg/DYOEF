@@ -8,7 +8,7 @@
 
 /* ---- WE red top bar (REDEXPERT style) ---- */
 .topbar {
-  background: #cc0000;
+  background: #e3000b;
   color: #fff;
   display: flex;
   align-items: center;
@@ -42,7 +42,7 @@
 
     .p-button-outlined {
       background: #fff;
-      color: #cc0000;
+      color: #e3000b;
       border-color: #fff;
     }
   }
@@ -60,7 +60,7 @@
 
   .section-title {
     font-weight: 600;
-    color: #cc0000;
+    color: #e3000b;
     font-size: 0.85rem;
   }
   label {
@@ -103,7 +103,7 @@
 .card {
   background: #fff;
   border: 1px solid #e0e0e0;
-  border-top: 3px solid #cc0000;
+  border-top: 3px solid #e3000b;
   border-radius: 4px;
   display: flex;
   flex-direction: column;
@@ -169,7 +169,7 @@
 }
 
 .hint-line {
-  color: #888;
+  color: #7c878e;
   font-size: 0.75rem;
   text-align: center;
   margin: 0.3rem;
@@ -177,20 +177,27 @@
 
 /* schematic drawing style */
 ::ng-deep .board-schematic {
-  .wire { stroke: #222; stroke-width: 3; }
-  .coil { stroke: #222; stroke-width: 3; fill: none; }
-  .component { stroke: #222; stroke-width: 3; fill: #fff; }
-  .core { stroke: #222; stroke-width: 3; }
-  .terminal { fill: #fff; stroke: #222; stroke-width: 3; }
-  .dot { fill: #222; }
-  .arrow { fill: #222; }
-  .label { font-size: 18px; fill: #222; }
-  .terminal-label { font-size: 30px; font-weight: 700; fill: #222; }
-  .slot-label { font-size: 20px; font-weight: 700; fill: #222; }
-  .slot-value { font-size: 10px; fill: #666; }
+  .wire { stroke: #1d252d; stroke-width: 3; }
+  .coil { stroke: #1d252d; stroke-width: 3; fill: none; }
+  .component { stroke: #1d252d; stroke-width: 3; fill: #fff; }
+  .core { stroke: #1d252d; stroke-width: 3; }
+  .terminal { fill: #fff; stroke: #1d252d; stroke-width: 3; }
+  .dot { fill: #1d252d; }
+  .arrow { fill: #1d252d; }
+  .label { font-size: 18px; fill: #1d252d; }
+  .terminal-label { font-size: 30px; font-weight: 700; fill: #1d252d; }
+  .slot-label { font-size: 20px; font-weight: 700; fill: #1d252d; }
+  .slot-value { font-size: 10px; fill: #7c878e; }
   .slot-symbol { cursor: pointer; }
-  .slot-symbol:hover .slot-label { fill: #cc0000; }
-  .slot-selected .slot-label { fill: #cc0000; text-decoration: underline; }
+  .slot-symbol:hover .slot-label { fill: #e3000b; }
+  .slot-selected .slot-label {
+    fill: var(--selected-part-color, #e3000b);
+    text-decoration: underline;
+  }
+  .slot-selected .component,
+  .slot-selected .coil,
+  .slot-selected .core { stroke: var(--selected-part-color, #e3000b); }
+  .slot-selected .dot { fill: var(--selected-part-color, #e3000b); }
 }
 
 /* ---- slots ---- */
@@ -215,7 +222,7 @@
 .datasheet {
   margin: 0 0.7rem 0.5rem;
   font-size: 0.75rem;
-  color: #cc0000;
+  color: #e3000b;
 }
 
 .welcome {
@@ -223,7 +230,7 @@
   text-align: center;
   color: #555;
 
-  h2 { color: #cc0000; }
+  h2 { color: #e3000b; }
 }
 
 /* operating conditions: plain HTML number inputs (always visible) */
@@ -233,11 +240,11 @@
   font-size: 0.8rem;
   border: 1px solid #bbb;
   border-radius: 3px;
-  color: #222;
+  color: #1d252d;
   background: #fff;
 
   &.wide { width: 6.5rem; }
-  &:focus { border-color: #cc0000; outline: none; }
+  &:focus { border-color: #e3000b; outline: none; }
 }
 
 /* dropdown option rows: order code + ratings */
@@ -246,7 +253,7 @@
   flex-direction: column;
   padding: 0.1rem 0;
 
-  .option-code { font-size: 0.8rem; font-weight: 600; color: #222; }
+  .option-code { font-size: 0.8rem; font-weight: 600; color: #1d252d; }
   .option-details { font-size: 0.68rem; color: #777; }
 }
 
@@ -260,7 +267,7 @@ app-board3d { display: block; }
   padding: 2rem;
 }
 
-.chevron { color: #cc0000; font-size: 1.2rem; line-height: 1; }
+.chevron { color: #e3000b; font-size: 1.2rem; line-height: 1; }
 
 /* cascaded series -> part menu */
 .menu-backdrop {
@@ -275,7 +282,7 @@ app-board3d { display: block; }
 
 .menu-panel {
   background: #fff;
-  border-top: 4px solid #cc0000;
+  border-top: 4px solid #e3000b;
   border-radius: 4px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
   width: min(760px, 92vw);
@@ -291,7 +298,7 @@ app-board3d { display: block; }
   padding: 0.55rem 0.9rem;
   border-bottom: 1px solid #eee;
 
-  strong { color: #cc0000; font-size: 1rem; }
+  strong { color: #e3000b; font-size: 1rem; }
   span { color: #777; font-size: 0.8rem; }
   .menu-close {
     margin-left: auto;
@@ -335,11 +342,11 @@ app-board3d { display: block; }
     object-fit: contain;
     flex-shrink: 0;
   }
-  .series-name { font-size: 0.95rem; color: #222; }
-  .chevron { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); color: #cc0000; font-size: 1.6rem; }
+  .series-name { font-size: 0.95rem; color: #1d252d; }
+  .chevron { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); color: #e3000b; font-size: 1.6rem; }
 
   &:hover, &.active { background: #faf3f3; }
-  &.active { box-shadow: inset 3px 0 0 #cc0000; }
+  &.active { box-shadow: inset 3px 0 0 #e3000b; }
 
   &.depopulate {
     color: #999;
@@ -374,7 +381,7 @@ app-board3d { display: block; }
   cursor: pointer;
   text-align: left;
 
-  &:hover { background: #faf3f3; box-shadow: inset 3px 0 0 #cc0000; }
+  &:hover { background: #faf3f3; box-shadow: inset 3px 0 0 #e3000b; }
 }
 
 
@@ -383,4 +390,4 @@ app-board3d { display: block; }
 .menu-panel * {
   color: #111111;
 }
-.menu-panel .chevron { color: #cc0000; }
+.menu-panel .chevron { color: #e3000b; }

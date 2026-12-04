@@ -97,6 +97,27 @@ describe('App', () => {
     expect(host.querySelector('[data-slot-series]')!.textContent).toBe('');
     expect(host.querySelector('[data-slot-value]')!.textContent).toBe('');
   });
+
+  it('uses the selected component functional color in the schematic', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.board.set({
+      order_code: '7449982',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [98, 67],
+      layout: [],
+      slots: [{ slot_id: 'CMC', kind: 'cmc', label: 'Common mode choke', optional: false }],
+    });
+    app.selectedSlot.set('CMC');
+    const host = document.createElement('div');
+    host.innerHTML = '<svg><g data-slot="CMC"></g></svg>';
+    app.schematicHost = { nativeElement: host } as any;
+    (app as any).highlightSchematicSlot();
+    expect(host.style.getPropertyValue('--selected-part-color')).toBe('#005670');
+  });
 });
 
 describe('App fixed slots', () => {

@@ -19,6 +19,7 @@ import {
   formatValue,
 } from './models';
 import { Board3dComponent } from './board3d.component';
+import { functionColor, WE_COLORS } from './we-palette';
 
 @Component({
   selector: 'app-root',
@@ -221,6 +222,7 @@ export class App implements OnInit {
   private highlightSchematicSlot(): void {
     const host = this.schematicHost?.nativeElement;
     const sel = this.selectedSlot();
+    host?.style.setProperty('--selected-part-color', functionColor(this.slotKind(sel ?? '')));
     host?.querySelectorAll<SVGGElement>('[data-slot]').forEach((g) => {
       g.classList.toggle('slot-selected', g.getAttribute('data-slot') === sel);
     });
@@ -380,12 +382,12 @@ export class App implements OnInit {
         ds(
           'Differential mode [dB]',
           r.dm.points.map((p) => p.insertion_loss_db),
-          '#cc0000',
+          WE_COLORS.red,
         ),
         ds(
           'Common mode [dB]',
           r.cm.points.map((p) => p.insertion_loss_db),
-          '#333333',
+          WE_COLORS.darkBlue,
         ),
       ],
     };
@@ -409,12 +411,12 @@ export class App implements OnInit {
         ds(
           '|Zin| differential [Ω]',
           r.dm.points.map((p) => p.zin_mag_ohm),
-          '#cc0000',
+          WE_COLORS.red,
         ),
         ds(
           '|Zin| common mode [Ω]',
           r.cm.points.map((p) => p.zin_mag_ohm),
-          '#333333',
+          WE_COLORS.darkBlue,
         ),
       ],
     };
@@ -424,6 +426,7 @@ export class App implements OnInit {
     return {
       responsive: true,
       maintainAspectRatio: false,
+      font: { family: "'Titillium Web', sans-serif" },
       scales: {
         x: { type: 'logarithmic', title: { display: true, text: 'Frequency [Hz]' } },
         y: { type: logY ? 'logarithmic' : 'linear', title: { display: true, text: yTitle } },

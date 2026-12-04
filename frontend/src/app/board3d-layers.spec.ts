@@ -175,10 +175,10 @@ describe('EAGLE board geometry', () => {
     const colors = group.children.map((child) =>
       ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHex(),
     );
-    expect(colors).toContain(0x174c3b);
-    expect(colors).toContain(0xc9a227);
-    expect(colors).toContain(0xa68d45);
-    expect(colors).toContain(0xf1f1e8);
+    expect(colors).toContain(0x286140);
+    expect(colors).toContain(0xf0b323);
+    expect(colors).toContain(0xdb8a06);
+    expect(colors).toContain(0xc1c6c8);
   });
 
   it('does not add graphics crossing the substrate boundary', () => {
