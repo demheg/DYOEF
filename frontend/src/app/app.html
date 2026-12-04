@@ -10,25 +10,6 @@
         <h1 class="tool-title">Design Your EMC-Filter</h1>
       </div>
     </div>
-    @if (board()) {
-      <div class="exports">
-        <p-button
-          label="LTspice"
-          size="small"
-          [outlined]="true"
-          (onClick)="exportSpice('ltspice')"
-        />
-        <p-button label="QSPICE" size="small" [outlined]="true" (onClick)="exportSpice('qspice')" />
-        <p-button
-          label="ngspice"
-          size="small"
-          [outlined]="true"
-          (onClick)="exportSpice('ngspice')"
-        />
-        <p-button label="KiCad" size="small" [outlined]="true" (onClick)="exportKicad()" />
-        <p-button label="Summary PDF" size="small" (onClick)="exportSummary()" />
-      </div>
-    }
   </header>
 
   <nav class="design-steps" aria-label="Design stages">
@@ -98,8 +79,23 @@
         Hz</label
       >
       <span class="spacer"></span>
-      <p-tag [value]="b.voltage_rating" severity="info" />
-      <p-tag [value]="b.mounting" severity="secondary" />
+      <div class="exports">
+        <p-button
+          label="LTspice"
+          size="small"
+          [outlined]="true"
+          (onClick)="exportSpice('ltspice')"
+        />
+        <p-button label="QSPICE" size="small" [outlined]="true" (onClick)="exportSpice('qspice')" />
+        <p-button
+          label="ngspice"
+          size="small"
+          [outlined]="true"
+          (onClick)="exportSpice('ngspice')"
+        />
+        <p-button label="KiCad" size="small" [outlined]="true" (onClick)="exportKicad()" />
+        <p-button label="Summary PDF" size="small" (onClick)="exportSummary()" />
+      </div>
     </section>
 
     @if (error(); as err) {

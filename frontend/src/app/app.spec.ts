@@ -56,7 +56,7 @@ describe('App', () => {
       '7449984',
     ]);
     for (const board of app.boards()) {
-      expect((board as any).label).toContain('Evaluation board ');
+      expect((board as any).label).not.toContain('Evaluation board');
       expect((board as any).label).not.toContain('WE-');
     }
   });
@@ -278,6 +278,46 @@ describe('App', () => {
     });
     expect(app.result()).not.toBeNull();
     http.expectOne('/api/boards/test/schematic.svg').flush('<svg></svg>');
+  });
+
+  it('uses approved dark green for selected capacitors', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.board.set({
+      order_code: '7449982',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [98, 67],
+      layout: [],
+      slots: [{ slot_id: 'CX', kind: 'x_cap', label: 'X capacitor', optional: true }],
+    });
+    app.selectedSlot.set('CX');
+    const host = document.createElement('div');
+    host.innerHTML = '<svg><g data-slot="CX"></g></svg>';
+    app.schematicHost = { nativeElement: host } as any;
+    (app as any).highlightSchematicSlot();
+    expect(host.style.getPropertyValue('--selected-part-color')).toBe('#286140');
+  });
+
+  it('places exports in operating conditions and removes the two tags', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.board.set({
+      order_code: '7449982',
+      name: '',
+      description: '',
+      voltage_rating: '',
+      mounting: '',
+      size_mm: [98, 67],
+      layout: [],
+      slots: [],
+    });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.conditions .exports')).toBeTruthy();
+    expect(el.querySelectorAll('p-tag')).toHaveLength(0);
   });
 });
 

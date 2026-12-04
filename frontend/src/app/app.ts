@@ -85,7 +85,7 @@ export class App implements OnInit {
               .replace(/^Evaluation Board\s*/i, '')
               .replace(/\s+-\s+WE-.*$/i, '')
               .trim();
-            return { ...x, label: `${x.order_code} — Evaluation board ${name}` };
+            return { ...x, label: `${x.order_code} — ${name}` };
           })
           .sort((a, b) => a.order_code.localeCompare(b.order_code, undefined, { numeric: true })),
       );

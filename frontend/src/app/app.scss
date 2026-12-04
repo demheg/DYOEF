@@ -69,17 +69,25 @@
   }
 
   .board-select { min-width: 32rem; }
+}
 
-  .exports {
-    margin-left: auto;
-    display: flex;
-    gap: 0.35rem;
-    flex-wrap: wrap;
+.exports {
+  margin-left: auto;
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
 
-    .p-button-outlined {
-      background: #fff;
-      color: #e3000b;
-      border-color: #fff;
+  .p-button-outlined {
+    padding: 0.25rem 0.5rem;
+    border-color: #e3000b;
+    border-radius: 0;
+    background: #e3000b;
+    color: #fff;
+    font-size: 0.75rem;
+
+    &:hover {
+      border-color: #c8000a;
+      background: #c8000a;
     }
   }
 }
@@ -311,9 +319,10 @@
   font-size: 0.75rem;
   font-weight: 500;
   text-align: right;
+  appearance: textfield;
   border: 1px solid #e0e0e0;
   border-radius: 0;
-  color: #48a9c5;
+  color: #1d252d;
   background: #f3f4f6;
 
   &.wide { width: 6rem; }
@@ -338,7 +347,8 @@
 
   .p-select-label {
     padding: 0;
-    color: #48a9c5;
+    color: #1d252d;
+    background: transparent;
     font-weight: 500;
   }
 
@@ -353,12 +363,19 @@
 ::ng-deep .board-select-panel {
   border: 1px solid #c1c6c8;
   border-radius: 0;
+  background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   font-size: 0.75rem;
+
+  .p-select-list,
+  .p-select-items {
+    background: #fff;
+  }
 
   .p-select-option {
     padding: 0.35rem 0.5rem;
     color: #1d252d;
+    background: #fff;
   }
 
   .p-select-option.p-highlight {
