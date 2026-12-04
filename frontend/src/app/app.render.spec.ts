@@ -18,5 +18,7 @@ describe('App rendering (full appConfig)', () => {
     const logo = el.querySelector<HTMLImageElement>('img.we-logo');
     expect(logo?.alt).toBe('Würth Elektronik');
     expect(logo?.getAttribute('src')).toBe('assets/Wuerth_Elektronik.png');
+    expect(el.querySelector('.product-name')?.textContent).toBe('REDEXPERT');
+    expect(el.querySelector('.title-divider')).toBeTruthy();
   });
 });

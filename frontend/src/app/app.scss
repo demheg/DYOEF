@@ -6,20 +6,20 @@
   overflow: hidden;
 }
 
-/* ---- WE red top bar (REDEXPERT style) ---- */
+/* ---- REDEXPERT-style dark top bar ---- */
 .topbar {
-  background: #e3000b;
+  background: #1d252d;
   color: #fff;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
   padding: 0.45rem 1rem;
   flex-wrap: wrap;
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 1rem;
 
     .we-logo {
       display: block;
@@ -28,8 +28,32 @@
       object-fit: contain;
       background: #fff;
     }
-    h1 { font-size: 1.05rem; margin: 0; }
-    .subtitle { font-size: 0.7rem; opacity: 0.85; }
+
+    .product-line {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .product-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+
+        .red { color: #e3000b; }
+      }
+
+      .title-divider {
+        height: 1.4rem;
+        border-left: 1px solid #7c878e;
+      }
+
+      .tool-title {
+        margin: 0;
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 400;
+      }
+    }
   }
 
   .board-select { min-width: 19rem; }

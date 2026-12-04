@@ -31,9 +31,9 @@ and keep them out of primary branding and functional component coding.
 - Keep full-filter curves visible: differential red and common mode black. A
   selected component adds an overlay with a lighter differential tone and a
   darker common-mode tone from that component's approved functional color.
-- Functional assignments: all capacitors red, CMCs dark blue, differential
-  chokes/diodes and protection components light yellow, and resistors/fuse
-  components dark green. Do not use gray for functional component highlighting;
+- Functional assignments: all capacitors dark green, CMCs dark blue,
+  differential chokes/diodes and protection components light yellow, and
+  resistors/fuse components dark green. Do not use gray for functional component highlighting;
   it does not provide enough selection contrast.
 - Prefer restrained colors and good contrast; do not introduce arbitrary green,
   blue, or other off-palette colors for visual effects.

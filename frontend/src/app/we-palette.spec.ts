@@ -24,9 +24,9 @@ describe('WE corporate palette', () => {
   });
 
   it('uses one functional palette for schematic and 3D components', () => {
-    expect(FUNCTION_COLORS['x_cap']).toBe(WE_COLORS.red);
-    expect(FUNCTION_COLORS['y_cap']).toBe(WE_COLORS.red);
-    expect(FUNCTION_COLORS['smt_cap']).toBe(WE_COLORS.red);
+    expect(FUNCTION_COLORS['x_cap']).toBe(WE_COLORS.darkGreen);
+    expect(FUNCTION_COLORS['y_cap']).toBe(WE_COLORS.darkGreen);
+    expect(FUNCTION_COLORS['smt_cap']).toBe(WE_COLORS.darkGreen);
     expect(FUNCTION_COLORS['cmc']).toBe(WE_COLORS.darkBlue);
     expect(FUNCTION_COLORS['diff_choke']).toBe(WE_COLORS.lightYellow);
     expect(FUNCTION_COLORS['vdr']).toBe(WE_COLORS.lightYellow);

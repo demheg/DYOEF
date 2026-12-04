@@ -13,9 +13,9 @@ export const WE_COLORS = {
 } as const;
 
 export const FUNCTION_COLORS: Record<string, string> = {
-  x_cap: WE_COLORS.red,
-  y_cap: WE_COLORS.red,
-  smt_cap: WE_COLORS.red,
+  x_cap: WE_COLORS.darkGreen,
+  y_cap: WE_COLORS.darkGreen,
+  smt_cap: WE_COLORS.darkGreen,
   cmc: WE_COLORS.darkBlue,
   diff_choke: WE_COLORS.lightYellow,
   vdr: WE_COLORS.lightYellow,
