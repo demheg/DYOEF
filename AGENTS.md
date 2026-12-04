@@ -28,6 +28,9 @@ and keep them out of primary branding and functional component coding.
 - Functional component colors should use the approved palette consistently in
   the schematic, component details, and 3D view. A selected component and its
   schematic symbol must share the same highlight color.
+- Keep full-filter curves visible: differential red and common mode black. A
+  selected component adds an overlay with a lighter differential tone and a
+  darker common-mode tone from that component's approved functional color.
 - Functional assignments: all capacitors red, CMCs dark blue, differential
   chokes/diodes and protection components light yellow, and resistors/fuse
   components dark green. Do not use gray for functional component highlighting;

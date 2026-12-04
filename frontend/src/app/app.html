@@ -118,7 +118,9 @@
         <section class="card results">
           <div class="card-head">
             <h2>Insertion loss (DM &amp; CM)</h2>
-            <span class="chart-context">{{ selectedSlot() ?? 'Complete filter' }}</span>
+            <span class="chart-context">{{
+              selectedSlot() ? 'Complete filter + ' + selectedSlot() : 'Complete filter'
+            }}</span>
           </div>
           @if (ilChartData(); as data) {
             <p-chart type="line" [data]="data" [options]="ilChartOptions" height="100%" />
@@ -129,7 +131,9 @@
         <section class="card results">
           <div class="card-head">
             <h2>Input impedance (DM &amp; CM)</h2>
-            <span class="chart-context">{{ selectedSlot() ?? 'Complete filter' }}</span>
+            <span class="chart-context">{{
+              selectedSlot() ? 'Complete filter + ' + selectedSlot() : 'Complete filter'
+            }}</span>
           </div>
           @if (zinChartData(); as data) {
             <p-chart type="line" [data]="data" [options]="zinChartOptions" height="100%" />

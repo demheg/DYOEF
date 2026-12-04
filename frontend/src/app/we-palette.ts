@@ -30,3 +30,15 @@ export function functionColor(kind: string): string {
 export function functionColorNumber(kind: string): number {
   return Number.parseInt(functionColor(kind).slice(1), 16);
 }
+
+export function toneColor(hex: string, amount: number): string {
+  const ratio = Math.min(Math.abs(amount), 1);
+  const target = amount >= 0 ? 255 : 0;
+  const channels = [1, 3, 5].map((offset) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16);
+    return Math.round(value + (target - value) * ratio)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}

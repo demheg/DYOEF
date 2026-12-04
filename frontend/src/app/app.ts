@@ -19,7 +19,7 @@ import {
   formatValue,
 } from './models';
 import { Board3dComponent } from './board3d.component';
-import { functionColor, WE_COLORS } from './we-palette';
+import { functionColor, toneColor, WE_COLORS } from './we-palette';
 
 @Component({
   selector: 'app-root',
@@ -46,6 +46,7 @@ export class App implements OnInit {
   components = signal<ComponentEntry[]>([]);
   assignment = signal<Record<string, string | null>>({});
   result = signal<SimResult | null>(null);
+  componentResult = signal<SimResult | null>(null);
   error = signal<string | null>(null);
   schematic = signal<SafeHtml>('');
   selectedSlot = signal<string | null>(null);
@@ -85,6 +86,7 @@ export class App implements OnInit {
     this.board.set(b);
     this.assignment.set({});
     this.result.set(null);
+    this.componentResult.set(null);
     this.error.set(null);
     this.selectedSlot.set(null);
     this.schematic.set('');
@@ -93,6 +95,7 @@ export class App implements OnInit {
         this.schematic.set(this.sanitizer.bypassSecurityTrustHtml(svg));
         setTimeout(() => this.bindSchematic(), 0);
       });
+      this.refresh();
     }
   }
 
@@ -100,6 +103,7 @@ export class App implements OnInit {
     this.simulationRevision++;
     this.assignment.set({});
     this.result.set(null);
+    this.componentResult.set(null);
     this.error.set(null);
     this.selectedSlot.set(null);
     this.closeMenu();
@@ -358,24 +362,30 @@ export class App implements OnInit {
     if (!this.board()) return;
     const slot = this.selectedSlot();
     const selectedPartId = slot ? this.effectivePartId(slot) : null;
-    if (slot && !selectedPartId) {
-      this.result.set(null);
-      return;
-    }
-    const request = this.request();
-    if (slot && selectedPartId) request.assignment = { [slot]: selectedPartId };
-    this.api.simulate(request).subscribe({
+    this.componentResult.set(null);
+    const onError = (e: any) => {
+      if (revision === this.simulationRevision) {
+        this.error.set(e.error?.detail ?? 'simulation failed');
+      }
+    };
+    this.api.simulate(this.request()).subscribe({
       next: (r) => {
         if (revision !== this.simulationRevision) return;
         this.result.set(r);
         this.error.set(null);
       },
-      error: (e) => {
-        if (revision === this.simulationRevision) {
-          this.error.set(e.error?.detail ?? 'simulation failed');
-        }
-      },
+      error: onError,
     });
+    if (slot && selectedPartId) {
+      const request = this.request();
+      request.assignment = { [slot]: selectedPartId };
+      this.api.simulate(request).subscribe({
+        next: (r) => {
+          if (revision === this.simulationRevision) this.componentResult.set(r);
+        },
+        error: onError,
+      });
+    }
   }
 
   exportSpice(sim: SpiceSimulator): void {
@@ -396,19 +406,20 @@ export class App implements OnInit {
       .subscribe((b) => downloadBlob(b, `${this.board()!.order_code}_summary.pdf`));
   }
 
-  chartColors = computed(() => {
+  chartPalette = computed(() => {
     const slot = this.selectedSlot();
-    if (slot && this.effectivePartId(slot)) {
-      const color = functionColor(this.slotKind(slot));
-      return [color, color] as const;
-    }
-    return [WE_COLORS.red, WE_COLORS.darkBlue] as const;
+    const populated = slot && this.effectivePartId(slot);
+    const base = populated ? functionColor(this.slotKind(slot)) : null;
+    return {
+      full: [WE_COLORS.red, WE_COLORS.black] as const,
+      component: base ? ([toneColor(base, 0.25), toneColor(base, -0.25)] as const) : null,
+    };
   });
 
   ilChartData = computed(() => {
     const r = this.result();
     if (!r) return null;
-    const colors = this.chartColors();
+    const palette = this.chartPalette();
     const ds = (label: string, data: number[], color: string, borderDash: number[] = []) => ({
       label,
       data,
@@ -419,28 +430,43 @@ export class App implements OnInit {
       borderWidth: 2,
       fill: false,
     });
-    return {
-      labels: r.dm.points.map((p) => p.frequency_hz),
-      datasets: [
+    const datasets = [
+      ds(
+        'Filter differential [dB]',
+        r.dm.points.map((p) => p.insertion_loss_db),
+        palette.full[0],
+      ),
+      ds(
+        'Filter common [dB]',
+        r.cm.points.map((p) => p.insertion_loss_db),
+        palette.full[1],
+      ),
+    ];
+    const overlay = this.componentResult();
+    const selected = this.selectedSlot();
+    if (overlay && selected && palette.component) {
+      datasets.push(
         ds(
-          'Differential mode [dB]',
-          r.dm.points.map((p) => p.insertion_loss_db),
-          colors[0],
+          `${selected} differential [dB]`,
+          overlay.dm.points.map((p) => p.insertion_loss_db),
+          palette.component[0],
+          [3, 2],
         ),
         ds(
-          'Common mode [dB]',
-          r.cm.points.map((p) => p.insertion_loss_db),
-          colors[1],
-          [5, 3],
+          `${selected} common [dB]`,
+          overlay.cm.points.map((p) => p.insertion_loss_db),
+          palette.component[1],
+          [3, 2],
         ),
-      ],
-    };
+      );
+    }
+    return { labels: r.dm.points.map((p) => p.frequency_hz), datasets };
   });
 
   zinChartData = computed(() => {
     const r = this.result();
     if (!r) return null;
-    const colors = this.chartColors();
+    const palette = this.chartPalette();
     const ds = (label: string, data: number[], color: string, borderDash: number[] = []) => ({
       label,
       data,
@@ -451,22 +477,37 @@ export class App implements OnInit {
       borderWidth: 2,
       fill: false,
     });
-    return {
-      labels: r.dm.points.map((p) => p.frequency_hz),
-      datasets: [
+    const datasets = [
+      ds(
+        'Filter |Zin| differential [Ω]',
+        r.dm.points.map((p) => p.zin_mag_ohm),
+        palette.full[0],
+      ),
+      ds(
+        'Filter |Zin| common [Ω]',
+        r.cm.points.map((p) => p.zin_mag_ohm),
+        palette.full[1],
+      ),
+    ];
+    const overlay = this.componentResult();
+    const selected = this.selectedSlot();
+    if (overlay && selected && palette.component) {
+      datasets.push(
         ds(
-          '|Zin| differential [Ω]',
-          r.dm.points.map((p) => p.zin_mag_ohm),
-          colors[0],
+          `${selected} |Zin| differential [Ω]`,
+          overlay.dm.points.map((p) => p.zin_mag_ohm),
+          palette.component[0],
+          [3, 2],
         ),
         ds(
-          '|Zin| common mode [Ω]',
-          r.cm.points.map((p) => p.zin_mag_ohm),
-          colors[1],
-          [5, 3],
+          `${selected} |Zin| common [Ω]`,
+          overlay.cm.points.map((p) => p.zin_mag_ohm),
+          palette.component[1],
+          [3, 2],
         ),
-      ],
-    };
+      );
+    }
+    return { labels: r.dm.points.map((p) => p.frequency_hz), datasets };
   });
 
   private chartOpts(yTitle: string, logY: boolean): any {

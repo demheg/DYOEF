@@ -1,4 +1,10 @@
-import { FUNCTION_COLORS, functionColor, functionColorNumber, WE_COLORS } from './we-palette';
+import {
+  FUNCTION_COLORS,
+  functionColor,
+  functionColorNumber,
+  toneColor,
+  WE_COLORS,
+} from './we-palette';
 
 describe('WE corporate palette', () => {
   it('contains the approved RGB values converted to hex', () => {
@@ -27,5 +33,11 @@ describe('WE corporate palette', () => {
     expect(FUNCTION_COLORS['resistor']).toBe(WE_COLORS.darkGreen);
     expect(functionColorNumber('cmc')).toBe(0x005670);
     expect(functionColor('unknown')).toBe(WE_COLORS.darkBlue);
+  });
+
+  it('creates lighter differential and darker common-mode overlay tones', () => {
+    expect(toneColor(WE_COLORS.darkBlue, 0.25)).toBe('#408094');
+    expect(toneColor(WE_COLORS.darkBlue, -0.25)).toBe('#004154');
+    expect(toneColor(WE_COLORS.red, 0)).toBe(WE_COLORS.red);
   });
 });
