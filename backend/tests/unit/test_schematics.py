@@ -31,6 +31,32 @@ def test_component_labels_are_close_and_have_series_and_order_code_nodes():
     assert series.attrib["text-anchor"] == order_code.attrib["text-anchor"] == "middle"
 
 
+def test_terminal_labels_sit_left_of_circles_and_rails_start_at_circle_edges():
+    root = ET.fromstring(schematic_svg("7449982"))
+    label = root.find(f"{SVG}text[@class='terminal-label']")
+    assert label is not None
+    assert label.text == "L"
+    assert label.attrib["x"] == "24"
+    assert label.attrib["y"] == "106"
+    first_rail = root.find(f"{SVG}line[@x1='47']")
+    assert first_rail is not None
+    assert first_rail.attrib["y1"] == "100"
+    rails = [line for line in root.findall(f"{SVG}line") if line.attrib["x2"] == "853"]
+    assert rails
+
+
+def test_component_label_positions_match_reference_layout():
+    root = ET.fromstring(schematic_svg("7449982"))
+    resistor = root.find(f"{SVG}g[@data-slot='R']")
+    capacitor = root.find(f"{SVG}g[@data-slot='CX']")
+    assert resistor is not None and capacitor is not None
+    assert resistor.find(f"{SVG}text[@class='slot-label']").attrib == {
+        "x": "104", "y": "246", "class": "slot-label", "text-anchor": "middle"
+    }
+    assert capacitor.find(f"{SVG}text[@class='slot-label']").attrib["x"] == "210"
+    assert capacitor.find(f"{SVG}text[@class='slot-label']").attrib["y"] == "246"
+
+
 def test_pdf_schematic_contains_series_and_order_code():
     drawing = schematic_drawing("7449983", {"CX1": ("WCAP-CSGP", "885012210001")})
     text = [shape.text for shape in drawing.contents if isinstance(shape, String)]

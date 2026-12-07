@@ -131,7 +131,7 @@ class Svg(Canvas):
 
     def terminal(self, x: float, y: float, label: str) -> None:
         self.add(f'<circle cx="{x}" cy="{y}" r="7" class="terminal"/>')
-        self.text(x, y - 16, label, "terminal-label")
+        self.text(x - 16, y + 6, label, "terminal-label")
 
     def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
         sweep = 0 if bulge < 0 else 1
@@ -208,7 +208,7 @@ class RlCanvas(Canvas):
 
     def terminal(self, x: float, y: float, label: str) -> None:
         self.shapes.append(Circle(x, self.fy(y), 7, fillColor=None, strokeWidth=2.2))
-        self.text(x, y - 16, label, "terminal-label")
+        self.text(x - 16, y + 6, label, "terminal-label")
 
     def arc(self, x: float, y: float, r: float, bulge: int = -1) -> None:
         p = Path()
@@ -278,11 +278,11 @@ def _terminals(s: Canvas) -> None:
 def _rails(s: Canvas, cmc_xs: list[float], breaks_l=None, breaks_n=None) -> None:
     """L/N rails with in-line gaps (series elements) and jogs at the CMCs."""
     for y, extra in ((_Y_L, breaks_l or []), (_Y_N, breaks_n or [])):
-        x0 = 40
+        x0 = 47
         for b0, b1 in sorted(extra):
             s.wire(x0, y, b0, y)
             x0 = b1
-        s.wire(x0, y, 860, y)
+        s.wire(x0, y, 853, y)
 
 
 def _cmc(s: Canvas, slot: str, x: float) -> None:
